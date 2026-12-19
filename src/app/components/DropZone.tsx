@@ -23,9 +23,9 @@ export function DropZone(props: DropZoneProps) {
     : 0;
 
   function handleFiles(event: ChangeEvent<HTMLInputElement>) {
-    const files = event.currentTarget.files;
+    const files = Array.from(event.currentTarget.files ?? []);
     event.currentTarget.value = "";
-    if (files) void props.onFiles(files);
+    if (files.length > 0) void props.onFiles(files);
   }
 
   function handleDrop(event: DragEvent<HTMLDivElement>) {
