@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { fileExtension, hasInspectableMetadata, inferMediaKind } from "../../src/domain/media";
 import { EMPTY_METADATA } from "../../src/domain/types";
+import { readFrameRate, readTrackNumber } from "../../src/infrastructure/media/track-fields";
 
 describe("media kind inference", () => {
   it("uses MIME type before file extension", () => {
@@ -19,6 +20,21 @@ describe("media kind inference", () => {
   it("normalizes extensions without relying on the platform locale", () => {
     expect(fileExtension("FINAL.CAPTION.VTT")).toBe("vtt");
     expect(fileExtension("README")).toBe("");
+  });
+
+  it("reads direct and rational MediaInfo frame-rate fields", () => {
+    expect(readFrameRate({ FrameRate: 24 }, undefined)).toBe(24);
+    expect(readFrameRate({ FrameRate_Nominal: 30 }, undefined)).toBe(30);
+    expect(readFrameRate({ FrameRate_Num: 24, FrameRate_Den: 1 }, undefined)).toBe(24);
+    expect(readFrameRate({ FrameRate_Num: 30000, FrameRate_Den: 1001 }, undefined)).toBeCloseTo(29.97003, 4);
+    expect(readFrameRate(undefined, { FrameRate: 25 })).toBe(25);
+  });
+
+  it("parses rational and decorated numeric fields without accepting invalid values", () => {
+    expect(readTrackNumber({ Duration: "24000/1000" }, "Duration")).toBe(24);
+    expect(readTrackNumber({ FrameRate: "29.970 (30000/1001)" }, "FrameRate")).toBe(29.97);
+    expect(readTrackNumber({ FrameRate: "unknown" }, "FrameRate")).toBeNull();
+    expect(readTrackNumber({ FrameRate: "24/0" }, "FrameRate")).toBeNull();
   });
 
   it("distinguishes an all-empty metadata result from any measured property", () => {
