@@ -118,14 +118,23 @@ function checkMetadata(
     }
   }
 
-  if (asset.inspectionState === "error" || asset.inspectionState === "unsupported") {
+  if (asset.inspectionState === "partial") {
+    addFinding(
+      findings,
+      "warning",
+      "INSPECTION_INCOMPLETE",
+      slot,
+      asset,
+      asset.inspectionMessage ?? "No usable technical metadata was returned for this file.",
+    );
+  } else if (asset.inspectionState === "error" || asset.inspectionState === "unsupported") {
     addFinding(
       findings,
       "warning",
       "INSPECTION_ERROR",
       slot,
       asset,
-      asset.inspectionMessage ?? "Media metadata inspection was incomplete.",
+      asset.inspectionMessage ?? "Media metadata inspection failed or is unsupported.",
     );
   }
 }
