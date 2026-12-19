@@ -1,0 +1,274 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { auditPackage } from "../../domain/audit";
+import { inferMediaKind, hasInspectableMetadata } from "../../domain/media";
+import { createEmptyManifest, createSlot, readManifestFile } from "../../domain/manifest";
+import {
+  EMPTY_METADATA,
+  createId,
+  type AssetRecord,
+  type CampaignManifest,
+  type DeliverableSlot,
+  type MediaKind,
+} from "../../domain/types";
+import { MediaInspector } from "../../infrastructure/media/MediaInspector";
+
+const MAX_ASSETS = 500;
+
+export interface InspectionProgress {
+  readonly active: boolean;
+  readonly processed: number;
+  readonly total: number;
+  readonly currentFile: string | null;
+  readonly loadedBytes: number;
+  readonly totalBytes: number;
+}
+
+export interface ProjectController {
+  readonly manifest: CampaignManifest;
+  readonly assets: readonly AssetRecord[];
+  readonly assignments: Readonly<Record<string, string>>;
+  readonly progress: InspectionProgress;
+  readonly error: string | null;
+  readonly audit: ReturnType<typeof auditPackage>;
+  readonly addFiles: (files: FileList | readonly File[]) => Promise<void>;
+  readonly clearFiles: () => void;
+  readonly removeAsset: (assetId: string) => void;
+  readonly assignAsset: (assetId: string, slotId: string) => void;
+  readonly setCampaignName: (name: string) => void;
+  readonly updateSlot: (slotId: string, patch: Partial<DeliverableSlot>) => void;
+  readonly addSlot: (kind?: MediaKind) => void;
+  readonly removeSlot: (slotId: string) => void;
+  readonly importManifest: (file: File) => Promise<boolean>;
+  readonly clearError: () => void;
+}
+
+const IDLE_PROGRESS: InspectionProgress = {
+  active: false,
+  processed: 0,
+  total: 0,
+  currentFile: null,
+  loadedBytes: 0,
+  totalBytes: 0,
+};
+
+export function useProject(): ProjectController {
+  const [manifest, setManifest] = useState<CampaignManifest>(() => createEmptyManifest());
+  const [assets, setAssets] = useState<readonly AssetRecord[]>([]);
+  const [assignments, setAssignments] = useState<Readonly<Record<string, string>>>({});
+  const [progress, setProgress] = useState<InspectionProgress>(IDLE_PROGRESS);
+  const [error, setError] = useState<string | null>(null);
+  const inspectorRef = useRef<MediaInspector | null>(null);
+  const generationRef = useRef(0);
+  const busyRef = useRef(false);
+
+  useEffect(() => {
+    const inspector = new MediaInspector();
+    inspectorRef.current = inspector;
+    return () => {
+      generationRef.current += 1;
+      inspector.dispose("Project view unmounted.");
+      inspectorRef.current = null;
+    };
+  }, []);
+
+  const audit = useMemo(
+    () => auditPackage(manifest, assets, assignments),
+    [manifest, assets, assignments],
+  );
+
+  const addFiles = useCallback(async (fileList: FileList | readonly File[]) => {
+    if (busyRef.current) {
+      setError("Wait for the current inspection batch to finish before adding another package.");
+      return;
+    }
+
+    const incoming = Array.from(fileList);
+    if (incoming.length === 0) return;
+    if (assets.length + incoming.length > MAX_ASSETS) {
+      setError("This project supports up to " + MAX_ASSETS + " files in one campaign. Split the package into smaller batches.");
+      return;
+    }
+
+    const inspector = inspectorRef.current;
+    if (!inspector) {
+      setError("The media inspection service is not ready. Reload the page and try again.");
+      return;
+    }
+
+    busyRef.current = true;
+    const generation = generationRef.current;
+    setError(null);
+    setProgress({
+      active: true,
+      processed: 0,
+      total: incoming.length,
+      currentFile: incoming[0]?.name ?? null,
+      loadedBytes: 0,
+      totalBytes: incoming[0]?.size ?? 0,
+    });
+
+    try {
+      for (let index = 0; index < incoming.length; index += 1) {
+        if (generation !== generationRef.current) return;
+        const file = incoming[index];
+        if (!file) continue;
+
+        const kind = inferMediaKind(file);
+        const assetId = createId();
+        let metadata = EMPTY_METADATA;
+        let inspectionState: AssetRecord["inspectionState"] = "ready";
+        let inspectionMessage: string | null = null;
+
+        try {
+          metadata = await inspector.inspect(file, kind, (loadedBytes, totalBytes) => {
+            if (generation !== generationRef.current) return;
+            setProgress({
+              active: true,
+              processed: index,
+              total: incoming.length,
+              currentFile: file.name,
+              loadedBytes,
+              totalBytes,
+            });
+          });
+
+          if (kind !== "caption" && kind !== "other" && !hasInspectableMetadata(metadata)) {
+            inspectionState = "partial";
+            inspectionMessage = "The media parser did not return readable technical metadata for this file.";
+          }
+        } catch (inspectionError) {
+          if (inspectionError instanceof DOMException && inspectionError.name === "AbortError") return;
+          inspectionState = "error";
+          inspectionMessage = inspectionError instanceof Error
+            ? inspectionError.message
+            : "Media inspection failed.";
+        }
+
+        if (generation !== generationRef.current) return;
+        const asset: AssetRecord = {
+          id: assetId,
+          file,
+          name: file.name,
+          size: file.size,
+          mimeType: file.type || "unknown",
+          kind,
+          metadata,
+          inspectionState,
+          inspectionMessage,
+        };
+        setAssets((current) => [...current, asset]);
+        setProgress({
+          active: true,
+          processed: index + 1,
+          total: incoming.length,
+          currentFile: incoming[index + 1]?.name ?? null,
+          loadedBytes: 0,
+          totalBytes: incoming[index + 1]?.size ?? 0,
+        });
+      }
+    } finally {
+      if (generation === generationRef.current) {
+        busyRef.current = false;
+        setProgress(IDLE_PROGRESS);
+      }
+    }
+  }, [assets.length]);
+
+  const clearFiles = useCallback(() => {
+    generationRef.current += 1;
+    busyRef.current = false;
+    inspectorRef.current?.dispose();
+    inspectorRef.current = new MediaInspector();
+    setAssets([]);
+    setAssignments({});
+    setProgress(IDLE_PROGRESS);
+    setError(null);
+  }, []);
+
+  const removeAsset = useCallback((assetId: string) => {
+    setAssets((current) => current.filter((asset) => asset.id !== assetId));
+    setAssignments((current) => {
+      const next = { ...current };
+      delete next[assetId];
+      return next;
+    });
+  }, []);
+
+  const assignAsset = useCallback((assetId: string, slotId: string) => {
+    setAssignments((current) => {
+      const next = { ...current };
+      if (slotId) next[assetId] = slotId;
+      else delete next[assetId];
+      return next;
+    });
+  }, []);
+
+  const setCampaignName = useCallback((name: string) => {
+    setManifest((current) => ({ ...current, name: name.slice(0, 140) }));
+  }, []);
+
+  const updateSlot = useCallback((slotId: string, patch: Partial<DeliverableSlot>) => {
+    setManifest((current) => ({
+      ...current,
+      slots: current.slots.map((slot) => slot.id === slotId ? { ...slot, ...patch } : slot),
+    }));
+  }, []);
+
+  const addSlot = useCallback((kind: MediaKind = "video") => {
+    setManifest((current) => {
+      if (current.slots.length >= 100) {
+        setError("A campaign can contain at most 100 deliverable slots.");
+        return current;
+      }
+      return { ...current, slots: [...current.slots, createSlot(kind)] };
+    });
+  }, []);
+
+  const removeSlot = useCallback((slotId: string) => {
+    setManifest((current) => ({
+      ...current,
+      slots: current.slots.filter((slot) => slot.id !== slotId),
+    }));
+    setAssignments((current) => {
+      const next = { ...current };
+      for (const [assetId, assignedSlotId] of Object.entries(next)) {
+        if (assignedSlotId === slotId) delete next[assetId];
+      }
+      return next;
+    });
+  }, []);
+
+  const importManifest = useCallback(async (file: File): Promise<boolean> => {
+    const result = await readManifestFile(file);
+    if (!result.ok) {
+      setError(result.issues.map((issue) => issue.path + ": " + issue.message).join("\n"));
+      return false;
+    }
+
+    setManifest(result.value);
+    setAssignments({});
+    setError(null);
+    return true;
+  }, []);
+
+  const clearError = useCallback(() => setError(null), []);
+
+  return {
+    manifest,
+    assets,
+    assignments,
+    progress,
+    error,
+    audit,
+    addFiles,
+    clearFiles,
+    removeAsset,
+    assignAsset,
+    setCampaignName,
+    updateSlot,
+    addSlot,
+    removeSlot,
+    importManifest,
+    clearError,
+  };
+}
