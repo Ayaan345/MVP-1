@@ -43,6 +43,11 @@ test("reads real image dimensions inside the MediaInfo worker", async ({ page })
 });
 
 test("reads H.264 video metadata from a real MP4 in the MediaInfo worker", async ({ page }) => {
+  page.on("console", (message) => {
+    if (message.text().includes("ReelManifest MediaInfo frame-rate diagnostics")) {
+      console.log(message.text());
+    }
+  });
   await page.goto("/");
   await page.getByRole("button", { name: "Load example brief" }).click();
   await page.getByRole("button", { name: /Add deliverable/ }).click();
