@@ -7,9 +7,9 @@
 5. **UX:** editable brief, manual file-to-slot assignments, local inspection progress, evidence-linked findings and completeness report.
 6. **Quality:** Vitest domain tests, Playwright Chromium/Firefox/WebKit journeys, strict typecheck, optimized production build and GitHub Actions CI are configured.
 7. **Owner constraints:** $0 budget, global product; hosting, payments and database decisions remain deferred.
-8. **Current verification:** initial CI exposed TypeScript errors; fixes were committed. A subsequent CI run is required to prove the current head is green.
+8. **Current verification:** strict TypeScript, domain tests, production build, npm audit and transitive-license checks passed on the CI run before the final read-only CI permission tightening; the new run must re-confirm the complete pipeline including Playwright.
 9. **Market baseline:** 0 agencies tested, 0 users, 0 paid pilots, $0 revenue; market demand is not validated.
-10. **Next engineering gate:** green CI, generated/committed package lock, real media fixture coverage, browser QA, privacy/network test, then agency workflow validation.
+10. **Next engineering gate:** green full cross-browser CI, real media fixture coverage, independent privacy/network test, large-file profiling, then agency workflow validation.
 
 ## Current blockers
 - The current CI run has not yet been confirmed green; do not treat configured tests as passing until GitHub Actions reports success.
