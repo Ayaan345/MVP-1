@@ -59,3 +59,28 @@
 - **Evidence:** user-supplied files are untrusted input; malformed dimensions, aspect ratios, or duplicated IDs can corrupt audit output.
 - **Why:** invalid specifications should be rejected before the audit rather than converted into misleading failures.
 - **Reverse if:** a versioned manifest format is introduced with a deliberate migration path.
+
+
+## 2026-12-20 — Replace inline page with typed application architecture
+- **Decision:** use React 19, strict TypeScript and Vite 8 with domain/UI/infrastructure separation; keep the root HTML file only as the application mount point.
+- **Options considered:** continue a single-file HTML/JavaScript tool; adopt a component framework with a build pipeline; build a native desktop application.
+- **Evidence:** the user explicitly required a fast, reliable, production-oriented application rather than an HTML project. Vite provides a fast dev/build pipeline; TypeScript gives checked boundaries; React supports reusable UI and state composition.
+- **Why:** the manifest rules, media inspection and UI interactions now have separate modules and independent tests. This reduces coupling and makes browser-level regressions easier to catch.
+- **Trade-offs:** a larger install/build dependency tree, Node 22.12+ requirement and a more complex local setup than one HTML file.
+- **Reverse if:** a measured use case proves the framework overhead materially hurts load time or device compatibility; do not revert merely to reduce file count.
+
+## 2026-12-20 — MediaInfo WebAssembly in a Web Worker
+- **Decision:** inspect media with MediaInfo.js 0.3.9 inside a dedicated Web Worker, using asynchronous `File.slice` chunk reads and one retained parser instance.
+- **Options considered:** browser-native media elements; server-side FFmpeg; WebAssembly parser on the main thread; WebAssembly parser in a Worker.
+- **Evidence:** MediaInfo documents browser/WebAssembly support, chunked `analyzeData`, custom `locateFile` and the recommendation to retain the instance while in use. The worker isolates parsing from the UI thread and files remain local.
+- **Why:** metadata such as codec, frame rate and bit rate is important for delivery requirements but is not consistently exposed through browser media elements. Server-side parsing would require uploads and infrastructure the owner has deferred.
+- **Trade-offs:** WASM adds cold-start payload; parser CPU/memory still consumes user-device resources; unsupported formats may remain unverified.
+- **Safeguards:** a single worker queue, per-request progress, five-minute watchdog and worker termination on cancellation/error.
+- **Reverse if:** labeled fixture tests or low-memory device profiling show unacceptable performance or security risk.
+
+## 2026-12-20 — Strict CI verification
+- **Decision:** run strict TypeScript checks, Vitest unit tests, production build and Playwright browser tests in GitHub Actions on pushes and pull requests.
+- **Options considered:** rely on agent/manual verification; test locally only; continuous clean-run verification on GitHub Actions.
+- **Evidence:** the initial CI run caught type errors that source review had missed, demonstrating the need for a reproducible gate.
+- **Why:** success claims must be supported by fresh test/build evidence; the pipeline now exercises Chromium, Firefox and WebKit, including a real PNG metadata parse.
+- **Reverse if:** Actions limits make the full cross-browser matrix prohibitively slow; keep unit/type/build gates and run a smaller browser matrix on every push.
