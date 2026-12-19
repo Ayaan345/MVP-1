@@ -1,0 +1,217 @@
+import {
+  type AssetRecord,
+  type AuditCode,
+  type AuditFinding,
+  type AuditResult,
+  type AuditSeverity,
+  type CampaignManifest,
+  type DeliverableSlot,
+  type MediaMetadata,
+} from "./types";
+
+const ASPECT_RATIO_TOLERANCE = 0.025;
+
+function numericRatio(value: string): number | null {
+  const parts = value.split(":");
+  if (parts.length !== 2) return null;
+  const width = Number(parts[0]);
+  const height = Number(parts[1]);
+  return Number.isFinite(width) && Number.isFinite(height) && width > 0 && height > 0
+    ? width / height
+    : null;
+}
+
+function addFinding(
+  findings: AuditFinding[],
+  severity: AuditSeverity,
+  code: AuditCode,
+  slot: DeliverableSlot | null,
+  asset: AssetRecord | null,
+  message: string,
+): void {
+  findings.push({
+    id: code + "-" + findings.length,
+    severity,
+    code,
+    slotName: slot?.name ?? null,
+    assetName: asset?.name ?? null,
+    message,
+  });
+}
+
+function checkMetadata(
+  findings: AuditFinding[],
+  slot: DeliverableSlot,
+  asset: AssetRecord,
+): void {
+  const metadata: MediaMetadata = asset.metadata;
+
+  if (slot.aspectRatio !== null) {
+    const expected = numericRatio(slot.aspectRatio);
+    if (metadata.width !== null && metadata.height !== null && expected !== null) {
+      const actual = metadata.width / metadata.height;
+      if (Math.abs(actual - expected) > ASPECT_RATIO_TOLERANCE) {
+        addFinding(
+          findings,
+          "error",
+          "ASPECT_RATIO",
+          slot,
+          asset,
+          "Expected " + slot.aspectRatio + "; measured " + metadata.width + ":" + metadata.height + ".",
+        );
+      }
+    } else {
+      addFinding(findings, "warning", "UNVERIFIED_ASPECT_RATIO", slot, asset, "Aspect ratio could not be measured.");
+    }
+  }
+
+  if (slot.minWidth !== null || slot.minHeight !== null) {
+    if (metadata.width === null || metadata.height === null) {
+      addFinding(findings, "warning", "UNVERIFIED_DIMENSIONS", slot, asset, "Image or video dimensions are unavailable.");
+    } else {
+      if (slot.minWidth !== null && metadata.width < slot.minWidth) {
+        addFinding(findings, "error", "MIN_WIDTH", slot, asset, "Width is " + metadata.width + " px; minimum is " + slot.minWidth + " px.");
+      }
+      if (slot.minHeight !== null && metadata.height < slot.minHeight) {
+        addFinding(findings, "error", "MIN_HEIGHT", slot, asset, "Height is " + metadata.height + " px; minimum is " + slot.minHeight + " px.");
+      }
+    }
+  }
+
+  if (slot.minDurationSeconds !== null || slot.maxDurationSeconds !== null) {
+    if (metadata.durationSeconds === null) {
+      addFinding(findings, "warning", "UNVERIFIED_DURATION", slot, asset, "Duration could not be inspected.");
+    } else {
+      if (slot.minDurationSeconds !== null && metadata.durationSeconds < slot.minDurationSeconds) {
+        addFinding(findings, "error", "MIN_DURATION", slot, asset, "Duration is " + metadata.durationSeconds.toFixed(2) + " s; minimum is " + slot.minDurationSeconds + " s.");
+      }
+      if (slot.maxDurationSeconds !== null && metadata.durationSeconds > slot.maxDurationSeconds) {
+        addFinding(findings, "error", "MAX_DURATION", slot, asset, "Duration is " + metadata.durationSeconds.toFixed(2) + " s; maximum is " + slot.maxDurationSeconds + " s.");
+      }
+    }
+  }
+
+  if (slot.videoCodec !== null) {
+    if (metadata.videoCodec === null) {
+      addFinding(findings, "warning", "UNVERIFIED_VIDEO_CODEC", slot, asset, "Video codec is unavailable.");
+    } else if (metadata.videoCodec.toLowerCase() !== slot.videoCodec.toLowerCase()) {
+      addFinding(findings, "error", "VIDEO_CODEC", slot, asset, "Expected codec " + slot.videoCodec + "; found " + metadata.videoCodec + ".");
+    }
+  }
+
+  if (slot.minBitRateBps !== null) {
+    if (metadata.bitRateBps === null) {
+      addFinding(findings, "warning", "UNVERIFIED_BIT_RATE", slot, asset, "Overall bit rate is unavailable.");
+    } else if (metadata.bitRateBps < slot.minBitRateBps) {
+      addFinding(findings, "error", "MIN_BIT_RATE", slot, asset, "Bit rate is below the required " + slot.minBitRateBps + " bps.");
+    }
+  }
+
+  if (slot.minFrameRate !== null) {
+    if (metadata.frameRate === null) {
+      addFinding(findings, "warning", "UNVERIFIED_FRAME_RATE", slot, asset, "Frame rate is unavailable.");
+    } else if (metadata.frameRate < slot.minFrameRate) {
+      addFinding(findings, "error", "MIN_FRAME_RATE", slot, asset, "Frame rate is below the required " + slot.minFrameRate + " fps.");
+    }
+  }
+
+  if (asset.inspectionState === "error" || asset.inspectionState === "unsupported") {
+    addFinding(
+      findings,
+      "warning",
+      "INSPECTION_ERROR",
+      slot,
+      asset,
+      asset.inspectionMessage ?? "Media metadata inspection was incomplete.",
+    );
+  }
+}
+
+function duplicateKey(asset: AssetRecord): string {
+  const normalizedName = asset.name.toLocaleLowerCase().replace(/\.[^.]+$/, "").normalize("NFKC");
+  return normalizedName + "|" + asset.size;
+}
+
+export function auditPackage(
+  manifest: CampaignManifest,
+  assets: readonly AssetRecord[],
+  assignments: Readonly<Record<string, string>>,
+): AuditResult {
+  const findings: AuditFinding[] = [];
+
+  const slots = manifest.slots.map((slot) => {
+    const matchedAssets = assets.filter((asset) => assignments[asset.id] === slot.id);
+    const expectedCount = slot.requiredCount;
+
+    if (matchedAssets.length < expectedCount) {
+      addFinding(
+        findings,
+        "error",
+        "MISSING",
+        slot,
+        null,
+        "Expected " + expectedCount + " file(s), but " + matchedAssets.length + " were assigned.",
+      );
+    } else if (matchedAssets.length > expectedCount) {
+      addFinding(
+        findings,
+        "warning",
+        "EXTRA",
+        slot,
+        null,
+        "Expected " + expectedCount + " file(s), but " + matchedAssets.length + " were assigned.",
+      );
+    }
+
+    for (const asset of matchedAssets) {
+      if (slot.kind !== "other" && asset.kind !== slot.kind) {
+        addFinding(
+          findings,
+          "error",
+          "KIND_MISMATCH",
+          slot,
+          asset,
+          "Expected " + slot.kind + "; received " + asset.kind + ".",
+        );
+      }
+      checkMetadata(findings, slot, asset);
+    }
+
+    return { slot, matchedAssets, expectedCount, actualCount: matchedAssets.length };
+  });
+
+  const seenDuplicates = new Map<string, AssetRecord>();
+  for (const asset of assets) {
+    if (!assignments[asset.id]) {
+      addFinding(findings, "warning", "UNASSIGNED", null, asset, "This file has not been assigned to a deliverable slot.");
+    }
+
+    const key = duplicateKey(asset);
+    const previous = seenDuplicates.get(key);
+    if (previous) {
+      addFinding(
+        findings,
+        "warning",
+        "POSSIBLE_DUPLICATE",
+        null,
+        asset,
+        "Filename and size match " + previous.name + "; confirm whether these files are duplicates.",
+      );
+    } else {
+      seenDuplicates.set(key, asset);
+    }
+  }
+
+  const errorCount = findings.filter((finding) => finding.severity === "error").length;
+  const warningCount = findings.filter((finding) => finding.severity === "warning").length;
+  const status = errorCount > 0 ? "blocked" : warningCount > 0 ? "review" : "ready";
+
+  return {
+    status,
+    findings,
+    slots,
+    errorCount,
+    warningCount,
+    checkedAt: new Date().toISOString(),
+  };
+}
