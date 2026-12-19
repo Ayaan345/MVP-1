@@ -50,6 +50,21 @@ function extractMetadata(result: MediaInfoResult): MediaMetadata {
   const audio = findTrack(tracks, "Audio");
   const image = findTrack(tracks, "Image");
   const durationValue = readTrackNumber(video, "Duration") ?? readTrackNumber(audio, "Duration") ?? readTrackNumber(general, "Duration");
+  const videoTrack = tracks.find((track) => track["@type"] === "Video");
+  const generalTrack = tracks.find((track) => track["@type"] === "General");
+  if (videoTrack) {
+    console.info("[ReelManifest MediaInfo frame-rate diagnostics]", {
+      videoKeys: Object.keys(videoTrack),
+      frameRate: videoTrack.FrameRate,
+      frameRateString: videoTrack.FrameRate_String,
+      frameRateNominal: videoTrack.FrameRate_Nominal,
+      frameRateNum: videoTrack.FrameRate_Num,
+      frameRateDen: videoTrack.FrameRate_Den,
+      frameCount: videoTrack.FrameCount,
+      duration: videoTrack.Duration,
+      generalFrameRate: generalTrack && (generalTrack as MediaTrack).FrameRate,
+    });
+  }
 
   return {
     containerFormat: trackValue(general, "Format"),
