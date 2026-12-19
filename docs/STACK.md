@@ -1,33 +1,45 @@
-# Implementation stack — local prototype only
+# Application stack — local build only
 
-Updated 20 December 2026.
+Updated 20 December 2026. Hosting, payments and database are intentionally deferred by the owner and are not evaluated in this document.
 
-The owner explicitly asked to defer hosting, payment and database decisions. This file does not compare or select those services.
+## Selected implementation stack
 
-## Local stack
-
-| Layer | Choice | Reason |
+| Layer | Selection | Purpose |
 |---|---|---|
-| UI | Self-contained static `index.html` with inline CSS and browser JavaScript | No framework lock-in, build step or runtime dependency |
-| File inspection | Browser File API, HTMLImageElement and HTMLMediaElement | Inspect only user-selected local files; no upload |
-| Manifest | Versioned JSON import/export | Portable campaign brief; no background persistence |
-| Reporting | Browser-generated HTML and CSV downloads | Report is produced locally; user decides where to share it |
-| Local server | Python's built-in HTTP server | Serves the static file without package installation |
+| UI | React 19.3.1 | Componentized user experience and explicit state |
+| Language | TypeScript 5.9.3, strict mode | Typed domain and infrastructure boundaries |
+| Dev/build | Vite 8.4.4 + @vitejs/plugin-react 6.3.1 | Fast module serving/HMR and optimized production bundle |
+| Media metadata | MediaInfo.js 0.3.9 (BSD-2-Clause) | Browser WebAssembly parser for container, codec, dimensions, duration, bit rate and frame rate where available |
+| Isolation | Native Web Worker | Keeps media parsing off the main thread |
+| Unit tests | Vitest 5.1.2 | Pure domain and report tests |
+| Browser tests | Playwright 1.66.1 | Chromium, Firefox and WebKit journeys |
+| Local file handling | File API + chunked `File.slice` reads | Files stay local; no server upload |
 
-## Dependency policy
+## Version and compatibility notes
 
-The committed prototype has no runtime dependencies. Browser-native metadata support is limited by codecs and containers. If a required property cannot be read reliably, evaluate an appropriate local parser such as MediaInfo.js (BSD-2-Clause) or ZIP reader such as fflate (MIT) only after documenting the need, license, bundle size, security implications and test coverage. Neither is currently included.
+- Vite 8 requires Node 20.19+ or 22.12+; this project targets Node 22.12+.
+- Vite transpiles TypeScript but does not replace a strict typecheck. `npm run build` runs `tsc --noEmit` before Vite.
+- MediaInfo.js is retained as one Worker instance and receives asynchronous chunks rather than a single full-file buffer.
+- The direct dependency versions are pinned in `package.json`. A lockfile must be generated and committed before a release candidate; until then transitive resolution is not fully reproducible.
 
-## Verification status
+## Direct dependency licenses
 
-The first committed single-file prototype does not yet have an automated test suite in the repository. A manual QA pass against the current `index.html` is still required. Do not treat test results from a separate scratch implementation as evidence for this committed version.
+See `THIRD_PARTY_NOTICES.md` for direct dependency license notes and source links. A full transitive dependency license scan remains a release gate.
+
+## Known costs and risks
+
+- MediaInfo WASM increases first-load transfer and cold-start time.
+- Codec/container coverage varies; users must see unverified state when the parser cannot measure a constraint.
+- Parsing still consumes CPU and WebAssembly memory on the client device, even though the UI thread is isolated.
+- Serial processing improves memory stability but can increase elapsed time for large packages.
+- Large media decoder/parser vulnerabilities remain a browser-side risk; this app is not a malware scanner.
 
 ## Explicitly deferred
 
-- Hosting provider and free-tier terms.
-- Payment provider, payout and tax handling.
-- Database and authentication.
-- Email delivery, analytics and error monitoring.
-- CI service and external deployment.
+- Hosting provider and free-tier/commercial-use terms.
+- Payment provider, payout and international tax.
+- Database, authentication and synchronization.
+- Email, analytics and monitoring services.
+- Production deployment and service credentials.
 
-Do not add secrets or environment variables for these services in the prototype.
+No API keys, credentials or environment variables are required for the local prototype.
