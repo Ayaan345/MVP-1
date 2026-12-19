@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { auditPackage } from "../../domain/audit";
 import { inferMediaKind, hasInspectableMetadata } from "../../domain/media";
-import { createEmptyManifest, createSlot, readManifestFile } from "../../domain/manifest";
+import { createEmptyManifest, createSampleManifest, createSlot, readManifestFile } from "../../domain/manifest";
 import {
   EMPTY_METADATA,
   createId,
@@ -40,6 +40,7 @@ export interface ProjectController {
   readonly removeSlot: (slotId: string) => void;
   readonly importManifest: (file: File) => Promise<boolean>;
   readonly clearError: () => void;
+  readonly loadSample: () => void;
 }
 
 const IDLE_PROGRESS: InspectionProgress = {
@@ -252,6 +253,11 @@ export function useProject(): ProjectController {
   }, []);
 
   const clearError = useCallback(() => setError(null), []);
+  const loadSample = useCallback(() => {
+    setManifest(createSampleManifest());
+    setAssignments({});
+    setError(null);
+  }, []);
 
   return {
     manifest,
@@ -270,5 +276,6 @@ export function useProject(): ProjectController {
     removeSlot,
     importManifest,
     clearError,
+    loadSample,
   };
 }
