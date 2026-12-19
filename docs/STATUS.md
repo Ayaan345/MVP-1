@@ -11,7 +11,7 @@
 9. **Metrics baseline:** 0 users, 0 signups, 0 pilots, $0 revenue; no public validation has run.
 10. **Launch status:** not launch-ready; hosting, payments, database, public validation and real-user testing are intentionally out of scope for this stage.
 
-## Current blockers
+## Current blockers\n- Browser-native video metadata is codec/container dependent; duration and codec fields may remain unverified.\n- No real agency has tested the workflow; the market decision remains high risk.\n- Browser smoke testing used an inline synthetic harness because this execution environment blocks local HTTP/file navigation in the test browser.
 - No customer validation yet. A public smoke test requires a human to publish the prepared offer.
 - Browser media metadata extraction must be proven against MP4, MOV and image fixtures before feature claims are expanded.
 - The adjacent open-source project TakeCheck is a competitive risk; the product must remain focused on complete UGC deliverable packages, not generic single-video QC.
