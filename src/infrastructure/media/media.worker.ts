@@ -1,5 +1,6 @@
 import mediaInfoFactory from "mediainfo.js";
-import { EMPTY_METADATA, type MediaKind, type MediaMetadata } from "../../domain/types";
+import type MediaInfo from "mediainfo.js";
+import { EMPTY_METADATA, type MediaMetadata } from "../../domain/types";
 import type { InspectMediaRequest, MediaWorkerResponse } from "./protocol";
 
 type MediaTrack = Record<string, unknown>;
@@ -10,7 +11,7 @@ type MediaWorkerScope = {
 };
 
 const worker = self as unknown as MediaWorkerScope;
-let mediaInfoPromise: ReturnType<typeof mediaInfoFactory> | null = null;
+let mediaInfoPromise: Promise<MediaInfo> | null = null;
 let jobQueue = Promise.resolve();
 
 function trackValue(track: MediaTrack | undefined, key: string): string | null {
@@ -33,7 +34,7 @@ function findTrack(tracks: readonly MediaTrack[], type: string): MediaTrack | un
   return tracks.find((track) => track["@type"] === type);
 }
 
-function getFactory(): ReturnType<typeof mediaInfoFactory> {
+function getFactory(): Promise<MediaInfo> {
   if (!mediaInfoPromise) {
     mediaInfoPromise = mediaInfoFactory({
       format: "object",
