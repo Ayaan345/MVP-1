@@ -1,10 +1,11 @@
-import { EMPTY_METADATA, type MediaKind, type MediaMetadata } from "../../domain/types";
+import { EMPTY_METADATA, createId, type MediaKind, type MediaMetadata } from "../../domain/types";
 import type { InspectMediaRequest, MediaWorkerResponse } from "./protocol";
 
 interface PendingRequest {
   readonly resolve: (metadata: MediaMetadata) => void;
   readonly reject: (error: Error) => void;
   readonly onProgress?: (loadedBytes: number, totalBytes: number) => void;
+  readonly timer: ReturnType<typeof setTimeout>;
 }
 
 export class MediaInspector {
@@ -20,10 +21,13 @@ export class MediaInspector {
 
     return new Promise((resolve, reject) => {
       const worker = this.getWorker();
-      const requestId = crypto.randomUUID();
+      const requestId = createId();
+      const timer = setTimeout(() => {
+        this.failAll(new Error("Media inspection exceeded 5 minutes. The file may be damaged or unsupported."));
+      }, 5 * 60 * 1000);
       const request: PendingRequest = onProgress
-        ? { resolve, reject, onProgress }
-        : { resolve, reject };
+        ? { resolve, reject, onProgress, timer }
+        : { resolve, reject, timer };
 
       this.pending.set(requestId, request);
       const message: InspectMediaRequest = { type: "INSPECT", requestId, file, kind };
@@ -32,6 +36,7 @@ export class MediaInspector {
         worker.postMessage(message);
       } catch (error) {
         this.pending.delete(requestId);
+        clearTimeout(timer);
         reject(error instanceof Error ? error : new Error("Could not send file to the metadata worker."));
       }
     });
@@ -41,6 +46,7 @@ export class MediaInspector {
     this.worker?.terminate();
     this.worker = null;
     for (const request of this.pending.values()) {
+      clearTimeout(request.timer);
       request.reject(new DOMException(reason, "AbortError"));
     }
     this.pending.clear();
@@ -65,6 +71,7 @@ export class MediaInspector {
       }
 
       this.pending.delete(message.requestId);
+      clearTimeout(request.timer);
       if (message.type === "SUCCESS") request.resolve(message.metadata);
       else request.reject(new Error(message.message));
     };
@@ -83,7 +90,10 @@ export class MediaInspector {
   }
 
   private failAll(error: Error): void {
-    for (const request of this.pending.values()) request.reject(error);
+    for (const request of this.pending.values()) {
+      clearTimeout(request.timer);
+      request.reject(error);
+    }
     this.pending.clear();
     this.worker?.terminate();
     this.worker = null;
