@@ -64,7 +64,7 @@ h1{font-size:clamp(38px,5vw,62px);line-height:.98;letter-spacing:-.065em;font-we
       <p class="sub">Up to 500 files in this prototype. Original files are never modified.</p>
     </div>
     <table class="file-table"><thead><tr><th>File</th><th>Measured properties</th><th>Size</th><th>Deliverable slot — confirm match</th></tr></thead><tbody id="inventory"><tr><td colspan="4" class="empty">No files selected. Add a package to inspect it.</td></tr></tbody></table>
-    <div class="panel-foot"><span>Filename matches are suggestions only. Every mapping requires your confirmation.</span><span id="inspect-status">Waiting for files</span></div>
+    <div class="panel-foot"><span>Assign each received file to a deliverable slot. Every mapping is explicit and reviewable.</span><span id="inspect-status">Waiting for files</span></div>
   </section>
   <section class="audit-row"><div><div class="kicker" style="color:#f0b6a5">03 / Reconcile</div><strong>Ready to check the package?</strong><p>Run measurable checks against the brief and confirmed file assignments.</p></div><button id="run" class="btn" disabled>Run package audit&nbsp; ↗</button></section>
   <section class="results" id="results" hidden aria-live="polite"><div class="section-head"><div><div class="kicker">04 / The handoff report</div><h2>Audit findings</h2></div><div class="actions"><button class="btn" id="csv" disabled>Export CSV</button><button class="btn" id="html" disabled>Export HTML report</button></div></div><div class="findings" id="counts"></div><section class="panel"><table class="find-table"><thead><tr><th>Severity</th><th>Slot / file</th><th>Finding</th></tr></thead><tbody id="finding-rows"></tbody></table></section></section>
