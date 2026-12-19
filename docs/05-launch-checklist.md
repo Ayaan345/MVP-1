@@ -17,7 +17,7 @@
 ## Must pass before launch
 - [ ] GitHub Actions typecheck, unit tests and optimized production build all green on a clean install.
 - [ ] Playwright browser journey green in Chromium, Firefox and WebKit.
-- [ ] Commit a generated package lockfile and use `npm ci` in CI.
+- [x] Commit the generated package lockfile and use `npm ci` in CI.
 - [ ] Verify MediaInfo metadata extraction against labeled MP4, MOV, WebM, image and audio fixtures from common creator export paths.
 - [ ] Measure cold-start WASM cost and 95th-percentile per-file parse time on representative low- and mid-tier devices.
 - [ ] Test corrupted media, extremely large files, worker termination, and repeated cancellation/retry.
