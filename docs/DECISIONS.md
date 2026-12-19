@@ -36,3 +36,26 @@
 - **Why:** local processing fits the $0 constraint, reduces privacy exposure and avoids per-file inference costs.
 - **Risks:** large video files can consume substantial browser memory and CPU; MediaInfo WebAssembly loading adds bundle weight.
 - **Reverse if:** browser performance or supported formats cannot meet a tested, documented limit; preserve the local-first default unless evidence justifies another architecture.
+
+
+## 2026-12-20 — Local prototype scope
+- **Decision:** build a static, browser-local manifest reconciliation tool before connecting any external service.
+- **Options considered:** server upload workflow; client-side static app; add AI judgment for creative review.
+- **Evidence:** the owner deferred hosting, payments and database; browser file APIs cover basic metadata inspection without upload; adjacent tools make generic file QA an unattractive wedge.
+- **Why:** local-first processing is cheaper, reduces exposure of unpublished campaign footage, and allows a useful test without accounts or paid APIs.
+- **Trade-offs:** browser codec/container support varies; metadata can remain unverified; local memory and CPU constrain large packages.
+- **Reverse if:** local browser processing cannot reliably inspect the metadata agencies actually need or if real users require shared history/collaboration before they get value.
+
+## 2026-12-20 — Human confirmation for every file match
+- **Decision:** filename matches are suggestions only; a human must select the deliverable slot.
+- **Options considered:** auto-assign high-confidence matches vs. require explicit selection.
+- **Evidence:** incorrect mapping could falsely mark a missing client deliverable as present.
+- **Why:** false completeness is more costly than one manual confirmation. Unassigned files now become report findings.
+- **Reverse if:** labeled agency data demonstrates a substantially lower false-match rate and users explicitly request an assisted one-click confirmation mode.
+
+## 2026-12-20 — Manifest validation boundary
+- **Decision:** validate imported JSON before copying it into application state; cap manifests at 100 slots and numeric fields to bounded ranges.
+- **Options considered:** permissive JSON parsing vs. schema validation.
+- **Evidence:** user-supplied files are untrusted input; malformed dimensions, aspect ratios, or duplicated IDs can corrupt audit output.
+- **Why:** invalid specifications should be rejected before the audit rather than converted into misleading failures.
+- **Reverse if:** a versioned manifest format is introduced with a deliberate migration path.
