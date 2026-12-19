@@ -8,6 +8,7 @@
 - [x] Hosting, payment and database decisions explicitly deferred by owner instruction.
 - [x] Prototype source committed in `index.html`.
 - [x] No runtime dependency or external API is required.
+- [x] Embedded JavaScript parses successfully under V8 (syntax-only verification).
 
 ## QA still required against the committed version
 - [ ] Run the manual smoke test in `RUNBOOK.md` on the exact committed `index.html`.
