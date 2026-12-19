@@ -1,52 +1,76 @@
-# Architecture — local prototype
+# Architecture
 
-## System boundary
+## Application shape
 
-The committed prototype is a single static `index.html` containing semantic HTML, CSS and browser JavaScript. It has no server-side application logic, account system, cloud storage, database, analytics, telemetry or external AI API. A local static server only serves this file and the example manifest; user-selected media is not uploaded.
-
-## In-browser flow
+ReelManifest is a React + TypeScript application built and served with Vite. The root HTML file contains only the mount point and the module entry. Product behavior is split into pure domain modules, UI components, and an isolated media-inspection service.
 
 ```text
-Manifest JSON -> validate -> editable deliverable slots
-Local FileList -> browser metadata inspection -> file inventory
-Inventory -> human-confirmed slot mapping
-Confirmed mappings -> deterministic audit checks
-Findings -> local CSV / HTML report downloads
+React App
+  ├─ ManifestEditor ── typed CampaignManifest
+  ├─ DropZone ──────── local FileList
+  ├─ AssetTable ────── user-confirmed asset → slot assignments
+  └─ AuditReport ───── pure audit result → CSV / HTML
+                         ▲
+              domain/audit.ts
+                         ▲
+           CampaignManifest + AssetRecord[]
+                         ▲
+              MediaInspector client
+                         │ structured messages
+             Web Worker (MediaInfo WASM)
+                         │ asynchronous File.slice chunks
+                  user-selected File
 ```
 
-## Main responsibilities
+## Layers
 
-- **Manifest editor:** creates/edits deliverable slots and imports/exports version 1 JSON manifests.
-- **File inspector:** reads file names, types and sizes; browser image/media elements expose dimensions and duration when supported.
-- **Mapping UI:** the user assigns each file to a slot; there is no automatic slot assignment.
-- **Audit:** required counts, media kind, aspect ratio, minimum dimensions, duration bounds, unassigned files and possible duplicates.
-- **Report:** renders findings and creates local CSV/HTML downloads.
+- `src/domain/`: stable types, manifest validation, media-kind inference, deterministic rules and report serialization. These modules do not depend on React.
+- `src/app/`: React components and project state. User edits never mutate domain objects in place.
+- `src/infrastructure/media/`: Web Worker protocol, long-lived MediaInfo instance and worker client. Media decoding/parsing does not run on the UI thread.
+- `src/styles/`: design tokens and responsive layout.
+- `tests/domain/`: deterministic tests for manifest, audit and report logic.
+- `tests/e2e/`: browser-level journeys.
+- `scripts/`: prepare the MediaInfo WebAssembly asset for local dev and builds.
 
-## Data and privacy
+## Media inspection and responsiveness
 
-File bytes are accessed through the browser File API and temporary object URLs. Object URLs are revoked after inspection. File metadata and assignments remain in memory for the current page session. A manifest is saved only when the user explicitly downloads JSON. The committed page contains no upload or telemetry request.
+The browser transfers a selected File object to a dedicated Web Worker. The worker creates one MediaInfo WebAssembly instance and keeps it for subsequent inspection jobs. It calls `analyzeData` with asynchronous `File.slice(offset, offset + chunkSize).arrayBuffer()` reads, returning `Uint8Array` chunks. A single queue prevents concurrent MediaInfo calls against one worker instance. Progress messages are request-scoped and the React UI remains responsive.
 
-Exports include campaign names, filenames, measured metadata and findings. They may contain client-confidential information. The user decides where to save or share them.
+The main thread stores metadata and the original File reference in memory only. It does not read the entire video into one ArrayBuffer or upload file bytes. Worker failure rejects pending requests; clearing the package terminates the worker and invalidates the active batch.
 
-## Trust boundaries
+## Data model
 
-- Imported JSON, file names, MIME hints and media bytes are untrusted.
-- User-controlled strings are added to the DOM as text, not parsed as markup.
-- Exported HTML escapes user-controlled values.
-- Unsupported metadata is **unverified**, never passed.
-- A filename suggestion is not an assignment; all mappings are user-confirmed.
-- Duplicate candidates use normalized filename and size only; this does not prove identical content.
-- Browser media decoding is not a malware scanner.
+- `CampaignManifest`: versioned campaign name, ID, creation timestamp and bounded set of slots.
+- `DeliverableSlot`: expected media kind/count and optional ratio, dimensions, duration, codec, bit-rate and frame-rate constraints.
+- `AssetRecord`: local File reference, inferred media kind, technical metadata and inspection state.
+- `AuditResult`: deterministic findings grouped by deliverable slot with blocked/review/ready status.
 
-## Known limits
+Every assignment is explicit. No filename heuristic silently marks a required deliverable complete.
 
-- Media metadata availability varies by browser, container and codec.
-- The current file cap is 500 and inspection is sequential.
-- The prototype has no shared campaign history, collaboration, synchronization or hosted storage.
-- Matching quality is not validated on real agency packages.
-- It does not judge creative quality, claims, product presence, rights, disclosures or music licensing.
-- The committed first version is a single-file prototype. Automated tests and a modular typed codebase have not yet been committed.
+## Trust and privacy boundaries
 
-## Future boundaries — not implemented
+- JSON manifests, user-supplied filenames, MIME hints and media bytes are untrusted.
+- The manifest validator bounds file size, slot count, string lengths and numeric constraints before state changes.
+- UI text is rendered through React's escaped text rendering, never as raw HTML.
+- CSV cells that begin with spreadsheet formula characters are prefixed to reduce formula execution on open.
+- Exported HTML escapes every user-controlled text value.
+- Media inspection runs in a browser Worker/WebAssembly sandbox; it is not malware scanning.
+- No upload API, auth, database, telemetry, third-party analytics, or external AI endpoint exists in this build.
+- Exported reports contain customer project names and filenames; the user controls storage and sharing.
 
-A later refactor may extract the audit rules into separately tested modules and add broader automated browser coverage. Codec/container inspection libraries may be evaluated only after a required use case is confirmed. Hosting, payments and database integrations are deferred by owner instruction.
+## Performance characteristics and limits
+
+- Media file reads are chunked and happen off the main thread.
+- MediaInfo is retained and reused rather than re-instantiated for every file.
+- Inspection is sequential in the current UI, intentionally limiting memory pressure and avoiding concurrent use of one parser instance.
+- The application accepts up to 500 files per campaign in this prototype; real agency package tests must establish whether this cap is useful.
+- WebAssembly loading adds a separate binary download. Cold-start time, supported codecs, malformed-file behavior and very large-file memory ceilings require measured browser tests.
+- Worker parsing does not guarantee that every container/codec exposes every field. Missing metadata remains unverified.
+
+## Build and verification
+
+Vite builds the client bundle. TypeScript is checked separately because Vite transpiles TypeScript but does not perform complete type checking. Vitest covers domain rules; Playwright is configured for Chromium, Firefox and WebKit. GitHub Actions runs the checks on pushes and pull requests.
+
+## Explicitly deferred by owner
+
+Hosting, payment provider, database, authentication, email delivery, analytics, and public deployment are not evaluated or selected in this phase.
