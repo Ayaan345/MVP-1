@@ -8,16 +8,19 @@ The owner explicitly asked to defer hosting, payment and database decisions. Thi
 
 | Layer | Choice | Reason |
 |---|---|---|
-| UI | Static HTML + CSS + browser ES modules | No framework lock-in, no build step and works locally |
-| Language discipline | JavaScript with `// @ts-check`, JSDoc types and strict `jsconfig.json` | Keeps the zero-dependency prototype type-checked without an external compiler |
-| Tests | Node.js built-in `node:test` | No test framework or service required |
-| File inspection | Browser File API, HTMLImageElement and HTMLMediaElement | Read only user-selected local files; no upload |
-| Persistence | Explicit JSON manifest export/import only | No background persistence, remote storage or database |
+| UI | Self-contained static `index.html` with inline CSS and browser JavaScript | No framework lock-in, build step or runtime dependency |
+| File inspection | Browser File API, HTMLImageElement and HTMLMediaElement | Inspect only user-selected local files; no upload |
+| Manifest | Versioned JSON import/export | Portable campaign brief; no background persistence |
 | Reporting | Browser-generated HTML and CSV downloads | Report is produced locally; user decides where to share it |
+| Local server | Python's built-in HTTP server | Serves the static file without package installation |
 
 ## Dependency policy
 
-The first slice has no runtime dependencies. Add a library only when a required property cannot be read reliably through browser-native APIs. A possible next step is MediaInfo.js (BSD-2-Clause) for codec/container metadata and fflate (MIT) for ZIP reading; neither is included until a tested integration is needed. Sources: https://www.npmjs.com/package/mediainfo.js ; https://mediainfo.js.org/ ; https://www.npmjs.com/package/fflate (checked 2026-12-20).
+The committed prototype has no runtime dependencies. Browser-native metadata support is limited by codecs and containers. If a required property cannot be read reliably, evaluate an appropriate local parser such as MediaInfo.js (BSD-2-Clause) or ZIP reader such as fflate (MIT) only after documenting the need, license, bundle size, security implications and test coverage. Neither is currently included.
+
+## Verification status
+
+The first committed single-file prototype does not yet have an automated test suite in the repository. A manual QA pass against the current `index.html` is still required. Do not treat test results from a separate scratch implementation as evidence for this committed version.
 
 ## Explicitly deferred
 
