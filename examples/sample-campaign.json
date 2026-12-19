@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "title": "Northstar — spring UGC drop",
+  "slots": [
+    {
+      "id": "hook-01",
+      "name": "Hook 01 · clean vertical",
+      "kind": "video",
+      "requiredCount": 1,
+      "aspectRatio": "9:16",
+      "minWidth": 1080,
+      "minHeight": 1920,
+      "minDuration": 8,
+      "maxDuration": 30
+    },
+    {
+      "id": "hook-02",
+      "name": "Hook 02 · clean vertical",
+      "kind": "video",
+      "requiredCount": 1,
+      "aspectRatio": "9:16",
+      "minWidth": 1080,
+      "minHeight": 1920,
+      "minDuration": 8,
+      "maxDuration": 30
+    },
+    {
+      "id": "master-captioned",
+      "name": "Master edit · captioned",
+      "kind": "video",
+      "requiredCount": 1,
+      "aspectRatio": "9:16",
+      "minWidth": 1080,
+      "minHeight": 1920,
+      "minDuration": 15,
+      "maxDuration": 45
+    },
+    {
+      "id": "raw-footage",
+      "name": "Raw footage clips",
+      "kind": "video",
+      "requiredCount": 3
+    },
+    {
+      "id": "captions",
+      "name": "Caption file",
+      "kind": "caption",
+      "requiredCount": 1
+    }
+  ]
+}
