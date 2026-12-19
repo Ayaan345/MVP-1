@@ -34,7 +34,15 @@ function NumberField(props: {
         value={props.value ?? ""}
         onChange={(event) => {
           const raw = event.currentTarget.value;
-          props.onChange(raw === "" ? null : Number(raw));
+          if (raw === "") {
+            props.onChange(null);
+            return;
+          }
+          const parsed = Number(raw);
+          if (!Number.isFinite(parsed)) return;
+          const minimum = props.min ?? 0;
+          const maximum = props.max ?? 1_000_000;
+          props.onChange(Math.max(minimum, Math.min(maximum, parsed)));
         }}
       />
     </label>
