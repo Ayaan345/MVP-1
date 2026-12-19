@@ -31,6 +31,7 @@ let checkedPackageCount = 0;
 
 for (const [packagePath, metadata] of Object.entries(lock.packages)) {
   if (!packagePath) continue;
+  checkedPackageCount += 1;
   const name = packagePath.replace(/^node_modules\//, "");
   const license = metadata && typeof metadata === "object" ? metadata.license : null;
 
