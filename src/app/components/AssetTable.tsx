@@ -13,8 +13,12 @@ function formatDuration(value: number | null): string {
 }
 
 function formatBitRate(value: number | null): string {
-  if (value === null) return "Unverified";
+  if (value === null) return "Bit rate unverified";
   return value >= 1_000_000 ? (value / 1_000_000).toFixed(1) + " Mbps" : Math.round(value / 1000) + " kbps";
+}
+
+function formatFrameRate(value: number | null): string {
+  return value === null ? "Frame rate unverified" : value.toFixed(2) + " fps";
 }
 
 function formatSize(value: number): string {
@@ -61,9 +65,11 @@ export function AssetTable(props: AssetTableProps) {
               ? metadata.width + " × " + metadata.height
               : "Dimensions unverified";
             const codec = metadata.videoCodec ?? metadata.audioCodec ?? metadata.containerFormat ?? "Format unverified";
-            const detail = asset.kind === "video" || asset.kind === "audio"
-              ? codec + " · " + formatDuration(metadata.durationSeconds) + (asset.kind === "video" ? " · " + formatBitRate(metadata.bitRateBps) : "")
-              : codec;
+            const detail = asset.kind === "video"
+              ? [codec, formatDuration(metadata.durationSeconds), formatFrameRate(metadata.frameRate), formatBitRate(metadata.bitRateBps)].join(" · ")
+              : asset.kind === "audio"
+                ? [codec, formatDuration(metadata.durationSeconds), metadata.audioChannels === null ? "Channels unverified" : metadata.audioChannels + " ch", metadata.sampleRateHz === null ? "Sample rate unverified" : Math.round(metadata.sampleRateHz) + " Hz"].join(" · ")
+                : codec;
 
             return (
               <tr key={asset.id}>
