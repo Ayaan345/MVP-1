@@ -48,7 +48,9 @@ function checkMetadata(
 
   if (slot.aspectRatio !== null) {
     const expected = numericRatio(slot.aspectRatio);
-    if (metadata.width !== null && metadata.height !== null && expected !== null) {
+    if (expected === null) {
+      addFinding(findings, "error", "INVALID_ASPECT_RATIO", slot, asset, "The brief contains an invalid aspect ratio: " + slot.aspectRatio + ".");
+    } else if (metadata.width !== null && metadata.height !== null) {
       const actual = metadata.width / metadata.height;
       if (Math.abs(actual - expected) > ASPECT_RATIO_TOLERANCE) {
         addFinding(
@@ -78,7 +80,13 @@ function checkMetadata(
     }
   }
 
-  if (slot.minDurationSeconds !== null || slot.maxDurationSeconds !== null) {
+  if (
+    slot.minDurationSeconds !== null &&
+    slot.maxDurationSeconds !== null &&
+    slot.minDurationSeconds > slot.maxDurationSeconds
+  ) {
+    addFinding(findings, "error", "INVALID_DURATION_RANGE", slot, asset, "The brief minimum duration exceeds its maximum duration.");
+  } else if (slot.minDurationSeconds !== null || slot.maxDurationSeconds !== null) {
     if (metadata.durationSeconds === null) {
       addFinding(findings, "warning", "UNVERIFIED_DURATION", slot, asset, "Duration could not be inspected.");
     } else {
