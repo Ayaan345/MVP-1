@@ -1,5 +1,5 @@
 import mediaInfoFactory from "mediainfo.js";
-import type MediaInfo from "mediainfo.js";
+import type { MediaInfo } from "mediainfo.js";
 import { EMPTY_METADATA, type MediaMetadata } from "../../domain/types";
 import type { InspectMediaRequest, MediaWorkerResponse } from "./protocol";
 
