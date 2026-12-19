@@ -18,4 +18,19 @@ Direct dependencies declared by ReelManifest as of 20 December 2026. This is a d
 
 MediaInfo.js bundles MediaInfoLib, Copyright (c) 2002–2023 MediaArea.net SARL, under BSD-2-Clause terms. The package identifies its license as BSD-2-Clause.
 
-Before a release candidate, generate and commit the package lockfile, audit the resolved dependency tree (including transitive packages), and retain the complete license report. This direct list must not be interpreted as transitive license clearance.
+## Resolved transitive dependency inventory
+
+The first generated lockfile from GitHub Actions (lockfile v3) resolved 91 package entries. The recorded license metadata was:
+
+| License | Package entries |
+|---|---:|
+| MIT | 66 |
+| MPL-2.0 | 12 |
+| Apache-2.0 | 6 |
+| ISC | 5 |
+| BSD-2-Clause | 1 |
+| BSD-3-Clause | 1 |
+
+All resolved license identifiers are on the repository's commercial-use allowlist. MPL-2.0 is a weak/file-level copyleft license: it permits commercial use, but modifications to MPL-covered files have source-availability obligations. The current project does not modify MediaInfoLib or Lightning CSS source files.
+
+CI runs `scripts/check-licenses.mjs` against the committed lockfile so new dependencies with missing or unreviewed license identifiers fail the check. It also runs `npm audit --audit-level=high` for known vulnerability advisories. These checks do not replace legal review or guarantee that a dependency has no undisclosed restrictions.
