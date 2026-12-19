@@ -91,6 +91,16 @@ describe("auditPackage", () => {
     expect(codes).toContain("VIDEO_CODEC");
   });
 
+  it("flags a fully unreadable media file even when its slot has no technical limits", () => {
+    const media = makeAsset({ metadata: EMPTY_METADATA, inspectionState: "partial" });
+    const slot = { ...videoSlot, aspectRatio: null, minWidth: null, minHeight: null,
+      minDurationSeconds: null, maxDurationSeconds: null, videoCodec: null,
+      minBitRateBps: null, minFrameRate: null };
+    const result = auditPackage(manifestWithSlot(slot), [media], { [media.id]: slot.id });
+    expect(result.status).toBe("review");
+    expect(result.findings.some((finding) => finding.code === "INSPECTION_INCOMPLETE")).toBe(true);
+  });
+
   it("flags files that are not assigned", () => {
     const media = makeAsset();
     const result = auditPackage(manifestWithSlot(videoSlot), [media], {});
