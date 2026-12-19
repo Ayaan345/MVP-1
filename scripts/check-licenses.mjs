@@ -27,6 +27,7 @@ const commercialAllowlist = new Set([
 
 const counts = new Map();
 const violations = [];
+let checkedPackageCount = 0;
 
 for (const [packagePath, metadata] of Object.entries(lock.packages)) {
   if (!packagePath) continue;
@@ -53,5 +54,5 @@ if (violations.length > 0) {
   process.exit(1);
 }
 
-process.stdout.write("All " + counts.size + " license categories are on the project's commercial-use allowlist.\n");
+process.stdout.write("All " + checkedPackageCount + " resolved package entries use reviewed commercial-use licenses.\n");
 process.stdout.write("MPL-2.0 dependencies are permitted for commercial use; modifications to MPL-covered files remain subject to MPL file-level source obligations.\n");
