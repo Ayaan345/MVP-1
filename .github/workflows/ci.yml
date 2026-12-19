@@ -55,6 +55,12 @@ jobs:
             git push origin HEAD:main
           fi
 
+      - name: Dependency vulnerability audit
+        run: npm audit --audit-level=high
+
+      - name: Dependency license policy
+        run: npm run licenses
+
       - name: Strict TypeScript check
         run: npm run typecheck
 
