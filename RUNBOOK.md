@@ -1,40 +1,62 @@
-# Runbook — local prototype
+# Runbook
 
-## Start
+## Requirements
 
-From the repository root:
+- Node.js 22.12 or later.
+- npm.
+- A modern browser (Chromium, Firefox or WebKit-based Safari).
+
+## Install and start
 
 ```bash
-python -m http.server 4173
+npm install
+npm run dev
 ```
 
-Open `http://localhost:4173` in a modern browser. No package installation is required. The page is a self-contained static `index.html`.
+The dev script prepares the MediaInfo WebAssembly file from the installed package and then starts Vite. Open the local URL printed in the terminal.
 
-## Manual smoke test
+## Verification
 
-1. Load the built-in sample brief.
-2. Add a small PNG/JPEG, one common MP4/MOV and one SRT/VTT sidecar.
-3. Confirm image dimensions appear where the browser can read them.
-4. Confirm unsupported video metadata is marked unverified, not passed.
-5. Confirm files are not assigned automatically; select a slot manually for each file.
-6. Confirm unassigned files appear in findings.
-7. Run the audit and inspect missing, mismatched and duplicate-candidate rows.
-8. Export CSV and HTML; inspect the exported content.
-9. Import `examples/sample-campaign.json`.
-10. Check a 390px viewport and keyboard focus.
+Run these commands before committing application changes:
 
-## Troubleshooting
+```bash
+npm run typecheck
+npm test
+npm run build
+npm run test:e2e
+```
 
-- **Blank page:** serve the repository over localhost rather than opening a `file://` URL.
-- **Unverified metadata:** the browser may not expose the property for the current container/codec. This is expected; do not treat it as a pass.
-- **Slow large packages:** split the package into smaller batches. Browser memory and decoder support depend on the device and browser.
-- **Manifest import fails:** check JSON syntax, version 1, unique slot IDs, supported media kinds, aspect ratios and numeric bounds.
-- **Some files appear as other:** file-kind detection uses MIME hints and common filename extensions. Unsupported formats remain unverified.
+The Playwright suite is configured to run in Chromium, Firefox and WebKit. Install browsers for a fresh machine with:
 
-## Data handling
+```bash
+npx playwright install --with-deps
+```
 
-The app has no remote API, account, database or upload. Reloading clears files and mappings unless the user explicitly downloads a manifest JSON. Original files are never moved, renamed, modified or deleted.
+## Current workflow smoke test
+
+1. Open the app and load the example brief.
+2. Add a small MP4/MOV, image and SRT/VTT file.
+3. Confirm the metadata row updates as files finish inspection.
+4. Verify a technical property that is available (dimensions, codec, duration, frame rate or bit rate).
+5. Verify unavailable properties are shown as unverified, never passed.
+6. Assign every file to a slot manually.
+7. Run the audit and check missing, mismatched, unassigned and duplicate-candidate findings.
+8. Export CSV and HTML. Inspect spreadsheet formula values and HTML-escaped campaign/file names.
+9. Import a malformed manifest and confirm validation fails without replacing the current project.
+10. Test at 390px viewport width and keyboard-only navigation.
+
+## Media inspection troubleshooting
+
+- **WASM not found:** run `npm install`; restart with `npm run dev`. The copy script reads `node_modules/mediainfo.js/dist/MediaInfoModule.wasm`.
+- **File marked partial or failed:** this browser's MediaInfo build may not parse the container/codec, or the file may be damaged. Do not treat missing metadata as a pass.
+- **Large file appears slow:** inspect one package at a time. The current service reads chunks in a Worker but serializes jobs to limit memory pressure.
+- **Progress appears stalled:** do not keep adding files. Capture browser console/worker errors and reproduce with the smallest failing file.
+- **Wrong media kind:** kind inference uses MIME type and common extensions. Unsupported extensions are assigned to `other` and need manual review.
+
+## Privacy
+
+Selected media is sent only to the in-browser Worker. No file upload or external API exists. File references and metadata are kept in memory for the open page. Reloading the page clears the package. The user chooses where an exported manifest/report is saved and shared.
 
 ## Deferred operations
 
-Production deployment, credentials, payments, database operations, account recovery, key rotation and incident response are outside this local prototype. Hosting, payments and database decisions are deferred by the owner.
+Production deployment, hosting configuration, payments, database, auth, email, telemetry, key management, and incident response are intentionally out of scope until the owner requests those decisions.
