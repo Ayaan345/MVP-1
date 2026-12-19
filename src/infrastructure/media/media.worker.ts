@@ -46,7 +46,7 @@ function getFactory(): ReturnType<typeof mediaInfoFactory> {
   return mediaInfoPromise;
 }
 
-function extractMetadata(result: MediaInfoResult, kind: MediaKind): MediaMetadata {
+function extractMetadata(result: MediaInfoResult): MediaMetadata {
   const tracks = (result.media?.track ?? []).filter(
     (track): track is MediaTrack => typeof track === "object" && track !== null,
   );
@@ -93,7 +93,7 @@ async function inspect(request: InspectMediaRequest): Promise<void> {
       return new Uint8Array(chunk);
     });
 
-    const metadata = extractMetadata(rawResult as MediaInfoResult, kind);
+    const metadata = extractMetadata(rawResult as MediaInfoResult);
     worker.postMessage({ type: "SUCCESS", requestId, metadata });
   } catch (error) {
     const message = error instanceof Error ? error.message : "Media metadata parser failed.";
