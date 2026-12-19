@@ -1,45 +1,61 @@
-# ReelManifest — local prototype
+# ReelManifest
 
-ReelManifest is a local-first prototype for reconciling a creator-delivered UGC package against the deliverables agreed in a campaign brief.
+**A local-first UGC campaign delivery audit.** Reconcile creator-delivered files against a campaign brief, inspect technical media properties, and produce a clear handoff report.
 
-**This is an unvalidated prototype, not a production service.** The name is provisional and not trademark-cleared. No customer, usage, conversion or revenue claims are made.
+The application is a React + TypeScript product, not a single-page HTML prototype. The root `index.html` is only the Vite entry shell; application code is split across domain, UI, and media-inspection modules.
 
 ## Run locally
 
-Requirements: Python 3 and a modern browser.
+Requirements: Node.js 22.12 or later and npm.
 
 ```bash
-python -m http.server 4173
+npm install
+npm run dev
 ```
 
-Open http://localhost:4173. Stop the server with Ctrl+C.
+Open the local URL printed by Vite. The dev command copies MediaInfo's WebAssembly binary into the local public asset directory before starting the server.
 
-The app is a self-contained `index.html` with inline CSS and JavaScript. It requires no package installation, API keys, account, database or internet service. Serving it over localhost avoids browser restrictions on ES modules and file access.
+## Development checks
 
-## Use it
+```bash
+npm run typecheck
+npm test
+npm run build
+npm run test:e2e
+```
 
-1. Select **Load sample brief**, or use **Open manifest** to import `examples/sample-campaign.json`.
-2. Edit the campaign name and expected deliverable slots.
-3. Choose creator files or a folder. The prototype is capped at 500 files.
-4. Assign each file to a deliverable slot yourself. No automatic matching is performed.
-5. Run the audit and review missing, mismatched, unassigned, duplicate-candidate and unverified findings.
-6. Export CSV or HTML. The original media files are never modified.
+- **Typecheck:** strict TypeScript, including exact optional-property and unchecked-index checks.
+- **Unit tests:** manifest validation, deterministic audit rules, report escaping and spreadsheet-formula safety.
+- **Build:** typecheck first, then an optimized Vite production build.
+- **E2E:** Playwright browser journeys in Chromium, Firefox and WebKit.
 
-## Supported checks and limits
+## What the prototype does
 
-The prototype checks media kind, browser-readable image/video dimensions, browser-readable audio/video duration, required file counts and aspect ratio. A possible duplicate is based on normalized filename and size; it is not proof of byte-identical content.
+1. Create a campaign brief or import a versioned JSON manifest.
+2. Define required variants and measurable media constraints.
+3. Select creator files locally.
+4. Inspect supported files with MediaInfo compiled to WebAssembly inside a Web Worker. The worker reads file slices asynchronously; it does not send media bytes to a server.
+5. Assign every file to a deliverable slot yourself.
+6. Compare measured metadata with the constraints and export CSV/HTML findings.
 
-Browser codec support varies. Codec, bitrate, frame rate, captions, semantic content, rights, music licensing and legal disclosures are not verified. Unsupported metadata is reported as **unverified**, never passed.
+Checks include media kind, container, video/audio codec, dimensions, duration, frame rate and bit rate where the parser exposes them. Unsupported or unreadable values are **unverified**, never passed. Duplicate candidates use normalized file name plus size and are not proof of identical content.
 
-The tool processes selected files inside the browser. It has no upload endpoint, account system, analytics, telemetry or external AI API. Exported reports include campaign and file names; treat them as potentially confidential.
+## Privacy boundary
+
+There is no account system, upload endpoint, database, analytics, remote AI API or background file persistence. Selected files are passed to a local Web Worker for metadata inspection. The exported reports include filenames and campaign details, so treat them as confidential.
+
+Browser-side parsing is not a malware scanner. Do not use this tool as a file-safety gateway. Creative quality, product claims, music licensing, usage rights and legal disclosures remain human reviews.
 
 ## Project records
 
-- [`docs/STATUS.md`](docs/STATUS.md) — current progress and blockers.
-- [`docs/01-market-research.md`](docs/01-market-research.md) — opportunity screen and evidence.
-- [`docs/02-product-spec.md`](docs/02-product-spec.md) — buyer, MVP and kill criteria.
-- [`docs/DECISIONS.md`](docs/DECISIONS.md) — decisions and reversal conditions.
-- [`ARCHITECTURE.md`](ARCHITECTURE.md) — current single-file implementation boundary.
-- [`RUNBOOK.md`](RUNBOOK.md) — local usage and manual verification.
+- [`docs/STATUS.md`](docs/STATUS.md) — progress and current blockers.
+- [`docs/01-market-research.md`](docs/01-market-research.md) — evidence, alternatives and market risks.
+- [`docs/02-product-spec.md`](docs/02-product-spec.md) — buyer, scope and validation criteria.
+- [`docs/DECISIONS.md`](docs/DECISIONS.md) — decision history and reversal conditions.
+- [`ARCHITECTURE.md`](ARCHITECTURE.md) — technical boundaries.
+- [`RUNBOOK.md`](RUNBOOK.md) — local development and troubleshooting.
+- [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) — direct dependency licensing.
 
-Hosting, payments and database decisions are intentionally deferred by the owner.
+## Scope boundaries
+
+The product remains a high-risk market hypothesis. It is not production-launched or validated by paying users. Hosting, payments and database decisions are intentionally deferred by the owner.
