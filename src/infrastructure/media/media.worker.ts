@@ -2,6 +2,7 @@ import mediaInfoFactory from "mediainfo.js";
 import type { MediaInfo } from "mediainfo.js";
 import { EMPTY_METADATA, type MediaMetadata } from "../../domain/types";
 import type { InspectMediaRequest, MediaWorkerResponse } from "./protocol";
+import { readFrameRate, readTrackNumber } from "./track-fields";
 
 type MediaTrack = Record<string, unknown>;
 type MediaInfoResult = { media?: { track?: unknown[] } };
@@ -21,13 +22,6 @@ function trackValue(track: MediaTrack | undefined, key: string): string | null {
     return normalized.length > 0 ? normalized : null;
   }
   return null;
-}
-
-function trackNumber(track: MediaTrack | undefined, key: string): number | null {
-  const value = trackValue(track, key);
-  if (value === null) return null;
-  const parsed = Number.parseFloat(value.replace(/[^0-9.+-].*$/, ""));
-  return Number.isFinite(parsed) && parsed >= 0 ? parsed : null;
 }
 
 function findTrack(tracks: readonly MediaTrack[], type: string): MediaTrack | undefined {
@@ -55,20 +49,20 @@ function extractMetadata(result: MediaInfoResult): MediaMetadata {
   const video = findTrack(tracks, "Video");
   const audio = findTrack(tracks, "Audio");
   const image = findTrack(tracks, "Image");
-  const durationValue = trackNumber(video, "Duration") ?? trackNumber(audio, "Duration") ?? trackNumber(general, "Duration");
+  const durationValue = readTrackNumber(video, "Duration") ?? readTrackNumber(audio, "Duration") ?? readTrackNumber(general, "Duration");
 
   return {
     containerFormat: trackValue(general, "Format"),
     videoCodec: trackValue(video, "CodecID") ?? trackValue(video, "Format"),
     audioCodec: trackValue(audio, "CodecID") ?? trackValue(audio, "Format"),
-    width: trackNumber(video, "Width") ?? trackNumber(image, "Width"),
-    height: trackNumber(video, "Height") ?? trackNumber(image, "Height"),
+    width: readTrackNumber(video, "Width") ?? readTrackNumber(image, "Width"),
+    height: readTrackNumber(video, "Height") ?? readTrackNumber(image, "Height"),
     durationSeconds: durationValue,
-    frameRate: trackNumber(video, "FrameRate"),
-    bitRateBps: trackNumber(general, "OverallBitRate") ?? trackNumber(video, "BitRate"),
-    audioBitRateBps: trackNumber(audio, "BitRate"),
-    audioChannels: trackNumber(audio, "Channels"),
-    sampleRateHz: trackNumber(audio, "SamplingRate"),
+    frameRate: readFrameRate(video, general),
+    bitRateBps: readTrackNumber(general, "OverallBitRate") ?? readTrackNumber(video, "BitRate"),
+    audioBitRateBps: readTrackNumber(audio, "BitRate"),
+    audioChannels: readTrackNumber(audio, "Channels"),
+    sampleRateHz: readTrackNumber(audio, "SamplingRate"),
   };
 }
 
