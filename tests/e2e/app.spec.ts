@@ -25,6 +25,23 @@ test("loads a brief, maps a delivered caption and exports the audit", async ({ p
   expect(download.suggestedFilename()).toContain("-audit.csv");
 });
 
+test("reads real image dimensions inside the MediaInfo worker", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Load example brief" }).click();
+  await page.getByRole("button", { name: /Add deliverable/ }).click();
+  await page.getByLabel("Deliverable name 6").fill("Image proof");
+  await page.getByLabel("Media kind 6").selectOption("image");
+
+  await page.getByTestId("asset-file-input").setInputFiles({
+    name: "proof.png",
+    mimeType: "image/png",
+    buffer: Buffer.from("iVBORw0KGgoAAAANSUhEUgAAABAAAAAJCAYAAAA7KqwyAAAAFklEQVR42mO4FGXznxLMMGrAqAFADAA+nloAjZFPAgAAAABJRU5ErkJggg==", "base64"),
+  });
+
+  await expect(page.getByText("16 × 9", { exact: true })).toBeVisible({ timeout: 30000 });
+  await expect(page.getByText("Inspected", { exact: true })).toBeVisible();
+});
+
 test("shows a useful empty state and works at a mobile viewport", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
