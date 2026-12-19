@@ -50,8 +50,8 @@ Never collapse "unknown" into "pass".
 1. Create or load a campaign manifest from an editable form.
 2. Add deliverable slots with required count, media kind, aspect ratio, min dimensions and optional duration bounds.
 3. Add a batch of files using the local file picker / drag-and-drop.
-4. Read file name, type, size, image dimensions and browser-readable audio/video duration and video dimensions locally.
-5. Require explicit user mapping from files to slots. Filename-based suggestions are deferred; no automatic assignment is made.
+4. Inspect local media with MediaInfo.js WebAssembly inside a Web Worker. Read container, codec, dimensions, duration, frame rate, bit rate and audio fields where exposed by the parser. Read file chunks asynchronously rather than loading an entire video into one main-thread buffer.
+5. Require explicit user mapping from each file to a deliverable slot. The current MVP does not auto-match names or auto-assign files.
 6. Allow manual mapping/unmapping.
 7. Evaluate required counts and supported metadata rules; explain every finding.
 8. Flag duplicate-name/size candidates for human review (not assert content equality).
@@ -60,7 +60,7 @@ Never collapse "unknown" into "pass".
 11. Provide an explicit privacy statement: selected files stay in the browser; the prototype has no upload endpoint, telemetry or account system.
 
 ### Not now
-- Video codec, profile, bitrate, chroma, audio loudness and frame-rate inspection until the MediaInfo/WebAssembly dependency is integrated and verified.
+- Advanced technical checks not currently modeled: codec profile/level, chroma subsampling, color space/HDR, audio loudness/true peak, channel layout and timecode.
 - Semantic visual QA: whether the product appears, the creator says the required words, claims are substantiated, logos or safe zones are correct.
 - AI-generated recommendations or subjective creative scores.
 - Automated rights/licence/legal approval.
@@ -75,7 +75,7 @@ Never collapse "unknown" into "pass".
 2. Create a campaign name and enter deliverable slots, or load a sample manifest.
 3. Select the campaign files from the local device.
 4. Wait for local metadata inspection.
-5. Review suggested matches, resolve ambiguous files and confirm mappings.
+5. Review the inspected metadata and explicitly map every file to a deliverable slot.
 6. Read the audit: missing slots, wrong media type, dimensions, aspect ratio, duration and duplicate candidates.
 7. Fix the source package outside the tool, rerun the check and export a report.
 8. Share the report through the agency's existing process.
@@ -84,13 +84,13 @@ Time-to-first-value target: under five minutes for a small package. This is a de
 
 ## Matching and validation semantics
 
-- Automatic filename matching is a suggestion only. Do not auto-approve a weak match.
-- Use case-insensitive, Unicode-normalized tokenization; punctuation and common separators do not affect matching.
+- No filename matching or automatic slot assignment is performed in the current version. A person confirms every file-to-slot mapping.
+- Future assisted matching must be introduced behind explicit confirmation and measured against labeled agency packages.
 - Never use the file's directory path as campaign data beyond the local selection session.
 - The manifest must have stable IDs so reordering does not change slot identity.
 - User-specified duration values are seconds; report the exact measured value and tolerance.
 - Aspect ratio checks use a configurable tolerance, not string equality.
-- Metadata properties not exposed by browser APIs are "unverified", never passed.
+- Metadata properties not exposed by MediaInfo or unsupported for the current container/codec are "unverified", never passed.
 - A false positive is more damaging than an unresolved match. Provide manual override and report the override.
 - Do not silently rename, move, delete, rewrite or upload user files.
 
@@ -116,19 +116,20 @@ Kill if agencies say this is already covered by their existing platform, if thei
 Local processing has near-zero direct compute cost to the operator, but it shifts CPU and memory costs to the user's device. It will be unsuitable for huge packages on low-memory devices until processing is streamed and bounded.
 
 ### Technical debt
-- JSDoc-checked JavaScript is intentionally a no-build prototype. If the domain logic grows, move to TypeScript after the model stabilizes.
-- Browser metadata support differs by browser/codec. "Unverified" is a real output state.
-- File matching heuristics will need real anonymized examples; synthetic names will overstate quality.
-- Large files can exhaust memory if read whole into memory; the first version should inspect media via browser elements and bound any hash operation.
+- React/TypeScript/Vite add build tooling and an npm dependency graph; a lockfile must be committed before a release candidate.
+- MediaInfo parsing runs off the main thread, but its WebAssembly heap and parser still consume client CPU and memory.
+- Container and codec metadata output must be validated against actual creator files; missing fields remain unverified.
+- The parser queue is serial by design; throughput for 500-file campaigns is not yet measured.
+- File-to-slot mapping is manual in the first version; later assisted matching needs a labeled test set and confirmation UI.
 
 ### Security and privacy
 - Treat filenames, manifest text, MIME types and media bytes as untrusted.
 - Do not inject user-controlled text with `innerHTML`; use text nodes / DOM APIs.
-- Revoke object URLs after inspection.
+- The current MediaInfo path reads through File.slice and does not create persistent object URLs.
 - Do not upload or persist files, filenames, campaign names or folder paths.
 - No third-party analytics, remote fonts or telemetry in the local prototype.
 - A malicious media file may exploit browser decoder bugs; keep processing inside the browser sandbox and state that this is not a malware scanner.
-- Avoid hashing entire multi-gigabyte assets in a single ArrayBuffer; no whole-file reads without a size cap.
+- MediaInfo reads in chunks, but damaged or unusually large files can still cause high parser memory/CPU use; the worker has a five-minute watchdog and can be terminated.
 - Exported reports may contain client campaign names and filenames; user is responsible for handling them.
 
 ### Scaling limits
