@@ -21,7 +21,7 @@ The app is a self-contained `index.html` with inline CSS and JavaScript. It requ
 1. Select **Load sample brief**, or use **Open manifest** to import `examples/sample-campaign.json`.
 2. Edit the campaign name and expected deliverable slots.
 3. Choose creator files or a folder. The prototype is capped at 500 files.
-4. Confirm each file-to-slot assignment yourself. Filename suggestions never auto-assign files.
+4. Assign each file to a deliverable slot yourself. No automatic matching is performed.
 5. Run the audit and review missing, mismatched, unassigned, duplicate-candidate and unverified findings.
 6. Export CSV or HTML. The original media files are never modified.
 
