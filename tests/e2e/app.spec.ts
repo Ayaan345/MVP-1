@@ -45,7 +45,7 @@ test("reads real image dimensions inside the MediaInfo worker", async ({ page })
 test("shows a useful empty state and works at a mobile viewport", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
-  await expect(page.getByRole("heading", { name: "The brief" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "The brief", exact: true })).toBeVisible();
   await expect(page.getByText("No files in this package yet.")).toBeVisible();
   await page.getByRole("button", { name: "Load example brief" }).click();
   await page.getByRole("button", { name: /Run package audit/ }).click();
