@@ -37,9 +37,9 @@ The testable wedge is a **brief-shaped manifest**, not another generic file scan
 
 The report must distinguish:
 - Missing: required slots with no matched file.
-- Ambiguous: more than one plausible file or a weak automatic name match.
+- Unassigned: a received file has not been mapped by the user.
 - Mismatch: known property differs from the requested value.
-- Unverified: the browser cannot read a property or the file type is unsupported.
+- Unverified: MediaInfo cannot read a property for the current file/container/codec or the parser reports incomplete inspection.
 - Complete: the slot has enough matched files and all supported checks pass.
 
 Never collapse "unknown" into "pass".
@@ -91,7 +91,7 @@ Time-to-first-value target: under five minutes for a small package. This is a de
 - User-specified duration values are seconds; report the exact measured value and tolerance.
 - Aspect ratio checks use a configurable tolerance, not string equality.
 - Metadata properties not exposed by MediaInfo or unsupported for the current container/codec are "unverified", never passed.
-- A false positive is more damaging than an unresolved match. Provide manual override and report the override.
+- A false positive is more damaging than an unresolved match. The current version leaves every mapping under explicit human control.
 - Do not silently rename, move, delete, rewrite or upload user files.
 
 ## Success metrics and kill criteria
