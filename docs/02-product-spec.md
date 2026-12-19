@@ -51,7 +51,7 @@ Never collapse "unknown" into "pass".
 2. Add deliverable slots with required count, media kind, aspect ratio, min dimensions and optional duration bounds.
 3. Add a batch of files using the local file picker / drag-and-drop.
 4. Read file name, type, size, image dimensions and browser-readable audio/video duration and video dimensions locally.
-5. Suggest file-to-slot matches based on filename tokens; uncertain matches remain unassigned.
+5. Require explicit user mapping from files to slots. Filename-based suggestions are deferred; no automatic assignment is made.
 6. Allow manual mapping/unmapping.
 7. Evaluate required counts and supported metadata rules; explain every finding.
 8. Flag duplicate-name/size candidates for human review (not assert content equality).
