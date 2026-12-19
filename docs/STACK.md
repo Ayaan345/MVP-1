@@ -20,7 +20,7 @@ Updated 20 December 2026. Hosting, payments and database are intentionally defer
 - Vite 8 requires Node 20.19+ or 22.12+; this project targets Node 22.12+.
 - Vite transpiles TypeScript but does not replace a strict typecheck. `npm run build` runs `tsc --noEmit` before Vite.
 - MediaInfo.js is retained as one Worker instance and receives asynchronous chunks rather than a single full-file buffer.
-- The direct dependency versions are pinned in `package.json`. A lockfile must be generated and committed before a release candidate; until then transitive resolution is not fully reproducible.
+- The direct dependency versions are pinned in `package.json`, and `package-lock.json` now pins the resolved transitive tree. CI installs with `npm ci` so clean runs use the committed lockfile.
 
 ## Direct dependency licenses
 
