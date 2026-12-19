@@ -191,7 +191,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-v
   .slot-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
   .slot-title-field { grid-column: 1 / -1; }
   .slot-fields .field:nth-of-type(n+5) { grid-row: auto; }
-  .slot-fields .remove-slot { grid-column: 2; grid-row: 1; justify-self: end; }
+  .slot-fields .remove-slot { grid-column: 2; grid-row: auto; justify-self: end; }
   .panel-footer, .inventory-footer { align-items: start; flex-direction: column; gap: 5px; padding: 11px 12px; }
   .drop-zone { min-height: 195px; padding: 22px 12px; }
   .drop-actions { flex-direction: column; width: min(260px, 100%); }
