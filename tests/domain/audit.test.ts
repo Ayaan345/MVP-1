@@ -112,6 +112,18 @@ describe("auditPackage", () => {
     expect(result.findings.some((finding) => finding.code === "EXTRA")).toBe(true);
   });
 
+  it("blocks invalid aspect ratios even when no media file is mapped", () => {
+    const invalidSlot = { ...videoSlot, aspectRatio: "9:0" };
+    const result = auditPackage(manifestWithSlot(invalidSlot), [], {});
+    expect(result.findings.some((finding) => finding.code === "INVALID_ASPECT_RATIO")).toBe(true);
+  });
+
+  it("blocks inverted duration ranges even when no media file is mapped", () => {
+    const invalidSlot = { ...videoSlot, minDurationSeconds: 30, maxDurationSeconds: 10 };
+    const result = auditPackage(manifestWithSlot(invalidSlot), [], {});
+    expect(result.findings.some((finding) => finding.code === "INVALID_DURATION_RANGE")).toBe(true);
+  });
+
   it("uses the current sample brief's required slot counts", () => {
     const result = auditPackage(createSampleManifest(), [], {});
     expect(result.slots).toHaveLength(5);
