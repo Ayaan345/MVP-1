@@ -1,28 +1,37 @@
 # Launch checklist — not approved for launch
 
-**Status:** prototype only. The committed single-file browser version has not yet passed an independent QA run. Do not call it production-ready.
+**Current state:** development prototype. Do not call the product production-ready or publicly launch it.
 
-## Repository / scope checks
-- [x] Current product scope and disconfirming evidence documented.
-- [x] Local-first boundary documented.
-- [x] Hosting, payment and database decisions explicitly deferred by owner instruction.
-- [x] Prototype source committed in `index.html`.
-- [x] No runtime dependency or external API is required.
-- [x] Embedded JavaScript parses successfully under V8 (syntax-only verification).
+## Repository and architecture
+- [x] React + TypeScript component architecture replaced the former inline page.
+- [x] Domain rules are separated from UI components.
+- [x] MediaInfo runs in a Web Worker using chunked file reads.
+- [x] Local-only media-processing boundary is documented.
+- [x] Manifest input is bounded and validated.
+- [x] HTML report output escapes user text.
+- [x] CSV report output prefixes spreadsheet-formula cell values.
+- [x] Direct dependency versions are pinned.
+- [x] Unit and Playwright test suites are committed.
+- [x] GitHub Actions CI workflow is configured.
 
-## QA still required against the committed version
-- [ ] Run the manual smoke test in `RUNBOOK.md` on the exact committed `index.html`.
-- [ ] Add an automated unit-test suite for manifest validation and audit rules.
-- [ ] Add browser tests for import, file inspection, manual mapping, audit, CSV/HTML export and XSS handling.
-- [ ] Test current Chrome, Firefox and Safari.
-- [ ] Test mobile viewport, keyboard-only access and assistive technology.
-- [ ] Test large files and lower-memory devices.
-- [ ] Measure false missing/mismatch findings on a labeled real-world package set.
-- [ ] Test the app with at least three qualified agencies and anonymized campaign packages.
-- [ ] Complete independent privacy/security review of media parsing and exported reports.
-- [ ] Clear the provisional product name with trademark, app-store, social-handle and domain searches.
-- [ ] Validate pricing and paid demand.
+## Must pass before launch
+- [ ] GitHub Actions typecheck, unit tests and optimized production build all green on a clean install.
+- [ ] Playwright browser journey green in Chromium, Firefox and WebKit.
+- [ ] Commit a generated package lockfile and use `npm ci` in CI.
+- [ ] Verify MediaInfo metadata extraction against labeled MP4, MOV, WebM, image and audio fixtures from common creator export paths.
+- [ ] Measure cold-start WASM cost and 95th-percentile per-file parse time on representative low- and mid-tier devices.
+- [ ] Test corrupted media, extremely large files, worker termination, and repeated cancellation/retry.
+- [ ] Test 500-file packages without tab crashes or uncontrolled memory growth.
+- [ ] Run keyboard, screen-reader and color-contrast audits.
+- [ ] Test responsive layouts at 320px, 390px, tablet and desktop widths.
+- [ ] Independently verify no file bytes or filenames are sent to any network endpoint.
+- [ ] Complete an independent security review of imported manifests, browser parsing and reports.
+- [ ] Validate mapping accuracy on real/anonymized agency packages.
+- [ ] Obtain at least three agency workflow tests and meet product-spec kill criteria.
+- [ ] Confirm name/trademark/app-store/domain/social-handle clearance.
+- [ ] Validate willingness to pay and acquisition channels.
+- [ ] Review product-specific privacy, terms, refund and support requirements before any launch.
 
-## Launch gate
+## Not launch-ready
 
-Do not publicly launch or call the tool production-ready until the product-spec validation thresholds pass and every blocker above is addressed with fresh evidence. Deferred hosting/payment/database checks remain out of scope until the owner asks to resume them.
+Hosting, payments and database decisions remain deferred by owner instruction. Those items must not be marked complete until the owner asks to resume them and the relevant services are tested end-to-end.
