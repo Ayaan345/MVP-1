@@ -3,7 +3,7 @@ import { auditPackage } from "../../domain/audit";
 import { suggestAssetMatches, type MatchSuggestion } from "../../domain/matching";
 import { validateFileBatch } from "../../domain/intake";
 import { inferMediaKind, hasInspectableMetadata } from "../../domain/media";
-import { createEmptyManifest, createSampleManifest, createSlot, readManifestFile } from "../../domain/manifest";
+import { createEmptyManifest, createSampleManifest, createSlot, readManifestFile, validateManifest } from "../../domain/manifest";
 import {
   EMPTY_METADATA,
   createId,
@@ -42,6 +42,7 @@ export interface ProjectController {
   readonly addSlot: (kind?: MediaKind) => void;
   readonly removeSlot: (slotId: string) => void;
   readonly importManifest: (file: File) => Promise<boolean>;
+  readonly loadManifest: (input: unknown) => boolean;
   readonly clearError: () => void;
   readonly loadSample: () => void;
 }
@@ -278,6 +279,27 @@ export function useProject(): ProjectController {
     return true;
   }, []);
 
+  const loadManifest = useCallback((input: unknown): boolean => {
+    if (busyRef.current) {
+      setError("Finish or cancel media inspection before loading another campaign brief.");
+      return false;
+    }
+
+    const result = validateManifest(input);
+    if (!result.ok) {
+      setError(result.issues.map((issue) => issue.path + ": " + issue.message).join("\n"));
+      return false;
+    }
+
+    generationRef.current += 1;
+    setAssets([]);
+    setAssignments({});
+    setProgress(IDLE_PROGRESS);
+    setManifest(result.value);
+    setError(null);
+    return true;
+  }, []);
+
   const clearError = useCallback(() => setError(null), []);
   const loadSample = useCallback(() => {
     setManifest(createSampleManifest());
@@ -303,6 +325,7 @@ export function useProject(): ProjectController {
     addSlot,
     removeSlot,
     importManifest,
+    loadManifest,
     clearError,
     loadSample,
   };

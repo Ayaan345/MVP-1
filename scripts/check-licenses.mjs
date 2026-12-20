@@ -23,6 +23,7 @@ const commercialAllowlist = new Set([
   "BSD-3-Clause",
   "ISC",
   "MPL-2.0",
+  "0BSD", // Zero-Clause BSD; reviewed as a permissive commercial-use license.
 ]);
 
 const counts = new Map();

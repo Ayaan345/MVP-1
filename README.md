@@ -29,7 +29,7 @@ npm run test:e2e
 - **Build:** typecheck first, then an optimized Vite production build.
 - **E2E:** 16 Playwright journeys in Chromium, Firefox and WebKit, including human-confirmed filename suggestions, H.264 MP4/MOV, VP9 WebM, MP3 audio, privacy/network checks, manifest export/import, a 500-file inventory, 501-file rejection, keyboard navigation and five responsive viewport widths.
 
-## What the prototype does
+## What the product does
 
 1. Create a campaign brief or import a versioned JSON manifest.
 2. Define required variants and measurable media constraints.
@@ -37,12 +37,13 @@ npm run test:e2e
 4. Inspect supported files with MediaInfo compiled to WebAssembly inside a Web Worker. The worker reads file slices asynchronously; it does not send media bytes to a server.
 5. Review deterministic file-to-slot suggestions based on filename terms and media kind. Suggestions are confidence-gated, ambiguous matches are suppressed, and each assignment requires explicit human acceptance; manual mapping remains available. Cancel an inspection batch without losing files that finished earlier. Intake is rejected atomically above 500 files, 2 GiB per file or 10 GiB for the campaign. The limits protect browser memory and parser time; they do not guarantee that a low-memory device can process the maximum package.
 6. Compare measured metadata with the constraints, distinguish missing/blocked/review/ready slots, and export CSV/HTML findings with the same per-slot status.
+7. Optionally create an account to save, update, reuse and delete campaign briefs in a private cloud vault. Loading a saved brief validates it and clears any current local file package.
 
 Checks include media kind, container, video/audio codec, dimensions, duration, frame rate and bit rate where the parser exposes them. Match suggestions use only normalized filename terms and media kind; their score is a similarity score, not a probability. Unsupported or unreadable values are **unverified**, never passed. Duplicate candidates use normalized file name plus size and are not proof of identical content.
 
 ## Privacy boundary
 
-There is no account system, upload endpoint, database, analytics, remote AI API or background file persistence. Selected files are passed to a local Web Worker for metadata inspection. The exported reports include filenames and campaign details, so treat them as confidential.
+Selected media files are passed to a local Web Worker for metadata inspection. Media bytes, filenames, extracted metadata, asset assignments and audit reports are never uploaded or saved to Supabase. When a user explicitly signs in and saves a brief, only the campaign name and validated delivery manifest are stored in Supabase; Postgres Row Level Security restricts each record to its owner. The browser uses a publishable key only, never a service-role key. There is no analytics, telemetry or remote AI API. Exported reports still contain filenames and campaign details, so treat them as confidential.
 
 Browser-side parsing is not a malware scanner. Do not use this tool as a file-safety gateway. Creative quality, product claims, music licensing, usage rights and legal disclosures remain human reviews.
 
@@ -60,4 +61,4 @@ Browser-side parsing is not a malware scanner. Do not use this tool as a file-sa
 
 ## Scope boundaries
 
-The product remains a high-risk market hypothesis. It is not production-launched or validated by paying users. Hosting, payments and database decisions are intentionally deferred by the owner.
+The product remains a high-risk market hypothesis and has no validated paying users. Supabase authentication and per-user campaign-brief persistence are implemented in the current development branch. A verified Vercel production deployment, team workspaces, subscription billing and payment enforcement are not yet available.
