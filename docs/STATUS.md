@@ -1,12 +1,12 @@
-# Project status — 20 December 2026
+# Project status — 21 December 2026
 
 1. **Product:** ReelManifest, a local-first UGC campaign delivery reconciler; still a high-risk, unvalidated business hypothesis.
 2. **Architecture:** React 19 + strict TypeScript + Vite 8; root HTML is only a mount shell.
 3. **Domain:** typed manifest validation, media classification, deterministic package audit, and safe CSV/HTML exports.
 4. **Media:** MediaInfo.js 0.3.9 in a dedicated Web Worker, using asynchronous chunked file reads, structured progress, and a five-minute watchdog.
-5. **UX:** editable brief, manual file-to-slot assignment, local inspection progress, cancellation that preserves completed assets, and evidence-linked findings.
+5. **UX:** editable brief, deterministic filename/media-kind match suggestions with explicit human acceptance, local inspection progress, cancellation that preserves completed assets, and evidence-linked findings.
 6. **Quality:** strict TypeScript, 37 domain/infrastructure tests, 14 Playwright journeys (42 executions across Chromium, Firefox and WebKit), and responsive checks at five viewport widths, optimized build, npm audit, transitive-license policy and locked install.
-7. **Latest verification:** GitHub Actions run `50628819593` passed every stage on 20 December 2026.
+7. **Baseline verification:** GitHub Actions run `50628819593` passed the prior main-branch baseline on 20 December 2026. The assisted-matching feature branch has added seven unit tests and one Playwright journey; its CI result is pending.
 8. **Dependency health:** npm audit reported 0 vulnerabilities; all 91 resolved package entries passed the repository's reviewed license allowlist.
 9. **Owner constraints:** $0 budget, global product; hosting, payments and database decisions remain deferred.
 10. **Market baseline:** 0 agencies tested, 0 users, 0 paid pilots, $0 revenue; market demand is not validated.
@@ -23,6 +23,11 @@
 - Manifest validation scopes slot paths precisely and rejects malformed constraints.
 - CI installs with the committed lockfile using `npm ci`, runs `npm audit --audit-level=high`, enforces the transitive license allowlist, typechecks, tests, builds, and runs the browser matrix.
 
+## Product direction
+- 0.3 adds deterministic filename-term and media-kind suggestions with conservative thresholding, ambiguity rejection and slot-capacity guards. A suggestion is never an assignment; the user must accept it.
+- Match scores are similarity scores, not calibrated probabilities. No ML/LLM matching is used.
+- The current positioning is a vendor-neutral handoff verification layer, not a UGC campaign manager. See `docs/PRODUCT_DIRECTION.md` for the competitive boundary, price hypotheses, release plan and kill criteria.
+
 ## Remaining launch blockers
 - No real agency has tested the workflow; product-market fit is unknown.
 - Media parsing coverage and performance have not been measured against a broad labeled set of real creator exports on lower-memory devices.
@@ -38,6 +43,12 @@
 4. Run anonymized package trials with 3–5 agencies before building assisted matching or integrations.
 5. Keep AI, cloud processing and automated assignment out of scope until the audit workflow proves useful.
 
+## Next development priorities
+1. Validate suggestion precision and coverage against anonymized, human-labeled agency packages.
+2. Benchmark real mixed-media package latency and peak memory on low/mid-tier machines.
+3. Add reusable manifest templates and batch-level audit summaries only after validating the intake workflow.
+4. Test at least three real agency workflows before adding integrations, accounts, hosted history or AI.
+
 ## Session log
 - 2026-12-20: replaced the inline prototype with the React + strict TypeScript + Vite module architecture.
 - 2026-12-20: isolated MediaInfo WebAssembly in a Web Worker and implemented chunked reads and timeout handling.
@@ -46,3 +57,5 @@
 - 2026-12-20: diagnosed and fixed a live FileList reset bug and frame-rate fixture issue.
 - 2026-12-20: added independent dimension checks, exact validation path matching, and cancellable media inspection.
 - 2026-12-20: latest CI run 50628819593 passed with 37 domain/infrastructure tests, 14 browser journeys across three engines, responsive checks at five widths, and the expanded synthetic media fixture set; it also verified the 500-item inventory ceiling and atomic 501-item rejection.
+
+- 2026-12-21: feature branch adds deterministic filename/media-kind suggestions, human confirmation UI, regression tests and product-direction documentation; branch CI pending.
