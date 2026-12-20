@@ -4,7 +4,7 @@
 
 - Node.js 22.12 or later.
 - npm.
-- A modern browser (Chromium, Firefox or WebKit-based Safari).
+- A modern browser (Chromium, Firefox or WebKit-based Safari). FFmpeg with libx264 and ffprobe are required to generate the deterministic H.264 fixture used by the Playwright suite.
 
 ## Install and start
 
