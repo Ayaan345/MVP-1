@@ -1,6 +1,6 @@
 # Launch checklist — not approved for launch
 
-**Current state:** release hardening in progress. Do not call it a multi-user account SaaS or claim a verified public production URL until the Vercel deployment is created and smoke-tested.
+**Current state:** a public Vercel production deployment exists for the current `main` commit. This does not mean the unmerged validation branch is deployed or that hosted Auth SMTP/redirect settings have been verified. Product-market fit and paid usage remain unproven.
 
 ## Repository and architecture
 - [x] React + TypeScript component architecture replaced the former inline page.
@@ -43,7 +43,8 @@
 ## Deployment and product boundary
 
 - Vercel static deployment is configured in `vercel.json`, including CSP and browser security headers.
-- [ ] Connect the Vercel integration, import `Ayaan345/MVP-1`, and verify the first production deployment and hosted MediaInfo worker/WASM.
-- [ ] Run the hosted production smoke suite and verify response headers, WASM loading, CSP and no third-party media requests.
-- [ ] Confirm the public URL and production deployment commit.
-- This release remains a local-first browser utility: selected media and project state are not uploaded or cloud-saved. Multi-user accounts, shared team workspaces, server-side persistence and billing are separate product scope and must not be implied by this deployment.
+- [x] Existing Vercel project `mvp-1` is Git-linked to `Ayaan345/MVP-1`; production deployment is READY for main commit `b99fd253713de958a0d039802627ad8fa829bb32`.
+- [x] Current production URL recorded: `https://mvp-1-ashen-seven.vercel.app`.
+- [ ] Deploy this validation branch after its CI passes and run hosted response-header, WASM, CSP and privacy smoke tests.
+- [ ] Configure Supabase production Site URL, redirect allow-list and SMTP; test signup confirmation and password recovery end to end.
+- The app supports individual accounts and an owner-isolated brief vault. It does not provide shared team workspaces, billing, creator management or media upload. Selected media remain local.

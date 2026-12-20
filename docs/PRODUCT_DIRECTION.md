@@ -181,3 +181,16 @@ North-star: **campaign packages reconciled and handed off without unresolved blo
 Track time from selection to export, share of assets mapped with one human confirmation, match precision/coverage, false missing/mismatch rate, repeat audits per account, reports exported/reused, paid-pilot conversion and month-two retention.
 
 Do not optimize for raw file count, AI usage, dashboard size or feature count.
+
+
+## 60-day validation freeze — 21 Dec 2026 to 19 Feb 2027
+
+The implementation priorities for this validation window are deliberately limited to account recovery, editable 9:16 / 1:1 / 16:9 starter manifests, local blank-to-report timing and a transparent one-campaign offer. Do not add team workspaces, subscriptions, media-QC breadth, drive integrations, creator tools, approvals or rights tracking during this experiment.
+
+- Target 30 qualified agency conversations.
+- Run 3–5 anonymized, timed package trials against the agency's existing checklist.
+- Test a visible $29 one-campaign paid pilot only after the report has shown value.
+- Require 3 package-sharing agencies, 2 independent repeat users and 2 accepted paid pilots to continue into reuse features.
+- If setup is the bottleneck, fix brief/template setup only and retest. If incumbents cover the need or agencies require creator management, reposition or stop.
+
+See [the dated operating protocol](60-DAY-VALIDATION-PLAN.md) for the discovery script, measurement fields and decision rules.

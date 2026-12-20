@@ -5,6 +5,7 @@ import { createCsvReport, createHtmlReport, downloadTextFile, safeFilename } fro
 interface AuditReportProps {
   readonly manifest: CampaignManifest;
   readonly result: AuditResult;
+  readonly onReportExport: () => void;
 }
 
 const STATUS_COPY = {
@@ -18,10 +19,12 @@ export function AuditReport({ manifest, result }: AuditReportProps) {
 
   function exportCsv() {
     downloadTextFile(fileBase + "-audit.csv", createCsvReport(manifest, result), "text/csv;charset=utf-8");
+    props.onReportExport();
   }
 
   function exportHtml() {
     downloadTextFile(fileBase + "-audit.html", createHtmlReport(manifest, result), "text/html;charset=utf-8");
+    props.onReportExport();
   }
 
   return (

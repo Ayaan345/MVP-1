@@ -23,6 +23,9 @@ export interface CloudWorkspaceController {
   readonly campaigns: readonly SavedCampaign[];
   readonly error: string | null;
   readonly notice: string | null;
+  readonly recoveryRequired: boolean;
+  readonly requestPasswordReset: (email: string, redirectTo: string) => Promise<void>;
+  readonly updatePassword: (password: string) => Promise<void>;
   readonly signIn: (email: string, password: string) => Promise<void>;
   readonly signUp: (email: string, password: string, redirectTo: string) => Promise<void>;
   readonly signOut: () => Promise<boolean>;
@@ -39,15 +42,21 @@ export function useCloudWorkspace(): CloudWorkspaceController {
   const [campaigns, setCampaigns] = useState<readonly SavedCampaign[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [recoveryRequired, setRecoveryRequired] = useState(false);
 
   useEffect(() => {
     let active = true;
     const {
       data: { subscription },
-    } = supabase.auth.onAuthStateChange((_event, session) => {
+    } = supabase.auth.onAuthStateChange((event, session) => {
       if (!active) return;
       setUser(session?.user ?? null);
       if (!session?.user) setCampaigns([]);
+      if (event === "PASSWORD_RECOVERY") setRecoveryRequired(true);
+      if (event === "USER_UPDATED") {
+        setRecoveryRequired(false);
+        setNotice("Password updated. You can continue using your private vault.");
+      }
       setError(null);
     });
 
@@ -97,6 +106,38 @@ export function useCloudWorkspace(): CloudWorkspaceController {
   useEffect(() => {
     if (authReady) void refreshCampaigns();
   }, [authReady, refreshCampaigns]);
+
+  const requestPasswordReset = useCallback(async (email: string, redirectTo: string) => {
+    setBusy(true);
+    setError(null);
+    setNotice(null);
+    try {
+      const { error: resetError } = await supabase.auth.resetPasswordForEmail(email, { redirectTo });
+      if (resetError) throw resetError;
+      // Do not disclose whether an address belongs to an account.
+      setNotice("If an account exists for that address, a password reset link has been sent. Check your inbox and spam folder.");
+    } catch (resetError) {
+      setError(errorMessage(resetError, "A reset link could not be requested. Try again."));
+    } finally {
+      setBusy(false);
+    }
+  }, []);
+
+  const updatePassword = useCallback(async (password: string) => {
+    setBusy(true);
+    setError(null);
+    setNotice(null);
+    try {
+      const { error: updateError } = await supabase.auth.updateUser({ password });
+      if (updateError) throw updateError;
+      setRecoveryRequired(false);
+      setNotice("Password updated. You can continue using your private vault.");
+    } catch (updateError) {
+      setError(errorMessage(updateError, "Your password could not be updated. Request a new reset link and try again."));
+    } finally {
+      setBusy(false);
+    }
+  }, []);
 
   const signIn = useCallback(async (email: string, password: string) => {
     setBusy(true);
@@ -243,6 +284,9 @@ export function useCloudWorkspace(): CloudWorkspaceController {
     campaigns,
     error,
     notice,
+    recoveryRequired,
+    requestPasswordReset,
+    updatePassword,
     signIn,
     signUp,
     signOut,

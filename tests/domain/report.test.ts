@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { auditPackage } from "../../src/domain/audit";
 import { EMPTY_METADATA, type AssetRecord } from "../../src/domain/types";
 import { createSampleManifest } from "../../src/domain/manifest";
-import { createCsvReport, createHtmlReport, safeFilename } from "../../src/domain/report";
+import { createCsvReport, createHtmlReport, createTrialMeasurementCsv, safeFilename } from "../../src/domain/report";
 
 describe("report exports", () => {
   it("escapes HTML content from campaign names and filenames", () => {
@@ -74,4 +74,29 @@ describe("report exports", () => {
     expect(html).toContain(">Blocked</td>");
     expect(html).toContain("<td>1</td><td>1</td>");
   });
+  it("exports a local trial measurement and protects CSV formula values", () => {
+    const csv = createTrialMeasurementCsv({
+      trialCode: "=external-formula",
+      startedAt: "2026-12-21T10:00:00.000Z",
+      reportExportedAt: "2026-12-21T10:04:30.000Z",
+      toolMinutes: 4.5,
+      manualMinutes: 12,
+    });
+    expect(csv).toContain("'=external-formula");
+    expect(csv).toContain('"4.50"');
+    expect(csv).toContain('"12.00"');
+    expect(csv).toContain("report_exported_at");
+  });
+
+  it("keeps an unmeasured manual baseline empty", () => {
+    const csv = createTrialMeasurementCsv({
+      trialCode: "agency-03",
+      startedAt: "2026-12-21T10:00:00.000Z",
+      reportExportedAt: "2026-12-21T10:04:30.000Z",
+      toolMinutes: 4.5,
+      manualMinutes: null,
+    });
+    expect(csv.split("\r\n")[1]).toContain('"4.50",""');
+  });
+
 });

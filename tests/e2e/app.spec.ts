@@ -422,3 +422,52 @@ test("keeps selected media local and never sends filenames or file payloads in n
   expect(observed.every((request) => request.method === "GET")).toBe(true);
   expect(observed.some((request) => request.url.includes("private-client-footage.mp4"))).toBe(false);
 });
+
+
+test("offers a password reset request without revealing whether an account exists", async ({ page }) => {
+  let recoveryRequestSeen = false;
+  await page.route("**/auth/v1/recover", async (route) => {
+    recoveryRequestSeen = true;
+    expect(route.request().method()).toBe("POST");
+    const body = route.request().postDataJSON() as { email?: string };
+    expect(body.email).toBe("producer@example.com");
+    await route.fulfill({ status: 200, contentType: "application/json", body: "{}" });
+  });
+
+  await page.goto("/");
+  await page.getByRole("button", { name: "Forgot password?" }).click();
+  await page.getByLabel("Email address").fill("producer@example.com");
+  await page.getByRole("button", { name: "Send reset link" }).click();
+  await expect(page.getByRole("status").filter({ hasText: "If an account exists for that address" })).toBeVisible();
+  expect(recoveryRequestSeen).toBe(true);
+});
+
+test("offers the three common aspect-ratio starter templates", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByRole("button", { name: "Start 9:16 vertical" })).toBeVisible();
+  await page.getByRole("button", { name: "Start 1:1 square" }).click();
+  await expect(page.locator("#campaign-name")).toHaveValue("New campaign · 1:1");
+  await expect(page.getByLabel("Aspect ratio 1")).toHaveValue("1:1");
+  await expect(page.getByLabel("MIN WIDTH")).toHaveValue("1080");
+  await expect(page.getByLabel("MIN HEIGHT")).toHaveValue("1080");
+});
+
+test("measures blank-brief to first report export and downloads a local timing record", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Start blank-to-report timer" }).click();
+  await page.getByRole("button", { name: "Load example brief" }).click();
+  await page.getByRole("button", { name: /Run package audit/ }).click();
+
+  const [reportDownload] = await Promise.all([
+    page.waitForEvent("download"),
+    page.getByRole("button", { name: "Export HTML report" }).click(),
+  ]);
+  expect(reportDownload.suggestedFilename()).toContain("-audit.html");
+  await expect(page.getByRole("button", { name: "Download measurement CSV" })).toBeVisible();
+
+  const [measurementDownload] = await Promise.all([
+    page.waitForEvent("download"),
+    page.getByRole("button", { name: "Download measurement CSV" }).click(),
+  ]);
+  expect(measurementDownload.suggestedFilename()).toBe("reelmanifest-trial-measurement.csv");
+});

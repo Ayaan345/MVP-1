@@ -440,3 +440,29 @@ button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-v
   .cloud-campaign-row { align-items: start; flex-direction: column; gap: 8px; }
   .cloud-campaign-actions { width: 100%; }
 }
+
+
+/* Validation-only surfaces. Trial data stays in React memory until exported. */
+.template-options { display:flex; flex-wrap:wrap; justify-content:center; gap:7px; margin-top:10px; }
+.template-disclaimer { max-width:620px; margin-top:3px; padding:0 14px; color:var(--muted); font-size:10px; line-height:1.45; text-align:center; }
+.price-hypothesis { margin-top:12px !important; color:var(--muted); }
+.price-hypothesis strong { margin:0 0 3px !important; font-size:11px !important; }
+.offer-link { display:inline-block; margin-top:9px; color:var(--accent); font-size:10px; font-weight:700; text-decoration:underline; text-underline-offset:3px; }
+.trial-measurement { display:grid; grid-template-columns:minmax(0,1fr) minmax(270px,360px); gap:24px; margin:0 0 28px; padding:19px 20px; border:1px solid var(--rule); background:#f8f7f2; }
+.trial-copy h2 { margin:6px 0 7px; color:var(--ink); font-size:21px; font-weight:690; letter-spacing:-.045em; }
+.trial-copy p,.trial-hint { max-width:610px; margin:0; color:var(--muted); font-size:11px; line-height:1.55; }
+.trial-controls { display:grid; grid-template-columns:1fr 1fr; align-items:end; gap:9px; }
+.trial-timer { grid-column:1 / -1; color:var(--ink); font:700 33px/1 ui-monospace,SFMono-Regular,Menlo,monospace; font-variant-numeric:tabular-nums; letter-spacing:-.06em; }
+.trial-controls > .button,.trial-running { grid-column:1 / -1; }
+.trial-running { color:var(--green); font-size:10px; font-weight:650; }
+.trial-hint,.recovery-intro,.cloud-field-error { grid-column:1 / -1; }
+.recovery-intro { margin:0; }
+.cloud-field-error { margin:0; color:var(--red); font-size:10px; }
+@media (max-width:900px) { .trial-measurement { grid-template-columns:1fr; } .trial-controls { max-width:520px; } }
+@media (max-width:600px) {
+ .trial-measurement { padding:15px 13px; }
+ .trial-controls { grid-template-columns:1fr; }
+ .trial-timer,.trial-controls > .button,.trial-running { grid-column:1; }
+ .template-options { flex-direction:column; width:min(260px,100%); }
+ .template-options .button { width:100%; }
+}

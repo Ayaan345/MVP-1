@@ -1,16 +1,63 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { AssetTable } from "./components/AssetTable";
 import { CloudWorkspace } from "./components/CloudWorkspace";
 import { AuditReport } from "./components/AuditReport";
 import { DropZone } from "./components/DropZone";
 import { ManifestEditor } from "./components/ManifestEditor";
 import { useProject } from "./hooks/useProject";
-import { createEmptyManifest, serializeManifest } from "../domain/manifest";
-import { downloadTextFile, safeFilename } from "../domain/report";
+import { createAspectRatioTemplate, createEmptyManifest, serializeManifest, type AdAspectRatio } from "../domain/manifest";
+import { createTrialMeasurementCsv, downloadTextFile, safeFilename } from "../domain/report";
 
 export default function App() {
   const project = useProject();
   const [showAudit, setShowAudit] = useState(false);
+  const [trialStartedAt, setTrialStartedAt] = useState<number | null>(null);
+  const [trialCompletedAt, setTrialCompletedAt] = useState<number | null>(null);
+  const [trialNow, setTrialNow] = useState(Date.now());
+  const [trialCode, setTrialCode] = useState("trial-01");
+  const [manualMinutes, setManualMinutes] = useState("");
+
+  useEffect(() => {
+    if (trialStartedAt === null || trialCompletedAt !== null) return;
+    const interval = window.setInterval(() => setTrialNow(Date.now()), 500);
+    return () => window.clearInterval(interval);
+  }, [trialStartedAt, trialCompletedAt]);
+
+  const trialEndedAt = trialCompletedAt ?? trialNow;
+  const trialElapsedSeconds = trialStartedAt === null
+    ? 0
+    : Math.max(0, Math.floor((trialEndedAt - trialStartedAt) / 1000));
+  const trialIsComplete = trialStartedAt !== null && trialCompletedAt !== null;
+
+  function handleTrialStart() {
+    if (project.manifest.slots.length !== 0 || project.assets.length !== 0 || trialStartedAt !== null) return;
+    const now = Date.now();
+    setTrialStartedAt(now);
+    setTrialNow(now);
+  }
+
+  function handleReportExport() {
+    if (trialStartedAt !== null) setTrialCompletedAt((current) => current ?? Date.now());
+  }
+
+  function handleTrialMeasurementExport() {
+    if (trialStartedAt === null || trialCompletedAt === null) return;
+    const baseline = manualMinutes.trim() === "" ? null : Number(manualMinutes);
+    const csv = createTrialMeasurementCsv({
+      trialCode,
+      startedAt: new Date(trialStartedAt).toISOString(),
+      reportExportedAt: new Date(trialCompletedAt).toISOString(),
+      toolMinutes: (trialCompletedAt - trialStartedAt) / 60_000,
+      manualMinutes: baseline !== null && Number.isFinite(baseline) && baseline >= 0 ? baseline : null,
+    });
+    downloadTextFile("reelmanifest-trial-measurement.csv", csv, "text/csv;charset=utf-8");
+  }
+
+  function formatElapsed(seconds: number): string {
+    const minutes = Math.floor(seconds / 60);
+    const remainder = seconds % 60;
+    return String(minutes).padStart(2, "0") + ":" + String(remainder).padStart(2, "0");
+  }
 
   function handleManifestExport() {
     downloadTextFile(
@@ -65,7 +112,41 @@ export default function App() {
             <span>THE HANDOFF CHECK</span>
             <strong>Not another campaign manager.</strong>
             <p>A focused audit that works alongside the tools your team already uses.</p>
+            <p className="price-hypothesis"><strong>Pilot price test: $29 / one campaign</strong><br />Proposed repeat-use pricing: $29 / operator / month · $79 / studio / month. All prices are hypotheses, not validated market rates.</p>
+            <a className="offer-link" href="/offer.html">View the one-page offer ↗</a>
           </aside>
+        </section>
+
+        <section className="trial-measurement" aria-labelledby="trial-title">
+          <div className="trial-copy">
+            <span className="section-index">VALIDATION / SETUP-TIME MEASUREMENT</span>
+            <h2 id="trial-title">Measure the handoff, not opinions.</h2>
+            <p>Start from a blank brief. The timer stops on the first audit report export. This measurement stays in this browser; it is not analytics or uploaded telemetry.</p>
+          </div>
+          <div className="trial-controls">
+            <label className="cloud-field">
+              <span>Anonymous trial code</span>
+              <input aria-label="Anonymous trial code" maxLength={40} value={trialCode} onChange={(event) => setTrialCode(event.target.value)} />
+            </label>
+            <label className="cloud-field">
+              <span>Manual baseline (minutes)</span>
+              <input aria-label="Manual baseline minutes" type="number" min="0" step="0.1" value={manualMinutes} onChange={(event) => setManualMinutes(event.target.value)} placeholder="Measured separately" />
+            </label>
+            <div className="trial-timer" role="timer" aria-live="off">{formatElapsed(trialElapsedSeconds)}</div>
+            {trialStartedAt === null ? (
+              <button className="button button-accent" type="button"
+                disabled={project.manifest.slots.length > 0 || project.assets.length > 0 || project.progress.active}
+                onClick={handleTrialStart}>Start blank-to-report timer</button>
+            ) : trialIsComplete ? (
+              <button className="button button-accent" type="button" onClick={handleTrialMeasurementExport}>Download measurement CSV</button>
+            ) : (
+              <span className="trial-running" role="status">Running · export the first audit report to stop</span>
+            )}
+          </div>
+          {trialStartedAt === null && (project.manifest.slots.length > 0 || project.assets.length > 0) && (
+            <p className="trial-hint">Reload to begin a clean measured trial from an empty brief.</p>
+          )}
+          {trialIsComplete && <p className="trial-hint">Recorded locally: {(trialElapsedSeconds / 60).toFixed(2)} minutes to first report export.</p>}
         </section>
 
         <section className="overview-strip" aria-label="Campaign summary">
@@ -102,6 +183,10 @@ export default function App() {
           onImport={handleImport}
           onExport={handleManifestExport}
           onLoadSample={() => { project.loadSample(); setShowAudit(false); }}
+          onLoadTemplate={(ratio: AdAspectRatio) => {
+            const loaded = project.loadManifest(createAspectRatioTemplate(ratio));
+            if (loaded) setShowAudit(false);
+          }}
         />
 
         <DropZone
@@ -152,7 +237,7 @@ export default function App() {
           </button>
         </section>
 
-        {showAudit && <AuditReport manifest={project.manifest} result={project.audit} />}
+        {showAudit && <AuditReport manifest={project.manifest} result={project.audit} onReportExport={handleReportExport} />}
 
 
         <CloudWorkspace

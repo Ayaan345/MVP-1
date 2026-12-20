@@ -8,7 +8,7 @@ The current backend provides individual email/password accounts and owner-scoped
 
 ## Import the repository
 
-Import the public GitHub repository `Ayaan345/MVP-1` into the Vercel account.
+The repository is already linked to Vercel project `mvp-1` (team `ayaans-projects-aa2a329d`). The verified READY production deployment is `https://mvp-1-ashen-seven.vercel.app`, built from `main` commit `b99fd253713de958a0d039802627ad8fa829bb32`. Do not create a duplicate project.
 
 | Setting | Value |
 |---|---|
@@ -33,10 +33,12 @@ The current Supabase project is `pivbzqbuukhgiujydyul` in `eu-west-2`. The `camp
 - No Storage bucket or media-upload policy exists.
 
 Before allowing production account signups, configure Supabase Auth URL settings:
-1. Set the Site URL to the actual production Vercel URL.
-2. Add the production URL and any explicitly used preview/custom-domain URLs to the Redirect URLs allow-list. Signup confirmation redirects to the current browser origin.
+1. Set the Site URL to `https://mvp-1-ashen-seven.vercel.app`.
+2. Add `https://mvp-1-ashen-seven.vercel.app/**` to Redirect URLs. Add a custom production domain only after attaching it to this Vercel project. Avoid broad wildcards admitting arbitrary previews. Signup confirmation and password recovery redirect to the current browser origin.
 3. Confirm email/password signups are enabled.
-4. Configure a dedicated SMTP provider before inviting real customers; do not rely on the default test email sender for launch.
+4. Configure production SMTP with a verified sender domain, SPF, DKIM and DMARC. Test confirmation and recovery messages in controlled inboxes and monitor delivery/rate limits. The default test sender is not suitable for customers.
+
+The connected project tools do not expose hosted Auth URL or SMTP settings. They remain **unverified** until the dashboard actions and inbox tests in `docs/HUMAN_TASKS.md` are completed.
 
 Only the publishable key is used in the browser. RLS is the authorization boundary. Never use a service-role or secret key in the static application.
 
@@ -116,8 +118,8 @@ At minimum smoke-test current Chromium, Firefox and Safari/WebKit:
 
 - [x] Supabase campaign-manifest schema deployed with owner RLS; security advisor reports no security lints.
 - [ ] Supabase Auth Site URL/redirect allow-list and production SMTP configured.
-- [ ] Vercel project imported and a production deployment exists.
-- [ ] Public production URL confirmed.
+- [x] Existing Vercel project `mvp-1` is Git-linked and has a READY production deployment for main commit `b99fd253713de958a0d039802627ad8fa829bb32`.
+- [x] Production URL confirmed: `https://mvp-1-ashen-seven.vercel.app` (the currently deployed main commit does not include this unmerged validation branch).
 - [ ] HTTP headers verified on that live URL.
 - [ ] Hosted MediaInfo WASM/Worker verified without CSP errors.
 - [ ] Network capture confirms media and names remain local.
@@ -126,13 +128,8 @@ At minimum smoke-test current Chromium, Firefox and Safari/WebKit:
 - [ ] Manual keyboard, screen-reader and contrast audit completed.
 - [ ] At least three agency workflows tested and two paid pilots validated.
 
-## Moving from public utility to paid SaaS
+## Paid product is explicitly deferred
 
-The app now has individual accounts and owner-isolated campaign-manifest storage, but it is not yet a paid or team SaaS. Before subscription sales, implement and test:
-- Organization/team membership and role-based authorization if agency collaboration is required.
-- Server-side plan/subscription entitlements with signed payment-webhook verification.
-- Account recovery, audit events and a documented data export/deletion path.
-- Privacy policy, terms, support, refunds and incident response.
-- SMTP delivery and auth abuse/rate-limit monitoring.
+The app has individual accounts and owner-isolated brief storage; it is not a paid or team SaaS. Shared teams, Stripe, recurring billing and subscription enforcement are deliberately deferred until repeat use and paid pilots meet the gates in `docs/60-DAY-VALIDATION-PLAN.md`. Password recovery is implemented in the app but still requires production SMTP delivery and end-to-end confirmation tests. Privacy policy, terms, support, refunds, incident response and data export/deletion policy need review before a paid launch.
 
 Keep media bytes local unless customers explicitly demand a cloud workflow and its separate security, retention and data-processing design is approved.

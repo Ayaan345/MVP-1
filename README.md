@@ -61,4 +61,9 @@ Browser-side parsing is not a malware scanner. Do not use this tool as a file-sa
 
 ## Scope boundaries
 
-The product remains a high-risk market hypothesis and has no validated paying users. Supabase authentication and per-user campaign-brief persistence are implemented in the current development branch. A verified Vercel production deployment, team workspaces, subscription billing and payment enforcement are not yet available.
+The product remains a high-risk market hypothesis and has no validated paying users. Supabase email/password authentication and per-user campaign-brief persistence are implemented. Password recovery is implemented in the validation branch and still requires production SMTP/redirect configuration and live inbox verification. Vercel project `mvp-1` has a READY production deployment on `main`; this branch still needs CI and deployment. Shared team workspaces, subscription billing and payment enforcement are deliberately deferred.
+
+
+## Validation and market testing
+
+This is a narrow, local-first campaign handoff utility. The interview script, trial timing protocol, visible one-campaign pilot price and go/pivot/kill thresholds are in [the 60-day validation plan](docs/60-DAY-VALIDATION-PLAN.md). A transparent one-page pilot offer is at [`/offer.html`](public/offer.html). Shared workspaces, billing, creator management and broad media-QC expansion are deliberately deferred until repeat usage and paid pilots justify them.

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createSampleManifest, readManifestFile, serializeManifest, validateManifest } from "../../src/domain/manifest";
+import { createAspectRatioTemplate, createSampleManifest, readManifestFile, serializeManifest, validateManifest } from "../../src/domain/manifest";
 
 describe("validateManifest", () => {
   it("accepts the sample campaign manifest", () => {
@@ -124,6 +124,23 @@ describe("validateManifest", () => {
     expect(oversizedResult.ok).toBe(false);
     if (!oversizedResult.ok) {
       expect(oversizedResult.issues[0]?.message).toContain("1 MB or smaller");
+    }
+  });
+
+  it("creates editable starter manifests for common ad aspect ratios", () => {
+    const specs = [
+      { ratio: "9:16" as const, width: 1080, height: 1920 },
+      { ratio: "1:1" as const, width: 1080, height: 1080 },
+      { ratio: "16:9" as const, width: 1920, height: 1080 },
+    ];
+    for (const spec of specs) {
+      const manifest = createAspectRatioTemplate(spec.ratio);
+      expect(manifest.slots).toHaveLength(1);
+      expect(manifest.slots[0]).toMatchObject({
+        kind: "video", requiredCount: 1, aspectRatio: spec.ratio,
+        minWidth: spec.width, minHeight: spec.height,
+      });
+      expect(validateManifest(manifest).ok).toBe(true);
     }
   });
 

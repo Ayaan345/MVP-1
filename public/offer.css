@@ -1,0 +1,26 @@
+*{box-sizing:border-box}
+:root{color-scheme:light;--ink:#182126;--muted:#677378;--accent:#b45b43;--rule:#dedfd8;--paper:#f2f1ec;--surface:#fffefa}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.65 Inter,ui-sans-serif,system-ui,sans-serif}
+a{color:inherit}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:20px max(22px,calc((100vw - 980px)/2));border-bottom:1px solid var(--rule);background:rgba(255,254,250,.88)}
+.brand{display:inline-flex;align-items:center;gap:10px;text-decoration:none;font-size:17px;font-weight:760;letter-spacing:-.05em}
+.mark{display:grid;width:31px;height:31px;place-items:center;border:1px solid var(--ink);font:700 10px ui-monospace,monospace}
+.back{color:var(--accent);font-size:12px;font-weight:700;text-underline-offset:4px}
+main{width:min(980px,100%);margin:0 auto;padding:70px 24px 50px}
+.eyebrow{color:var(--muted);font:650 10px ui-monospace,monospace;letter-spacing:.14em}
+h1{margin:17px 0 18px;font-size:clamp(42px,7vw,72px);line-height:.98;letter-spacing:-.07em}
+h1 em{color:var(--accent);font-style:normal}
+.lead{max-width:700px;color:#4e5b60;font-size:18px;line-height:1.6}
+.offer-grid{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:28px;margin:42px 0;padding:25px;border:1px solid var(--rule);background:var(--surface)}
+.price{margin:5px 0 10px;font-size:42px;font-weight:760;letter-spacing:-.06em}
+.price span{color:var(--muted);font-size:14px;font-weight:500;letter-spacing:0}
+.muted{color:var(--muted);font-size:12px}
+.cta{display:inline-flex;margin-top:12px;padding:12px 16px;color:white;background:var(--accent);font-size:12px;font-weight:700;text-decoration:none}
+.included h2,.plain h2{margin:0 0 12px;font-size:21px;letter-spacing:-.04em}
+.included ul{margin:0;padding-left:19px;color:#4e5b60;font-size:13px}
+.included li{margin:7px 0}
+.plain{max-width:780px;margin:35px 0}
+.plain p{color:#4e5b60;font-size:13px}
+.price-tests{padding-top:22px;border-top:1px solid var(--rule)}
+footer{margin-top:50px;padding-top:17px;border-top:1px solid var(--rule);color:var(--muted);font-size:11px}
+@media(max-width:650px){.topbar{align-items:flex-start;padding:15px}.back{max-width:140px;text-align:right}main{padding:46px 16px 35px}.offer-grid{grid-template-columns:1fr;padding:17px}.lead{font-size:15px}}
