@@ -30,7 +30,10 @@ The Playwright suite is configured to run in Chromium, Firefox and WebKit. Insta
 
 ```bash
 npx playwright install --with-deps
+npm run fixtures:generate
 ```
+
+The E2E suite generates its own fixture before running. The explicit command above is useful when checking the MP4 with ffprobe manually. FFmpeg with libx264 and ffprobe must be on PATH; this is a test-only requirement and is not used by the running application.
 
 ## Current workflow smoke test
 
