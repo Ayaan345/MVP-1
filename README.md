@@ -6,10 +6,10 @@ The application is a React + TypeScript product, not a single-page HTML prototyp
 
 ## Run locally
 
-Requirements: Node.js 22.12 or later, npm, and FFmpeg with libx264 on PATH for the browser-test fixture. The app itself does not require FFmpeg at runtime.
+Requirements: Node.js 22.12 or later and npm. Browser tests additionally require FFmpeg with `libx264`, `libvpx-vp9` and `libmp3lame`, plus `ffprobe`, on PATH. FFmpeg is test-only; the app does not invoke it at runtime.
 
 ```bash
-npm install
+npm ci
 npm run dev
 ```
 
@@ -25,9 +25,9 @@ npm run test:e2e
 ```
 
 - **Typecheck:** strict TypeScript, including exact optional-property and unchecked-index checks.
-- **Unit tests:** manifest validation, deterministic audit rules, report escaping and spreadsheet-formula safety.
+- **Unit tests:** manifest validation and round trips, deterministic audit rules, report escaping and spreadsheet-formula safety, plus MediaInfo Worker progress, cancellation, timeout and recovery.
 - **Build:** typecheck first, then an optimized Vite production build.
-- **E2E:** Playwright browser journeys in Chromium, Firefox and WebKit.
+- **E2E:** 13 Playwright journeys in Chromium, Firefox and WebKit, including H.264 MP4/MOV, VP9 WebM, MP3 audio, privacy/network checks, manifest export/import, 501-file rejection, keyboard smoke navigation and five responsive viewport widths.
 
 ## What the prototype does
 

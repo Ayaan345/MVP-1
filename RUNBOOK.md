@@ -4,12 +4,13 @@
 
 - Node.js 22.12 or later.
 - npm.
-- A modern browser (Chromium, Firefox or WebKit-based Safari). FFmpeg with libx264 and ffprobe are required to generate the deterministic H.264 fixture used by the Playwright suite.
+- A modern browser (Chromium, Firefox or WebKit-based Safari).
+- FFmpeg with `libx264`, `libvpx-vp9`, `libmp3lame`, and `ffprobe` are required for the deterministic MP4, MOV, WebM and MP3 test fixtures. These tools are not needed to run the app.
 
 ## Install and start
 
 ```bash
-npm install
+npm ci
 npm run dev
 ```
 
@@ -33,7 +34,7 @@ npx playwright install --with-deps
 npm run fixtures:generate
 ```
 
-The E2E suite generates its own fixture before running. The explicit command above is useful when checking the MP4 with ffprobe manually. FFmpeg with libx264 and ffprobe must be on PATH; this is a test-only requirement and is not used by the running application.
+The E2E suite generates and validates its own H.264 MP4, MOV remux, VP9 WebM and 48 kHz mono MP3 fixtures. The explicit command above is useful when inspecting them manually with ffprobe. FFmpeg and its encoders are test-only requirements and are not used by the running application.
 
 ## Current workflow smoke test
 
@@ -47,7 +48,8 @@ The E2E suite generates its own fixture before running. The explicit command abo
 8. Run the audit and check missing, mismatched, unassigned and duplicate-candidate findings.
 9. Export CSV and HTML. Inspect spreadsheet formula values and HTML-escaped campaign/file names.
 10. Import a malformed manifest and confirm validation fails without replacing the current project.
-11. Test at 320px, 390px, 768px, 1024px and 1440px viewport widths. The Playwright suite checks horizontal overflow and overlapping deliverable controls at these sizes across Chromium, Firefox and WebKit. Also complete a separate keyboard-only navigation review.
+11. Test at 320px, 390px, 768px, 1024px and 1440px viewport widths. The Playwright suite checks horizontal overflow and overlapping deliverable controls at these sizes across Chromium, Firefox and WebKit.
+12. Run the keyboard smoke test in CI, then complete the separate manual keyboard-only, screen-reader and contrast reviews.
 
 ## Media inspection troubleshooting
 

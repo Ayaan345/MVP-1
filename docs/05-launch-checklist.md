@@ -16,17 +16,21 @@
 - [x] GitHub Actions CI workflow is configured.
 
 ## Must pass before launch
-- [x] GitHub Actions typecheck, 31 domain tests, optimized production build and security/license checks green on a clean install (run 50624566577).
-- [x] Playwright browser journeys green in Chromium, Firefox and WebKit (7 journeys × 3 engines = 21 executions, run 50624566577).
+- [x] GitHub Actions typecheck, 37 domain/infrastructure tests, optimized production build and security/license checks green on a clean install (run 50628351584).
+- [x] Playwright browser journeys green in Chromium, Firefox and WebKit (13 journeys × 3 engines = 39 executions, run 50628351584).
 - [x] Commit the generated package lockfile and use `npm ci` in CI.
-- [x] Generate an actual H.264 MP4 with FFmpeg, verify 24 fps and 24 frames with ffprobe, then assert MediaInfo returns frame rate, duration, codec and dimensions in Chromium, Firefox and WebKit (run 50624566577).
+- [x] Generate H.264 MP4/MOV, VP9 WebM and 48 kHz mono MP3 fixtures with FFmpeg; validate the fixtures with ffprobe and parse them through MediaInfo in Chromium, Firefox and WebKit (run 50628351584).
+- [ ] Verify metadata against labeled, real creator-export MP4, MOV, HEVC, WebM and audio files; generated fixtures are not a substitute for field coverage.
 - [ ] Verify MediaInfo metadata extraction against labeled MP4, MOV, WebM, image and audio fixtures from common creator export paths.
-- [x] Add browser coverage for no third-party HTTP(S) requests during media parsing, unsupported formats requiring review, and malformed manifest imports preserving the active campaign (run 50624566577).
+- [x] Add browser coverage for no third-party HTTP(S) requests during media parsing, unsupported formats requiring review, and malformed manifest imports preserving the active campaign (run 50628351584).
 - [ ] Measure cold-start WASM cost and 95th-percentile per-file parse time on representative low- and mid-tier devices.
 - [ ] Test corrupted media, extremely large files, worker termination, and repeated cancellation/retry on low/mid-tier devices.
-- [ ] Test 500-file packages without tab crashes or uncontrolled memory growth.
-- [ ] Run keyboard, screen-reader and color-contrast audits.
-- [x] Test responsive layouts at 320px, 390px, 768px, 1024px and 1440px in Chromium, Firefox and WebKit; assert no page overflow or overlapping deliverable controls (run 50624566577).
+- [ ] Run a sustained 500-file media-processing stress test on low/mid-memory devices without tab crashes or uncontrolled memory growth. The 501-file intake rejection is covered, but this does not test 500-file throughput.
+- [ ] Complete manual keyboard-only navigation, screen-reader and color-contrast audits. CI covers only the initial keyboard smoke journey.
+- [x] Test responsive layouts at 320px, 390px, 768px, 1024px and 1440px in Chromium, Firefox and WebKit; assert no page overflow or overlapping deliverable controls (run 50628351584).
+- [x] Reject an incoming batch of 501 files atomically without adding partial assets (run 50628351584).
+- [x] Add keyboard smoke coverage for Tab focus and Enter activation of the sample brief (run 50628351584).
+- [x] Unit-test Worker progress, parser errors, cancellation, watchdog timeout and recovery after Worker replacement (run 50628351584).
 - [ ] Independently verify no file bytes or filenames are sent to any network endpoint.
 - [ ] Complete an independent security review of imported manifests, browser parsing and reports.
 - [ ] Validate mapping accuracy on real/anonymized agency packages.
