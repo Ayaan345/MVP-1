@@ -79,6 +79,26 @@ test("reads H.264 video metadata from a real MP4 in the MediaInfo worker", async
   await expect(page.getByText(/AVC|avc1|H\.264/i)).toBeVisible();
 });
 
+test("marks unsupported file types for review instead of calling them inspected", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Load example brief" }).click();
+  await page.getByRole("button", { name: /Add deliverable/ }).click();
+  await page.getByLabel("Deliverable name 6").fill("Archive handoff");
+  await page.getByLabel("Media kind 6").selectOption("other");
+
+  await page.getByTestId("asset-file-input").setInputFiles({
+    name: "handoff.zip",
+    mimeType: "application/zip",
+    buffer: Buffer.from("not a real archive; metadata inspection is unsupported"),
+  });
+
+  await expect(page.getByText("Unsupported file type", { exact: true })).toBeVisible();
+  await page.getByLabel("Assign handoff.zip to a deliverable slot").selectOption({ label: "Archive handoff" });
+  await page.getByRole("button", { name: /Run package audit/ }).click();
+  await expect(page.getByText("Review required")).toBeVisible();
+  await expect(page.getByText(/outside the supported media inspection formats/)).toBeVisible();
+});
+
 test("rejects malformed imports without replacing the active campaign", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "Load example brief" }).click();
