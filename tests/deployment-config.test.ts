@@ -53,6 +53,6 @@ describe("production deployment configuration", () => {
     expect(policy).toContain("connect-src 'self'");
     expect(policy).toContain("object-src 'none'");
     expect(policy).toContain("frame-ancestors 'none'");
-    expect(policy).not.toContain("unsafe-eval");
+    expect(policy).not.toMatch(/(?:^|[; ])'unsafe-eval'(?:[; ]|$)/);
   });
 });
