@@ -100,6 +100,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-v
 .metadata-primary { color: var(--ink-soft); font: 11px ui-monospace, monospace; white-space: nowrap; }
 .inspection-label { display: inline-block; margin-top: 5px; color: var(--green); font: 650 8px ui-monospace, monospace; letter-spacing: .05em; text-transform: uppercase; }
 .inspection-label.partial, .inspection-label.unsupported { color: var(--amber); }
+.inspection-label.not-applicable { color: var(--muted); }
 .inspection-label.error { color: var(--red); }
 .asset-warning { display: block; max-width: 300px; margin-top: 3px; color: var(--amber); font-size: 9px; }
 .mono-cell { color: var(--muted); font: 10px ui-monospace, monospace; white-space: nowrap; }
