@@ -1,14 +1,14 @@
 # Project status — 21 December 2026
 
 1. **Product:** ReelManifest, a local-first UGC campaign delivery reconciler; still a high-risk, unvalidated business hypothesis.
-2. **Architecture:** React 19 + strict TypeScript + Vite 8; root HTML is only a mount shell.
+2. **Architecture:** React 19 + strict TypeScript + Vite 8; root HTML is only a mount shell. Optional Supabase Auth and per-user campaign-manifest storage are being integrated.
 3. **Domain:** typed manifest validation, media classification, deterministic package audit, and safe CSV/HTML exports.
 4. **Media:** MediaInfo.js 0.3.9 in a dedicated Web Worker, using asynchronous chunked file reads, structured progress, and a five-minute watchdog.
 5. **UX:** editable brief, deterministic filename/media-kind suggestions with explicit human acceptance, local inspection progress, cancellation that preserves completed assets, evidence-linked findings, and four-state per-slot readiness.
 6. **Quality:** strict TypeScript, 50 domain/infrastructure tests, 16 Playwright journeys (48 executions across Chromium, Firefox and WebKit), responsive checks at five viewport widths, optimized build, npm audit, transitive-license policy and locked install.
 7. **Verification:** PR #1 (assisted matching) and PR #2 (per-slot readiness) are merged. CI runs `50675657455` and `50676585914` both passed every gate.
 8. **Dependency health:** npm audit reported 0 vulnerabilities; all 91 resolved package entries passed the repository's reviewed license allowlist.
-9. **Owner constraints:** $0 budget, global product; hosting, payments and database decisions remain deferred.
+9. **Deployment:** Supabase project is active in eu-west-2 with the campaign-manifest table and owner RLS applied. Vercel production deployment is still pending; billing is not implemented.
 10. **Market baseline:** 0 agencies tested, 0 users, 0 paid pilots, $0 revenue; market demand is not validated.
 
 ## Current engineering state
@@ -22,6 +22,7 @@
 - Width checks are independent of height availability; measurable failures remain blocking even if another dimension is unavailable.
 - Manifest validation scopes slot paths precisely and rejects malformed constraints.
 - CI installs with the committed lockfile using `npm ci`, runs `npm audit --audit-level=high`, enforces the transitive license allowlist, typechecks, tests, builds, and runs the browser matrix.
+- The Supabase `campaign_manifests` table stores only the campaign name and versioned manifest. SQL verification confirms RLS policies exist for SELECT/INSERT/UPDATE/DELETE, `anon` lacks SELECT privilege, and `authenticated` has CRUD privileges subject to RLS. Security advisor reports no security lints.
 
 ## Product direction
 - 0.3 adds deterministic filename-term and media-kind suggestions with conservative thresholding, ambiguity rejection and slot-capacity guards. A suggestion is never an assignment; the user must accept it.
@@ -35,6 +36,9 @@
 
 ## Remaining launch blockers
 - No real agency has tested the workflow; product-market fit is unknown.
+- Cloud-vault sign-up, sign-in, two-account isolation and deletion need browser-level end-to-end verification against production Auth settings.
+- Vercel production deployment, Supabase redirect allow-list and production SMTP configuration remain pending.
+- Team workspaces, Stripe subscriptions and server-side entitlement enforcement are not implemented.
 - Media parsing coverage and performance have not been measured against a broad labeled set of real creator exports on lower-memory devices.
 - Synthetic tests cover PNG, H.264 MP4/MOV, VP9 WebM and MP3. HEVC, variable-frame-rate media, uncommon creator-export variants, corruption cases and a broad labeled real-file corpus remain unverified.
 - A real privacy/network audit, independent security review, accessibility review and 500-file memory stress test remain required.
@@ -42,11 +46,12 @@
 - Hosting, payment and database decisions remain deferred by owner instruction.
 
 ## Next development priorities
-1. Run anonymized package trials with 3–5 qualified agencies and compare the report with their current manual handoff checklist.
-2. Measure suggestion precision, coverage and false-match rate on human-labeled real filenames before relaxing matching thresholds.
-3. Benchmark cold-start time, per-file latency and peak memory on lower/mid-range devices using representative mixed-media packages.
-4. Expand HEVC, variable-frame-rate, corruption and caption coverage only where agency trials demonstrate a real need.
-5. Keep creator CRM, campaign management, rights workflows, AI scoring, hosted history and integrations out of scope until repeat use and paid pilots justify them.
+1. Complete CI and two-account cloud-vault isolation tests; deploy the static application and run the hosted auth/WASM/CSP/privacy smoke tests.
+2. Run anonymized package trials with 3–5 qualified agencies and compare the report with their current manual handoff checklist.
+3. Measure suggestion precision, coverage and false-match rate on human-labeled real filenames before relaxing matching thresholds.
+4. Benchmark cold-start time, per-file latency and peak memory on lower/mid-range devices using representative mixed-media packages.
+5. Expand HEVC, variable-frame-rate, corruption and caption coverage only where agency trials demonstrate a real need.
+6. Keep creator CRM, campaign management, rights workflows, AI scoring, shared team features and integrations out of scope until repeat use and paid pilots justify them.
 
 ## Session log
 - 2026-12-20: replaced the inline prototype with the React + strict TypeScript + Vite module architecture.
@@ -58,3 +63,5 @@
 - 2026-12-20: baseline CI run `50628819593` passed with 37 domain/infrastructure tests and 14 Playwright journeys across three engines; it also verified the 500-item intake ceiling and atomic 501-item rejection.
 
 - 2026-12-21: PR #1 merged deterministic filename/media-kind suggestions, human confirmation UI, regression tests and the focused product-direction plan; CI run `50675657455` passed.\n- 2026-12-21: PR #2 added stable slot IDs to audit findings and shared Missing/Blocked/Review required/Ready status across the dashboard, CSV and HTML reports; CI run `50676585914` passed 50 tests and 48 browser executions before merge as `0ffbe29`.
+
+- 2026-12-21: connected the active Supabase project, created `campaign_manifests` with owner-scoped RLS, verified anonymous table denial and authenticated CRUD grants, and added an optional private brief-vault UI on branch `feature/private-campaign-vault`. CI and production deployment are still pending for this branch.
