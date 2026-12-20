@@ -32,6 +32,7 @@ export interface ProjectController {
   readonly audit: ReturnType<typeof auditPackage>;
   readonly addFiles: (files: FileList | readonly File[]) => Promise<void>;
   readonly clearFiles: () => void;
+  readonly cancelInspection: () => void;
   readonly removeAsset: (assetId: string) => void;
   readonly assignAsset: (assetId: string, slotId: string) => void;
   readonly setCampaignName: (name: string) => void;
@@ -186,6 +187,17 @@ export function useProject(): ProjectController {
     setError(null);
   }, []);
 
+  const cancelInspection = useCallback(() => {
+    if (!busyRef.current) return;
+
+    generationRef.current += 1;
+    busyRef.current = false;
+    inspectorRef.current?.dispose("Inspection cancelled by the user.");
+    inspectorRef.current = new MediaInspector();
+    setProgress(IDLE_PROGRESS);
+    setError("Inspection cancelled. Files inspected before cancellation remain in the package.");
+  }, []);
+
   const removeAsset = useCallback((assetId: string) => {
     setAssets((current) => current.filter((asset) => asset.id !== assetId));
     setAssignments((current) => {
@@ -268,6 +280,7 @@ export function useProject(): ProjectController {
     audit,
     addFiles,
     clearFiles,
+    cancelInspection,
     removeAsset,
     assignAsset,
     setCampaignName,
