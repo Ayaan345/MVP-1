@@ -263,3 +263,31 @@ test("reads MP3 codec, channel count and sample rate from an audio file", async 
   await expect(page.locator(".asset-table .asset-subline").filter({ hasText: /1 ch/ })).toBeVisible();
   await expect(page.locator(".asset-table .asset-subline").filter({ hasText: /48000 Hz/ })).toBeVisible();
 });
+
+test("rejects more than 500 files as one atomic batch", async ({ page }) => {
+  await page.goto("/");
+  const files = Array.from({ length: 501 }, (_, index) => ({
+    name: "archive-" + index + ".zip",
+    mimeType: "application/zip",
+    buffer: Buffer.from("x"),
+  }));
+
+  await page.getByTestId("asset-file-input").setInputFiles(files);
+
+  await expect(page.getByRole("alert")).toContainText("supports up to 500 files");
+  await expect(page.getByText("No files in this package yet.")).toBeVisible();
+  await expect(page.locator(".asset-table tbody tr")).toHaveCount(0);
+});
+
+test("supports keyboard-first access to the brief workflow", async ({ page }) => {
+  await page.goto("/");
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("link", { name: "ReelManifest home" })).toBeFocused();
+
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("button", { name: "Load example brief" })).toBeFocused();
+  await page.keyboard.press("Enter");
+
+  await expect(page.locator(".slot-editor")).toHaveCount(5);
+  await expect(page.getByLabel("Deliverable name 1")).toBeVisible();
+});

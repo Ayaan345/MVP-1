@@ -10,6 +10,6 @@ export default defineConfig({
   },
   test: {
     environment: "node",
-    include: ["tests/domain/**/*.test.ts"],
+    include: ["tests/**/*.test.ts"],
   },
 });
