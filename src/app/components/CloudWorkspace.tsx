@@ -7,6 +7,7 @@ interface CloudWorkspaceProps {
   readonly hasLocalAssets: boolean;
   readonly inspectionActive: boolean;
   readonly onLoadManifest: (input: unknown) => boolean;
+  readonly onSignOut: () => void;
 }
 
 type AuthMode = "sign-in" | "sign-up";
@@ -43,6 +44,15 @@ export function CloudWorkspace(props: CloudWorkspaceProps) {
       await cloud.signIn(normalizedEmail, password);
     } else {
       await cloud.signUp(normalizedEmail, password, window.location.origin);
+    }
+  }
+
+  async function handleSignOut(): Promise<void> {
+    const signedOut = await cloud.signOut();
+    if (signedOut) {
+      props.onSignOut();
+      setActiveCampaignId(null);
+      setPendingLoadId(null);
     }
   }
 
@@ -119,7 +129,7 @@ export function CloudWorkspace(props: CloudWorkspaceProps) {
           <>
             <div className="cloud-account-row">
               <span>Signed in as <strong>{cloud.user.email ?? "account"}</strong></span>
-              <button className="button button-subtle" type="button" disabled={cloud.busy} onClick={() => void cloud.signOut()}>
+              <button className="button button-subtle" type="button" disabled={cloud.busy} onClick={() => void handleSignOut()}>
                 Sign out
               </button>
             </div>
