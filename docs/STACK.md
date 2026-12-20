@@ -24,7 +24,7 @@ Updated 20 December 2026. Hosting, payments and database are intentionally defer
 
 ## Direct dependency licenses
 
-See `THIRD_PARTY_NOTICES.md` for direct dependency license notes and source links. A full transitive dependency license scan remains a release gate.
+See `THIRD_PARTY_NOTICES.md` for direct dependency license notes and source links. CI enforces a reviewed transitive-license allowlist; run 50624566577 passed all 91 resolved package entries. MPL-2.0 packages are permitted for commercial use subject to file-level source obligations for modified MPL-covered files.
 
 ## Known costs and risks
 

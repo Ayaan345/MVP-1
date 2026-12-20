@@ -47,7 +47,7 @@ The E2E suite generates its own fixture before running. The explicit command abo
 8. Run the audit and check missing, mismatched, unassigned and duplicate-candidate findings.
 9. Export CSV and HTML. Inspect spreadsheet formula values and HTML-escaped campaign/file names.
 10. Import a malformed manifest and confirm validation fails without replacing the current project.
-11. Test at 390px viewport width and keyboard-only navigation.
+11. Test at 320px, 390px, 768px, 1024px and 1440px viewport widths. The Playwright suite checks horizontal overflow and overlapping deliverable controls at these sizes across Chromium, Firefox and WebKit. Also complete a separate keyboard-only navigation review.
 
 ## Media inspection troubleshooting
 
