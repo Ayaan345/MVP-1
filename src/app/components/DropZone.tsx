@@ -74,7 +74,7 @@ export function DropZone(props: DropZoneProps) {
             <div className="inspection-progress" role="status" aria-live="polite">
               <strong>Inspecting {props.progress.currentFile ?? "files"} locally</strong>
               <span>{props.progress.processed} of {props.progress.total} files processed</span>
-              <div className="progress-track"><span style={{ width: progressPercent + "%" }} /></div>
+              <progress className="inspection-progress-bar" value={progressPercent} max={100} aria-label="Current file inspection progress">{progressPercent}%</progress>
               {props.progress.totalBytes > 0 && <small>{formatBytes(props.progress.loadedBytes)} / {formatBytes(props.progress.totalBytes)} read for current file</small>}
             </div>
             <button className="button button-subtle" type="button" onClick={props.onCancel}>Cancel inspection</button>
