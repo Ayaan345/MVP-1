@@ -30,7 +30,9 @@ test("reads real image dimensions inside the MediaInfo worker", async ({ page })
   const externalRequests: string[] = [];
   page.on("request", (request) => {
     const url = new URL(request.url());
-    if (url.hostname !== "127.0.0.1" && url.hostname !== "localhost") {
+    const isNetworkRequest = url.protocol === "http:" || url.protocol === "https:";
+    const isLocalOrigin = url.hostname === "127.0.0.1" || url.hostname === "localhost";
+    if (isNetworkRequest && !isLocalOrigin) {
       externalRequests.push(request.url());
     }
   });
@@ -94,7 +96,7 @@ test("marks unsupported file types for review instead of calling them inspected"
   await expect(page.getByText("Unsupported file type", { exact: true })).toBeVisible();
   await page.getByLabel("Assign handoff.zip to a deliverable slot").selectOption({ label: "Archive handoff" });
   await page.getByRole("button", { name: /Run package audit/ }).click();
-  await expect(page.getByText("Review required")).toBeVisible();
+  await expect(page.getByText("Blocking issues found")).toBeVisible();
   await expect(page.getByText(/outside the supported media inspection formats/)).toBeVisible();
 });
 
