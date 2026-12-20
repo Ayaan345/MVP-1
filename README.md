@@ -35,7 +35,7 @@ npm run test:e2e
 2. Define required variants and measurable media constraints.
 3. Select creator files locally.
 4. Inspect supported files with MediaInfo compiled to WebAssembly inside a Web Worker. The worker reads file slices asynchronously; it does not send media bytes to a server.
-5. Assign every file to a deliverable slot yourself.
+5. Assign every file to a deliverable slot yourself. Cancel an inspection batch without losing files that finished earlier.
 6. Compare measured metadata with the constraints and export CSV/HTML findings.
 
 Checks include media kind, container, video/audio codec, dimensions, duration, frame rate and bit rate where the parser exposes them. Unsupported or unreadable values are **unverified**, never passed. Duplicate candidates use normalized file name plus size and are not proof of identical content.
