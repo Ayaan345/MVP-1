@@ -47,6 +47,20 @@ Selected media files are passed to a local Web Worker for metadata inspection. M
 
 Browser-side parsing is not a malware scanner. Do not use this tool as a file-safety gateway. Creative quality, product claims, music licensing, usage rights and legal disclosures remain human reviews.
 
+
+## Optional cloud vault
+
+The cloud vault is optional; the local audit workflow still works without an account.
+
+1. Create an account with an email address and password, then confirm the email if Supabase Auth requests it.
+2. Sign in and define at least one deliverable slot.
+3. Choose **Save as new brief** to store the campaign name and delivery specification.
+4. Load a saved brief to reuse the specification, or update/delete it from the private list.
+
+Loading a saved brief clears the current local file package after confirmation. Signing out clears the current local workspace so another account using the same browser tab cannot see it. Media bytes, filenames, extracted metadata, assignments and audit reports are never included in cloud saves.
+
+For local development, add `http://localhost:5173` to the Supabase Auth redirect allow-list. Production Site URL and redirects must use the deployed Vercel origin. Configure production SMTP before enabling real customer signups.
+
 ## Project records
 
 - [`docs/STATUS.md`](docs/STATUS.md) — progress and current blockers.
