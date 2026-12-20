@@ -66,6 +66,31 @@ test("reads H.264 video metadata from a real MP4 in the MediaInfo worker", async
   await expect(page.getByText(/avc1|H\.264/i)).toBeVisible();
 });
 
+test("cancels a stalled metadata inspection without adding the unfinished file", async ({ page }) => {
+  await page.addInitScript(() => {
+    const NativeWorker = window.Worker;
+    window.Worker = class extends NativeWorker {
+      postMessage(_message: unknown, _options?: Transferable[] | StructuredSerializeOptions): void {
+        // Intentionally hold the metadata request so the cancel path can be exercised.
+      }
+    };
+  });
+
+  await page.goto("/");
+  const fixture = readFileSync(new URL("../fixtures/h264-24fps.mp4", import.meta.url));
+  await page.getByTestId("asset-file-input").setInputFiles({
+    name: "cancelled-reel.mp4",
+    mimeType: "video/mp4",
+    buffer: fixture,
+  });
+
+  await expect(page.getByRole("status")).toContainText("Inspecting cancelled-reel.mp4 locally");
+  await page.getByRole("button", { name: "Cancel inspection" }).click();
+  await expect(page.getByRole("alert")).toContainText("Inspection cancelled");
+  await expect(page.getByText("No files in this package yet.")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Cancel inspection" })).toHaveCount(0);
+});
+
 test("shows a useful empty state and works at a mobile viewport", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
