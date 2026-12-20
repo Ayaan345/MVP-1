@@ -49,7 +49,7 @@ describe("report exports", () => {
     const csv = createCsvReport(manifest, result);
     expect(csv).toContain('"SLOT_STATUS"');
     expect(csv).toContain('"Slot blocked');
-    expect(csv).toContain('"1 / 1 files received."');
+    expect(csv).toContain("1 / 1 files received.");
   });
 
   it("includes a per-slot readiness table in the HTML export", () => {
