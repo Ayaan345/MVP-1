@@ -1,30 +1,44 @@
 # Project status — 20 December 2026
 
 1. **Product:** ReelManifest, a local-first UGC campaign delivery reconciler; still a high-risk, unvalidated business hypothesis.
-2. **Architecture:** React 19 + strict TypeScript + Vite 8; the HTML entry file is only a mount shell.
+2. **Architecture:** React 19 + strict TypeScript + Vite 8; root HTML is only a mount shell.
 3. **Domain:** typed manifest validation, media classification, deterministic package audit, and safe CSV/HTML exports.
-4. **Media:** MediaInfo.js 0.3.9 in a dedicated Web Worker, using asynchronous chunked file reads and a five-minute worker watchdog.
-5. **UX:** editable brief, manual file-to-slot assignments, local inspection progress, evidence-linked findings and completeness report.
-6. **Quality:** Vitest domain tests, Playwright Chromium/Firefox/WebKit journeys, strict typecheck, optimized production build and GitHub Actions CI are configured.
-7. **Owner constraints:** $0 budget, global product; hosting, payments and database decisions remain deferred.
-8. **Current verification:** strict TypeScript, domain tests, production build, npm audit and transitive-license checks passed on the CI run before the final read-only CI permission tightening; the new run must re-confirm the complete pipeline including Playwright.
-9. **Market baseline:** 0 agencies tested, 0 users, 0 paid pilots, $0 revenue; market demand is not validated.
-10. **Next engineering gate:** green full cross-browser CI, real media fixture coverage, independent privacy/network test, large-file profiling, then agency workflow validation.
+4. **Media:** MediaInfo.js 0.3.9 in a dedicated Web Worker, using asynchronous chunked file reads, structured progress, and a five-minute watchdog.
+5. **UX:** editable brief, manual file-to-slot assignment, local inspection progress, cancellation that preserves completed assets, and evidence-linked findings.
+6. **Quality:** strict TypeScript, 28 domain tests, 15 Playwright browser tests across Chromium/Firefox/WebKit, optimized build, npm audit, transitive-license policy and locked install.
+7. **Latest verification:** GitHub Actions run `50617737097` passed every stage on 20 December 2026.
+8. **Dependency health:** npm audit reported 0 vulnerabilities; all 91 resolved package entries passed the repository's reviewed license allowlist.
+9. **Owner constraints:** $0 budget, global product; hosting, payments and database decisions remain deferred.
+10. **Market baseline:** 0 agencies tested, 0 users, 0 paid pilots, $0 revenue; market demand is not validated.
 
-## Current blockers
-- The current CI run has not yet been confirmed green; do not treat configured tests as passing until GitHub Actions reports success.
-- The package lockfile is not yet committed; transitive dependency resolution is not fully reproducible.
-- MediaInfo codec/container coverage and large-file performance have not been measured against real creator exports and lower-memory devices.
+## Current engineering state
+- Real PNG and H.264 MP4 fixtures are parsed through MediaInfo in the browser Worker.
+- The MP4 test confirms 160×90, 24 fps, 1.00 seconds, and H.264/AVC metadata.
+- A stalled inspection can be cancelled; already inspected assets remain in the package.
+- Width checks are independent of height availability; measurable failures remain blocking even if another dimension is unavailable.
+- Manifest validation scopes slot paths precisely and rejects malformed constraints.
+- CI installs with the committed lockfile using `npm ci`, runs `npm audit --audit-level=high`, enforces the transitive license allowlist, typechecks, tests, builds, and runs the browser matrix.
+
+## Remaining launch blockers
 - No real agency has tested the workflow; product-market fit is unknown.
+- Media parsing coverage and performance have not been measured against a broad labeled set of real creator exports on lower-memory devices.
+- Test fixtures cover one PNG and one MP4, not the full range of MOV, HEVC, WebM, audio, captions, malformed and variable-frame-rate files.
+- A real privacy/network audit, independent security review, accessibility review and 500-file memory stress test remain required.
 - The provisional name is not trademark-cleared.
-- Public validation posts require the owner to publish them; none has been made.
+- Hosting, payment and database decisions remain deferred by owner instruction.
+
+## Next development priorities
+1. Expand fixture coverage for MOV, HEVC, WebM, audio, variable-frame-rate media and corrupt files.
+2. Measure cold-start time, per-file latency and memory on low/mid-tier devices; set package/file limits from evidence.
+3. Add import/export round-trip and malformed-manifest browser journeys.
+4. Run anonymized package trials with 3–5 agencies before building assisted matching or integrations.
+5. Keep AI, cloud processing and automated assignment out of scope until the audit workflow proves useful.
 
 ## Session log
-- 2026-12-20: restored GitHub App repository access and made verified commits to `main`.
-- 2026-12-20: reviewed the initially empty repository; no product source or dependencies existed to reuse.
-- 2026-12-20: screened 45 opportunities and recorded UGC manifest reconciliation as a prototype-only hypothesis.
-- 2026-12-20: committed market research, rejected-ideas log, taste standards, product spec, brand direction and reusable skills.
-- 2026-12-20: committed the first self-contained browser prototype; subsequently replaced it with a React + TypeScript module architecture.
-- 2026-12-20: separated the domain from the UI, moved MediaInfo into a Web Worker, added chunked file reads, progress events and a timeout watchdog.
-- 2026-12-20: added Vitest and Playwright tests, GitHub Actions CI, strict compiler settings and direct dependency notices.
-- 2026-12-20: first clean CI run exposed type errors; fixes were committed and the corrected pipeline is being verified.
+- 2026-12-20: replaced the inline prototype with the React + strict TypeScript + Vite module architecture.
+- 2026-12-20: isolated MediaInfo WebAssembly in a Web Worker and implemented chunked reads and timeout handling.
+- 2026-12-20: added typed manifest validation, deterministic audit rules, CSV/HTML export and safe output escaping.
+- 2026-12-20: added browser tests using real PNG and FFmpeg-generated H.264 MP4 fixtures.
+- 2026-12-20: diagnosed and fixed a live FileList reset bug and frame-rate fixture issue.
+- 2026-12-20: added independent dimension checks, exact validation path matching, and cancellable media inspection.
+- 2026-12-20: latest CI run 50617737097 passed with 28 unit tests and 15 cross-browser E2E tests.
