@@ -5,7 +5,7 @@ import { AuditReport } from "./components/AuditReport";
 import { DropZone } from "./components/DropZone";
 import { ManifestEditor } from "./components/ManifestEditor";
 import { useProject } from "./hooks/useProject";
-import { serializeManifest } from "../domain/manifest";
+import { createEmptyManifest, serializeManifest } from "../domain/manifest";
 import { downloadTextFile, safeFilename } from "../domain/report";
 
 export default function App() {
@@ -91,7 +91,17 @@ export default function App() {
           manifest={project.manifest}
           hasLocalAssets={project.assets.length > 0}
           inspectionActive={project.progress.active}
-          onLoadManifest={project.loadManifest}
+          onLoadManifest={(input) => {
+            const loaded = project.loadManifest(input);
+            if (loaded) setShowAudit(false);
+            return loaded;
+          }}
+          onSignOut={() => {
+            if (project.progress.active) project.cancelInspection();
+            project.clearFiles();
+            project.loadManifest(createEmptyManifest());
+            setShowAudit(false);
+          }}
         />
 
         {project.error && (
