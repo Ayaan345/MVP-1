@@ -307,3 +307,28 @@ test("accepts the 500-file campaign limit and renders every inventory row", asyn
   await expect(page.getByText("caption-001.srt", { exact: true })).toBeVisible();
   await expect(page.getByText("caption-500.srt", { exact: true })).toBeVisible();
 });
+
+
+test("suggests a specific slot from filename evidence and requires human acceptance", async ({ page }) => {
+  const fixture = await readFile(
+    new URL("../fixtures/reelmanifest-24fps-h264.mp4", import.meta.url),
+  );
+
+  await page.goto("/");
+  await page.getByRole("button", { name: "Load example brief" }).click();
+  await page.getByTestId("asset-file-input").setInputFiles({
+    name: "hook-01-clean-vertical.mp4",
+    mimeType: "video/mp4",
+    buffer: fixture,
+  });
+
+  const accept = page.getByRole("button", {
+    name: "Accept suggested Hook 01 · clean vertical for hook-01-clean-vertical.mp4",
+  });
+  await expect(accept).toBeVisible({ timeout: 30000 });
+  await expect(page.getByLabel("Assign hook-01-clean-vertical.mp4 to a deliverable slot"))
+    .toHaveValue("");
+  await accept.click();
+  await expect(page.getByLabel("Assign hook-01-clean-vertical.mp4 to a deliverable slot"))
+    .toHaveValue("hook-01");
+});
