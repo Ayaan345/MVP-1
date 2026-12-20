@@ -163,7 +163,7 @@ function checkMetadata(
 }
 
 function duplicateKey(asset: AssetRecord): string {
-  const normalizedName = asset.name.toLocaleLowerCase().replace(/\.[^.]+$/, "").normalize("NFKC");
+  const normalizedName = asset.name.toLowerCase().replace(/\.[^.]+$/, "").normalize("NFKC");
   return normalizedName + "|" + asset.size;
 }
 
