@@ -197,3 +197,69 @@ test("exports and reimports a campaign manifest without losing constraints", asy
   await expect(page.getByLabel("Deliverable name 1")).toHaveValue("Hook 01 · clean vertical");
   await expect(page.getByLabel("Aspect ratio 1")).toHaveValue("9:16");
 });
+
+test("reads H.264 metadata from a MOV container in the MediaInfo worker", async ({ page }) => {
+  const fixture = await readFile(
+    new URL("../fixtures/reelmanifest-24fps-h264.mov", import.meta.url),
+  );
+
+  await page.goto("/");
+  await page.getByRole("button", { name: "Load example brief" }).click();
+  await page.getByRole("button", { name: /Add deliverable/ }).click();
+  await page.getByLabel("Deliverable name 6").fill("MOV proof");
+  await page.getByLabel("Media kind 6").selectOption("video");
+
+  await page.getByTestId("asset-file-input").setInputFiles({
+    name: "reelmanifest-24fps-h264.mov",
+    mimeType: "video/quicktime",
+    buffer: fixture,
+  });
+
+  await expect(page.getByText("160 × 90", { exact: true })).toBeVisible({ timeout: 30000 });
+  await expect(page.getByText(/24\.00 fps/)).toBeVisible();
+  await expect(page.getByText(/AVC|avc1|H\.264/i)).toBeVisible();
+});
+
+test("reads VP9 video metadata from a WebM file in the MediaInfo worker", async ({ page }) => {
+  const fixture = await readFile(
+    new URL("../fixtures/reelmanifest-24fps-vp9.webm", import.meta.url),
+  );
+
+  await page.goto("/");
+  await page.getByRole("button", { name: "Load example brief" }).click();
+  await page.getByRole("button", { name: /Add deliverable/ }).click();
+  await page.getByLabel("Deliverable name 6").fill("WebM proof");
+  await page.getByLabel("Media kind 6").selectOption("video");
+
+  await page.getByTestId("asset-file-input").setInputFiles({
+    name: "reelmanifest-24fps-vp9.webm",
+    mimeType: "video/webm",
+    buffer: fixture,
+  });
+
+  await expect(page.getByText("160 × 90", { exact: true })).toBeVisible({ timeout: 30000 });
+  await expect(page.getByText(/24\.00 fps/)).toBeVisible();
+  await expect(page.getByText(/VP9|vp09/i)).toBeVisible();
+});
+
+test("reads MP3 codec, channel count and sample rate from an audio file", async ({ page }) => {
+  const fixture = await readFile(
+    new URL("../fixtures/reelmanifest-48khz-mono.mp3", import.meta.url),
+  );
+
+  await page.goto("/");
+  await page.getByRole("button", { name: "Load example brief" }).click();
+  await page.getByRole("button", { name: /Add deliverable/ }).click();
+  await page.getByLabel("Deliverable name 6").fill("Audio proof");
+  await page.getByLabel("Media kind 6").selectOption("audio");
+
+  await page.getByTestId("asset-file-input").setInputFiles({
+    name: "reelmanifest-48khz-mono.mp3",
+    mimeType: "audio/mpeg",
+    buffer: fixture,
+  });
+
+  await expect(page.getByText(/MP3|MPEG Audio/i)).toBeVisible({ timeout: 30000 });
+  await expect(page.getByText(/1 ch/)).toBeVisible();
+  await expect(page.getByText(/48000 Hz/)).toBeVisible();
+});
