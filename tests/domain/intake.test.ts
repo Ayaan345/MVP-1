@@ -49,6 +49,14 @@ describe("validateFileBatch", () => {
     )).toContain("invalid size");
   });
 
+  it("preserves filename letters and strips control characters from rejection messages", () => {
+    const message = validateFileBatch(
+      { assetCount: 0, totalBytes: 0 },
+      [{ name: "h\\u0000uge.mov", size: MAX_ASSET_FILE_BYTES + 1 }],
+    );
+    expect(message).toContain("huge.mov exceeds the 2 GiB");
+  });
+
   it("rejects corrupted existing package accounting", () => {
     expect(validateFileBatch(
       { assetCount: -1, totalBytes: 0 },
