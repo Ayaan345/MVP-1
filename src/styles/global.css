@@ -219,3 +219,44 @@ button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-v
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
 }
+
+.assignment-suggestion {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 9px;
+}
+.assignment-suggestion > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.suggestion-accept {
+  flex: 0 0 auto;
+  min-height: 25px;
+  border: 1px solid #b8c5bd;
+  border-radius: 2px;
+  padding: 3px 8px;
+  color: var(--green);
+  background: var(--green-wash);
+  font-size: 9px;
+  font-weight: 700;
+}
+.suggestion-accept:hover {
+  border-color: var(--green);
+  background: #e3eee7;
+}
+.suggestion-accept:focus-visible {
+  outline: 3px solid rgba(75, 124, 95, .25);
+  outline-offset: 2px;
+}
+@media (max-width: 760px) {
+  .assignment-suggestion {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
