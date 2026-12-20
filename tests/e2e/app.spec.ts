@@ -332,3 +332,27 @@ test("suggests a specific slot from filename evidence and requires human accepta
   await expect(page.getByLabel("Assign hook-01-clean-vertical.mp4 to a deliverable slot"))
     .toHaveValue("hook-01");
 });
+
+
+test("shows a slot as blocked when its delivered file fails technical requirements", async ({ page }) => {
+  const fixture = await readFile(
+    new URL("../fixtures/reelmanifest-24fps-h264.mp4", import.meta.url),
+  );
+
+  await page.goto("/");
+  await page.getByRole("button", { name: "Load example brief" }).click();
+  await page.getByTestId("asset-file-input").setInputFiles({
+    name: "hook-01-clean-vertical.mp4",
+    mimeType: "video/mp4",
+    buffer: fixture,
+  });
+
+  const assignment = page.getByLabel("Assign hook-01-clean-vertical.mp4 to a deliverable slot");
+  await expect(assignment).toBeVisible({ timeout: 30000 });
+  await assignment.selectOption({ label: "Hook 01 · clean vertical" });
+  await page.getByRole("button", { name: /Run package audit/ }).click();
+
+  const slot = page.locator(".slot-result").filter({ hasText: "Hook 01 · clean vertical" });
+  await expect(slot.locator(".slot-result-count")).toHaveText("1 / 1");
+  await expect(slot.locator(".slot-result-status")).toHaveText("Blocked");
+});
