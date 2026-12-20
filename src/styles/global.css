@@ -260,3 +260,35 @@ button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-v
     flex-direction: column;
   }
 }
+
+
+.slot-result-outcome {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  flex: 0 0 auto;
+}
+.slot-result-status {
+  min-width: 108px;
+  text-align: right;
+  font: 700 9px ui-monospace, monospace;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+.slot-result-status.ready { color: var(--green); }
+.slot-result-status.review { color: var(--amber); }
+.slot-result-status.blocked,
+.slot-result-status.missing { color: var(--red); }
+@media (max-width: 600px) {
+  .slot-result {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .slot-result-outcome {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .slot-result-status { text-align: right; }
+}
