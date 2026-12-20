@@ -18,6 +18,12 @@ describe("report exports", () => {
     expect(createCsvReport(manifest, result)).toContain("'=HYPERLINK");
   });
 
+  it("protects formulas preceded by spaces or control whitespace", () => {
+    const manifest = { ...createSampleManifest(), name: "  =HYPERLINK(\"https://invalid\")" };
+    const result = auditPackage(manifest, [], {});
+    expect(createCsvReport(manifest, result)).toContain("'  =HYPERLINK");
+  });
+
   it("creates safe portable filenames", () => {
     expect(safeFilename("Northstar / Spring Launch")).toBe("Northstar-Spring-Launch");
     expect(safeFilename("")).toBe("campaign");
