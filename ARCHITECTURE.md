@@ -9,6 +9,7 @@ React App
   ├─ ManifestEditor ── typed CampaignManifest
   ├─ DropZone ──────── local FileList
   ├─ AssetTable ────── user-confirmed asset → slot assignments
+  ├─ CloudWorkspace ── Supabase Auth + owner-scoped campaign manifests
   └─ AuditReport ───── pure audit result → CSV / HTML
                          ▲
               domain/audit.ts
@@ -27,6 +28,7 @@ React App
 - `src/domain/`: stable types, manifest validation, media-kind inference, deterministic rules and report serialization. These modules do not depend on React.
 - `src/app/`: React components and project state. User edits never mutate domain objects in place.
 - `src/infrastructure/media/`: Web Worker protocol, long-lived MediaInfo instance and worker client. Media decoding/parsing does not run on the UI thread.
+- `src/infrastructure/supabase/`: typed Supabase browser client and schema types. Only the publishable key is included in the client bundle; ownership is enforced by Postgres RLS.
 - `src/styles/`: design tokens and responsive layout.
 - `tests/domain/`: deterministic tests for manifest, audit and report logic.
 - `tests/e2e/`: browser-level journeys.
@@ -44,6 +46,7 @@ The main thread stores metadata and the original File reference in memory only. 
 - `DeliverableSlot`: expected media kind/count and optional ratio, dimensions, duration, codec, bit-rate and frame-rate constraints.
 - `AssetRecord`: local File reference, inferred media kind, technical metadata and inspection state.
 - `AuditResult`: deterministic findings grouped by deliverable slot with blocked/review/ready status.
+- `campaign_manifests`: optional cloud record containing only a campaign name and validated `CampaignManifest`, owned by one authenticated user.
 
 Every assignment is explicit. No filename heuristic silently marks a required deliverable complete.
 
@@ -55,7 +58,9 @@ Every assignment is explicit. No filename heuristic silently marks a required de
 - CSV cells that begin with spreadsheet formula characters are prefixed to reduce formula execution on open.
 - Exported HTML escapes every user-controlled text value.
 - Media inspection runs in a browser Worker/WebAssembly sandbox; it is not malware scanning.
-- No upload API, auth, database, telemetry, third-party analytics, or external AI endpoint exists in this build. The public-hosting target is a static Vite deployment; account-based teams, cloud project history and billing are intentionally not implied by this local-first release.
+- Selected media bytes, filenames, extracted media metadata, assignments and audit reports remain in browser memory; no media upload/storage path exists.
+- When users explicitly sign in and save, only the campaign name and versioned manifest are sent to Supabase. RLS select/insert/update/delete policies enforce `auth.uid() = owner_id`; the table denies `anon` access and uses a publishable browser key.
+- This is individual account ownership, not organization/team tenancy. No subscription billing, Stripe integration, telemetry, third-party analytics or remote AI endpoint is implemented.
 - Exported reports contain customer project names and filenames; the user controls storage and sharing.
 
 ## Performance characteristics and limits
@@ -75,4 +80,4 @@ Vite builds the client bundle. TypeScript is checked separately because Vite tra
 
 - `vercel.json` defines the production Vite build, static output directory, and same-origin security headers.
 - A Vercel Git connection is required to create and retain the public deployment; project import and production URL have not yet been verified.
-- The current application is a local-first browser utility. It does not claim multi-user cloud workspaces, account authentication, server-side project storage, billing, email delivery or analytics.
+- The current application remains local-first for all media processing. Optional account authentication and owner-scoped campaign-manifest storage are implemented; team workspaces, subscription billing, production email/SMTP setup and analytics are not.
