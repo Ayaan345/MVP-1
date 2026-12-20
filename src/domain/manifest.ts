@@ -11,6 +11,8 @@ const MAX_MANIFEST_BYTES = 1024 * 1024;
 const MAX_SLOTS = 100;
 const MAX_SLOT_NAME = 120;
 const MAX_CAMPAIGN_NAME = 140;
+const MAX_IDENTIFIER_LENGTH = 128;
+const MAX_ASPECT_RATIO_LENGTH = 32;
 const MAX_NUMERIC_LIMIT = 1_000_000;
 const MEDIA_KINDS = new Set<MediaKind>(["video", "image", "audio", "caption", "other"]);
 type UnknownRecord = Record<string, unknown>;
@@ -37,8 +39,8 @@ function parseBoundedNumber(
 
 function normalizeRatio(value: unknown, path: string, issues: ValidationIssue[]): string | null {
   if (value === null || value === undefined || value === "") return null;
-  if (typeof value !== "string") {
-    issues.push({ path, message: "Aspect ratio must use the form width:height." });
+  if (typeof value !== "string" || value.length > MAX_ASPECT_RATIO_LENGTH) {
+    issues.push({ path, message: "Aspect ratio must be text of at most " + MAX_ASPECT_RATIO_LENGTH + " characters in the form width:height." });
     return null;
   }
 
@@ -60,6 +62,9 @@ function normalizeSlot(value: unknown, index: number, issues: ValidationIssue[])
   }
 
   const id = typeof value.id === "string" ? value.id.trim() : "";
+  if (id.length > MAX_IDENTIFIER_LENGTH) {
+    issues.push({ path: path + ".id", message: "Slot ID must be " + MAX_IDENTIFIER_LENGTH + " characters or fewer." });
+  }
   const name = typeof value.name === "string" ? value.name.trim() : "";
   const kind = value.kind;
   if (!id) issues.push({ path: path + ".id", message: "A stable slot ID is required." });
@@ -106,6 +111,7 @@ function normalizeSlot(value: unknown, index: number, issues: ValidationIssue[])
 
   if (
     !id ||
+    id.length > MAX_IDENTIFIER_LENGTH ||
     !name ||
     name.length > MAX_SLOT_NAME ||
     typeof kind !== "string" ||
@@ -222,6 +228,10 @@ export function validateManifest(input: unknown): ValidationResult {
   if (!Array.isArray(input.slots) || input.slots.length > MAX_SLOTS) {
     issues.push({ path: "slots", message: "Manifest must contain between 0 and " + MAX_SLOTS + " slots." });
     return { ok: false, issues };
+  }
+
+  if (typeof input.id === "string" && input.id.trim().length > MAX_IDENTIFIER_LENGTH) {
+    issues.push({ path: "id", message: "Campaign ID must be " + MAX_IDENTIFIER_LENGTH + " characters or fewer." });
   }
 
   const slots: DeliverableSlot[] = [];

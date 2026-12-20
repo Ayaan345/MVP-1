@@ -56,7 +56,7 @@ The E2E suite generates and validates its own H.264 MP4, MOV remux, VP9 WebM and
 
 - **WASM not found:** run `npm install`; restart with `npm run dev`. The copy script reads `node_modules/mediainfo.js/dist/MediaInfoModule.wasm`.
 - **File marked partial or failed:** this browser's MediaInfo build may not parse the container/codec, or the file may be damaged. Do not treat missing metadata as a pass.
-- **Large file appears slow:** inspect one package at a time. The current service reads chunks in a Worker but serializes jobs to limit memory pressure.
+- **Large file appears slow:** inspect one package at a time. The current service reads chunks in a Worker but serializes jobs to limit memory pressure. Files above 2 GiB or campaigns above 10 GiB are rejected before parsing begins.
 - **Progress appears stalled:** do not keep adding files. Capture browser console/worker errors and reproduce with the smallest failing file.
 - **Wrong media kind:** kind inference uses MIME type and common extensions. Unsupported extensions are assigned to `other` and need manual review.
 

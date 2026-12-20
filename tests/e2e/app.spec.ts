@@ -356,3 +356,69 @@ test("shows a slot as blocked when its delivered file fails technical requiremen
   await expect(slot.locator(".slot-result-count")).toHaveText("1 / 1");
   await expect(slot.locator(".slot-result-status")).toHaveText("Blocked");
 });
+
+
+test("rejects an oversized file before inspecting or adding it", async ({ page }) => {
+  await page.goto("/");
+  await page.evaluate(() => {
+    const input = document.querySelector<HTMLInputElement>('[data-testid="asset-file-input"]');
+    if (!input) throw new Error("File input was not found.");
+    const file = new File(["x"], "oversized.mp4", { type: "video/mp4" });
+    Object.defineProperty(file, "size", { configurable: true, value: 2 * 1024 * 1024 * 1024 + 1 });
+    const transfer = new DataTransfer();
+    transfer.items.add(file);
+    input.files = transfer.files;
+    input.dispatchEvent(new Event("change", { bubbles: true }));
+  });
+
+  await expect(page.getByRole("alert")).toContainText("oversized.mp4 exceeds the 2 GiB");
+  await expect(page.locator(".asset-table tbody tr")).toHaveCount(0);
+  await expect(page.getByText("0 files", { exact: true })).toBeVisible();
+});
+
+test("rejects an over-budget package atomically even when each file is below the per-file limit", async ({ page }) => {
+  await page.goto("/");
+  await page.evaluate(() => {
+    const input = document.querySelector<HTMLInputElement>('[data-testid="asset-file-input"]');
+    if (!input) throw new Error("File input was not found.");
+    const transfer = new DataTransfer();
+    for (let index = 0; index < 9; index += 1) {
+      const file = new File(["x"], "clip-" + index + ".mp4", { type: "video/mp4" });
+      Object.defineProperty(file, "size", { configurable: true, value: 1_300_000_000 });
+      transfer.items.add(file);
+    }
+    input.files = transfer.files;
+    input.dispatchEvent(new Event("change", { bubbles: true }));
+  });
+
+  await expect(page.getByRole("alert")).toContainText("10 GiB total package limit");
+  await expect(page.locator(".asset-table tbody tr")).toHaveCount(0);
+  await expect(page.getByText("0 files", { exact: true })).toBeVisible();
+});
+
+
+test("keeps selected media local and never sends filenames or file payloads in network requests", async ({ page }) => {
+  const fixture = await readFile(
+    new URL("../fixtures/reelmanifest-24fps-h264.mp4", import.meta.url),
+  );
+  const observed: Array<{ url: string; method: string; bodyBytes: number }> = [];
+  page.on("request", (request) => {
+    observed.push({
+      url: request.url(),
+      method: request.method(),
+      bodyBytes: request.postDataBuffer()?.byteLength ?? 0,
+    });
+  });
+
+  await page.goto("/");
+  await page.getByTestId("asset-file-input").setInputFiles({
+    name: "private-client-footage.mp4",
+    mimeType: "video/mp4",
+    buffer: fixture,
+  });
+  await expect(page.getByText("Inspected", { exact: true })).toBeVisible({ timeout: 30000 });
+
+  expect(observed.every((request) => request.bodyBytes === 0)).toBe(true);
+  expect(observed.every((request) => request.method === "GET")).toBe(true);
+  expect(observed.some((request) => request.url.includes("private-client-footage.mp4"))).toBe(false);
+});

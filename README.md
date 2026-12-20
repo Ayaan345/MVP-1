@@ -35,7 +35,7 @@ npm run test:e2e
 2. Define required variants and measurable media constraints.
 3. Select creator files locally.
 4. Inspect supported files with MediaInfo compiled to WebAssembly inside a Web Worker. The worker reads file slices asynchronously; it does not send media bytes to a server.
-5. Review deterministic file-to-slot suggestions based on filename terms and media kind. Suggestions are confidence-gated, ambiguous matches are suppressed, and each assignment requires explicit human acceptance; manual mapping remains available. Cancel an inspection batch without losing files that finished earlier. The current intake ceiling is 500 files; the test suite verifies 500 small caption sidecars render and 501 files are rejected before partial intake.
+5. Review deterministic file-to-slot suggestions based on filename terms and media kind. Suggestions are confidence-gated, ambiguous matches are suppressed, and each assignment requires explicit human acceptance; manual mapping remains available. Cancel an inspection batch without losing files that finished earlier. Intake is rejected atomically above 500 files, 2 GiB per file or 10 GiB for the campaign. The limits protect browser memory and parser time; they do not guarantee that a low-memory device can process the maximum package.
 6. Compare measured metadata with the constraints, distinguish missing/blocked/review/ready slots, and export CSV/HTML findings with the same per-slot status.
 
 Checks include media kind, container, video/audio codec, dimensions, duration, frame rate and bit rate where the parser exposes them. Match suggestions use only normalized filename terms and media kind; their score is a similarity score, not a probability. Unsupported or unreadable values are **unverified**, never passed. Duplicate candidates use normalized file name plus size and are not proof of identical content.
@@ -52,6 +52,7 @@ Browser-side parsing is not a malware scanner. Do not use this tool as a file-sa
 - [`docs/01-market-research.md`](docs/01-market-research.md) — evidence, alternatives and market risks.
 - [`docs/02-product-spec.md`](docs/02-product-spec.md) — buyer, scope and validation criteria.
 - [`docs/PRODUCT_DIRECTION.md`](docs/PRODUCT_DIRECTION.md) — positioning, competition, monetization hypotheses, roadmap and validation gates.
+- [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) — Vercel import settings, production security/WASM smoke tests, rollback and remaining launch gates.
 - [`docs/DECISIONS.md`](docs/DECISIONS.md) — decision history and reversal conditions.
 - [`ARCHITECTURE.md`](ARCHITECTURE.md) — technical boundaries.
 - [`RUNBOOK.md`](RUNBOOK.md) — local development and troubleshooting.

@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import type { DragEvent, ChangeEvent } from "react";
 import type { InspectionProgress } from "../hooks/useProject";
+import { MAX_ASSET_COUNT, MAX_ASSET_FILE_BYTES, MAX_PACKAGE_BYTES } from "../../domain/intake";
 
 interface DropZoneProps {
   readonly assetCount: number;
@@ -11,9 +12,10 @@ interface DropZoneProps {
 }
 
 function formatBytes(value: number): string {
-  if (value < 1024 * 1024) return (value / 1024).toFixed(1) + " KB";
-  if (value < 1024 * 1024 * 1024) return (value / (1024 * 1024)).toFixed(1) + " MB";
-  return (value / (1024 * 1024 * 1024)).toFixed(2) + " GB";
+  if (value < 1024) return value.toFixed(0) + " B";
+  if (value < 1024 * 1024) return (value / 1024).toFixed(1) + " KiB";
+  if (value < 1024 * 1024 * 1024) return (value / (1024 * 1024)).toFixed(1) + " MiB";
+  return (value / (1024 * 1024 * 1024)).toFixed(2) + " GiB";
 }
 
 export function DropZone(props: DropZoneProps) {
@@ -72,7 +74,7 @@ export function DropZone(props: DropZoneProps) {
             <div className="inspection-progress" role="status" aria-live="polite">
               <strong>Inspecting {props.progress.currentFile ?? "files"} locally</strong>
               <span>{props.progress.processed} of {props.progress.total} files processed</span>
-              <div className="progress-track"><span style={{ width: progressPercent + "%" }} /></div>
+              <progress className="inspection-progress-bar" value={progressPercent} max={100} aria-label="Current file inspection progress">{progressPercent}%</progress>
               {props.progress.totalBytes > 0 && <small>{formatBytes(props.progress.loadedBytes)} / {formatBytes(props.progress.totalBytes)} read for current file</small>}
             </div>
             <button className="button button-subtle" type="button" onClick={props.onCancel}>Cancel inspection</button>
@@ -89,7 +91,7 @@ export function DropZone(props: DropZoneProps) {
                 Clear package
               </button>
             </div>
-            <small>Up to 500 files · No file uploads · Original assets are never modified</small>
+            <small>Up to {MAX_ASSET_COUNT} files · {formatBytes(MAX_ASSET_FILE_BYTES)} per file · {formatBytes(MAX_PACKAGE_BYTES)} per campaign · Files stay local</small>
           </>
         )}
       </div>

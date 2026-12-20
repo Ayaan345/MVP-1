@@ -1,6 +1,6 @@
 # Launch checklist — not approved for launch
 
-**Current state:** development prototype. Do not call the product production-ready or publicly launch it.
+**Current state:** release hardening in progress. Do not call it a multi-user account SaaS or claim a verified public production URL until the Vercel deployment is created and smoke-tested.
 
 ## Repository and architecture
 - [x] React + TypeScript component architecture replaced the former inline page.
@@ -40,6 +40,10 @@
 - [ ] Validate willingness to pay and acquisition channels.
 - [ ] Review product-specific privacy, terms, refund and support requirements before any launch.
 
-## Not launch-ready
+## Deployment and product boundary
 
-Hosting, payments and database decisions remain deferred by owner instruction. Those items must not be marked complete until the owner asks to resume them and the relevant services are tested end-to-end.
+- Vercel static deployment is configured in `vercel.json`, including CSP and browser security headers.
+- [ ] Connect the Vercel integration, import `Ayaan345/MVP-1`, and verify the first production deployment and hosted MediaInfo worker/WASM.
+- [ ] Run the hosted production smoke suite and verify response headers, WASM loading, CSP and no third-party media requests.
+- [ ] Confirm the public URL and production deployment commit.
+- This release remains a local-first browser utility: selected media and project state are not uploaded or cloud-saved. Multi-user accounts, shared team workspaces, server-side persistence and billing are separate product scope and must not be implied by this deployment.

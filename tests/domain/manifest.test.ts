@@ -41,6 +41,31 @@ describe("validateManifest", () => {
     if (!result.ok) expect(result.issues.some((issue) => issue.message.includes("unique"))).toBe(true);
   });
 
+  it("rejects overlong campaign and slot identifiers", () => {
+    const longId = "x".repeat(129);
+    const result = validateManifest({
+      version: 1,
+      id: longId,
+      name: "Bounded IDs",
+      slots: [{ id: longId, name: "Video", kind: "video", requiredCount: 1 }],
+    });
+    expect(result.ok).toBe(false);
+    if (!result.ok) {
+      expect(result.issues.some((issue) => issue.path === "id")).toBe(true);
+      expect(result.issues.some((issue) => issue.path === "slots[0].id")).toBe(true);
+    }
+  });
+
+  it("rejects extremely long aspect-ratio strings", () => {
+    const result = validateManifest({
+      version: 1,
+      name: "Bounded ratio",
+      slots: [{ id: "video", name: "Video", kind: "video", requiredCount: 1, aspectRatio: "1".repeat(33) }],
+    });
+    expect(result.ok).toBe(false);
+    if (!result.ok) expect(result.issues.some((issue) => issue.path === "slots[0].aspectRatio")).toBe(true);
+  });
+
   it("rejects impossible duration ranges", () => {
     const result = validateManifest({
       version: 1,

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { auditPackage } from "../../domain/audit";
 import { suggestAssetMatches, type MatchSuggestion } from "../../domain/matching";
+import { validateFileBatch } from "../../domain/intake";
 import { inferMediaKind, hasInspectableMetadata } from "../../domain/media";
 import { createEmptyManifest, createSampleManifest, createSlot, readManifestFile } from "../../domain/manifest";
 import {
@@ -13,7 +14,6 @@ import {
 } from "../../domain/types";
 import { MediaInspector } from "../../infrastructure/media/MediaInspector";
 
-const MAX_ASSETS = 500;
 
 export interface InspectionProgress {
   readonly active: boolean;
@@ -92,8 +92,13 @@ export function useProject(): ProjectController {
 
     const incoming = Array.from(fileList);
     if (incoming.length === 0) return;
-    if (assets.length + incoming.length > MAX_ASSETS) {
-      setError("This project supports up to " + MAX_ASSETS + " files in one campaign. Split the package into smaller batches.");
+    const existingBytes = assets.reduce((total, asset) => total + asset.size, 0);
+    const intakeError = validateFileBatch(
+      { assetCount: assets.length, totalBytes: existingBytes },
+      incoming,
+    );
+    if (intakeError) {
+      setError(intakeError);
       return;
     }
 

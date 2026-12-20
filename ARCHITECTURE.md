@@ -55,7 +55,7 @@ Every assignment is explicit. No filename heuristic silently marks a required de
 - CSV cells that begin with spreadsheet formula characters are prefixed to reduce formula execution on open.
 - Exported HTML escapes every user-controlled text value.
 - Media inspection runs in a browser Worker/WebAssembly sandbox; it is not malware scanning.
-- No upload API, auth, database, telemetry, third-party analytics, or external AI endpoint exists in this build.
+- No upload API, auth, database, telemetry, third-party analytics, or external AI endpoint exists in this build. The public-hosting target is a static Vite deployment; account-based teams, cloud project history and billing are intentionally not implied by this local-first release.
 - Exported reports contain customer project names and filenames; the user controls storage and sharing.
 
 ## Performance characteristics and limits
@@ -63,7 +63,7 @@ Every assignment is explicit. No filename heuristic silently marks a required de
 - Media file reads are chunked and happen off the main thread.
 - MediaInfo is retained and reused rather than re-instantiated for every file.
 - Inspection is sequential in the current UI, intentionally limiting memory pressure and avoiding concurrent use of one parser instance.
-- The application accepts up to 500 files per campaign in this prototype; real agency package tests must establish whether this cap is useful.
+- Intake is atomic and bounded to 500 files, 2 GiB per file and 10 GiB per campaign. These are hard browser-side guardrails, not a claim that every device can comfortably process the maximum.
 - WebAssembly loading adds a separate binary download. Cold-start time, supported codecs, malformed-file behavior and very large-file memory ceilings require measured browser tests.
 - Worker parsing does not guarantee that every container/codec exposes every field. Missing metadata remains unverified.
 
@@ -71,6 +71,8 @@ Every assignment is explicit. No filename heuristic silently marks a required de
 
 Vite builds the client bundle. TypeScript is checked separately because Vite transpiles TypeScript but does not perform complete type checking. Vitest covers domain rules; Playwright is configured for Chromium, Firefox and WebKit. GitHub Actions runs the checks on pushes and pull requests.
 
-## Explicitly deferred by owner
+## Deployment boundary
 
-Hosting, payment provider, database, authentication, email delivery, analytics, and public deployment are not evaluated or selected in this phase.
+- `vercel.json` defines the production Vite build, static output directory, and same-origin security headers.
+- A Vercel Git connection is required to create and retain the public deployment; project import and production URL have not yet been verified.
+- The current application is a local-first browser utility. It does not claim multi-user cloud workspaces, account authentication, server-side project storage, billing, email delivery or analytics.
