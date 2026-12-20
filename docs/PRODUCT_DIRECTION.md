@@ -1,7 +1,7 @@
 # ReelManifest — product direction and build plan
 
 **Decision date:** 21 December 2026  
-**Status:** Product strategy and implementation plan. No validated revenue or paying customers.
+**Status:** Product strategy and implementation plan. The private campaign vault is being added; no validated revenue or paying customers.
 
 ## Product definition
 
@@ -68,6 +68,7 @@ This is a hypothesis, not a moat, until repeat usage and paid demand prove it.
 - Human-confirmed mapping: suggestions never mutate assignments until accepted.
 - Explainable: every finding names the slot/file and observed vs expected value where available.
 - Safe exports: escape HTML, guard CSV formulas, and omit full local paths.
+- Optional cloud persistence: sync only the campaign name and validated brief after an explicit save; never sync media bytes, filenames, inspection metadata, assignments or reports.
 - No destructive actions on customer media.
 - This is not malware scanning, creative-quality approval, legal review or rights clearance.
 
@@ -102,7 +103,7 @@ The match score is a deterministic similarity score, **not a calibrated probabil
 - Derive file-size guardrails from measurement, not guesses.
 
 ### 0.5 — repeat-use utility
-- Persist manifests and named client specification profiles locally with IndexedDB; never persist media bytes.
+- Persist manifests and named client specification profiles locally with IndexedDB or the optional private cloud vault; never persist media bytes.
 - Duplicate campaign and reuse client spec.
 - Schema migration and local-data recovery tests.
 - Branded reports with safe escaping and audit timestamps.
@@ -114,6 +115,15 @@ The match score is a deterministic similarity score, **not a calibrated probabil
 - Expand HEVC, variable-frame-rate, corrupt-file, audio and caption handling from evidence.
 - Accessibility review, malformed-input fuzzing, browser security review and 500-file mixed-media stress test.
 - Consider a desktop shell/watch-folder mode only if measured browser limits block actual workflows.
+
+
+### 0.7 — private campaign vault (current development branch)
+- Email/password account creation, sign-in, session restoration and sign-out through Supabase Auth.
+- Save as new, update, load and delete campaign briefs from an authenticated user's private vault.
+- Store only the campaign name and validated manifest; keep received media, filenames, technical metadata, assignments and reports local.
+- Enforce row ownership in Postgres RLS for SELECT, INSERT, UPDATE and DELETE; deny anonymous table access.
+- Validate manifests again when loading cloud data and clear the previous local file package with a confirmation step.
+- This release is individual-account storage, not shared agency/team tenancy. No Stripe billing or subscription enforcement is included.
 
 ### Later, only after repeat use and paid validation
 - Read-only Drive/Dropbox/Frame.io ingestion.
