@@ -7,6 +7,7 @@ interface DropZoneProps {
   readonly progress: InspectionProgress;
   readonly onFiles: (files: FileList | readonly File[]) => Promise<void>;
   readonly onClear: () => void;
+  readonly onCancel: () => void;
 }
 
 function formatBytes(value: number): string {
@@ -67,12 +68,15 @@ export function DropZone(props: DropZoneProps) {
           </svg>
         </div>
         {props.progress.active ? (
-          <div className="inspection-progress" role="status" aria-live="polite">
-            <strong>Inspecting {props.progress.currentFile ?? "files"} locally</strong>
-            <span>{props.progress.processed} of {props.progress.total} files processed</span>
-            <div className="progress-track"><span style={{ width: progressPercent + "%" }} /></div>
-            {props.progress.totalBytes > 0 && <small>{formatBytes(props.progress.loadedBytes)} / {formatBytes(props.progress.totalBytes)} read for current file</small>}
-          </div>
+          <>
+            <div className="inspection-progress" role="status" aria-live="polite">
+              <strong>Inspecting {props.progress.currentFile ?? "files"} locally</strong>
+              <span>{props.progress.processed} of {props.progress.total} files processed</span>
+              <div className="progress-track"><span style={{ width: progressPercent + "%" }} /></div>
+              {props.progress.totalBytes > 0 && <small>{formatBytes(props.progress.loadedBytes)} / {formatBytes(props.progress.totalBytes)} read for current file</small>}
+            </div>
+            <button className="button button-subtle" type="button" onClick={props.onCancel}>Cancel inspection</button>
+          </>
         ) : (
           <>
             <strong>Drop a campaign package here</strong>
