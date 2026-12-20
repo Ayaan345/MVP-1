@@ -62,7 +62,12 @@ export function createHtmlReport(manifest: CampaignManifest, result: AuditResult
   const body = rows || '<tr><td colspan="4">No findings in supported checks.</td></tr>';
   const slotRows = result.slots.map((slot) => {
     const readiness = getSlotReadiness(slot, result.findings);
-    const statusText = readiness === "review" ? "Review required" : readiness[0]?.toUpperCase() + readiness.slice(1);
+    const statusText = {
+      missing: "Missing",
+      blocked: "Blocked",
+      review: "Review required",
+      ready: "Ready",
+    }[readiness];
     return "<tr><td>" + escapeHtml(slot.slot.name) + "</td><td>" +
       slot.actualCount + "</td><td>" + slot.expectedCount + "</td><td>" +
       escapeHtml(statusText) + "</td></tr>";
