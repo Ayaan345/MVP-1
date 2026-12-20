@@ -4,6 +4,10 @@ on:
   push:
     branches:
       - feature/private-campaign-vault
+  pull_request:
+    types: [opened, synchronize]
+    branches:
+      - main
 
 permissions:
   contents: write
