@@ -51,7 +51,7 @@ Never collapse "unknown" into "pass".
 2. Add deliverable slots with required count, media kind, aspect ratio, min dimensions and optional duration bounds.
 3. Add a batch of files using the local file picker / drag-and-drop.
 4. Inspect local media with MediaInfo.js WebAssembly inside a Web Worker. Read container, codec, dimensions, duration, frame rate, bit rate and audio fields where exposed by the parser. Read file chunks asynchronously rather than loading an entire video into one main-thread buffer.
-5. Require explicit user mapping from each file to a deliverable slot. The current MVP does not auto-match names or auto-assign files.
+5. Generate deterministic, confidence-gated file-to-slot suggestions from normalized filename terms and media kind. A person must explicitly accept every suggestion; ambiguous or generic matches remain unassigned.
 6. Allow manual mapping/unmapping.
 7. Evaluate required counts and supported metadata rules; explain every finding.
 8. Flag duplicate-name/size candidates for human review (not assert content equality).
@@ -84,8 +84,8 @@ Time-to-first-value target: under five minutes for a small package. This is a de
 
 ## Matching and validation semantics
 
-- No filename matching or automatic slot assignment is performed in the current version. A person confirms every file-to-slot mapping.
-- Future assisted matching must be introduced behind explicit confirmation and measured against labeled agency packages.
+- Deterministic filename-term and media-kind suggestions are allowed, but no mapping is automatic. A person confirms every file-to-slot assignment.
+- Assisted matching remains explainable, requires explicit confirmation, and must be measured against labeled agency packages before its threshold changes. Its similarity score is not a calibrated probability.
 - Never use the file's directory path as campaign data beyond the local selection session.
 - The manifest must have stable IDs so reordering does not change slot identity.
 - User-specified duration values are seconds; report the exact measured value and tolerance.

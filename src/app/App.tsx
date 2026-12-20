@@ -125,11 +125,12 @@ export default function App() {
               assets={project.assets}
               slots={project.manifest.slots}
               assignments={project.assignments}
+              suggestions={project.matchSuggestions}
               onAssign={(assetId, slotId) => { project.assignAsset(assetId, slotId); setShowAudit(false); }}
               onRemove={(assetId) => { project.removeAsset(assetId); setShowAudit(false); }}
             />
             <div className="inventory-footer">
-              <span>Filename similarity is not treated as proof. Confirm every file-to-slot assignment.</span>
+              <span>Suggestions use filename terms and media type only. Nothing is assigned until you accept it.</span>
               <span>{project.assets.length} / 500 files</span>
             </div>
           </div>

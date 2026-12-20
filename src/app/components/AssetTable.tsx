@@ -1,9 +1,11 @@
 import type { AssetRecord, DeliverableSlot } from "../../domain/types";
+import type { MatchSuggestion } from "../../domain/matching";
 
 interface AssetTableProps {
   readonly assets: readonly AssetRecord[];
   readonly slots: readonly DeliverableSlot[];
   readonly assignments: Readonly<Record<string, string>>;
+  readonly suggestions: readonly MatchSuggestion[];
   readonly onAssign: (assetId: string, slotId: string) => void;
   readonly onRemove: (assetId: string) => void;
 }
@@ -11,22 +13,18 @@ interface AssetTableProps {
 function formatDuration(value: number | null): string {
   return value === null ? "Unverified" : value.toFixed(2) + " s";
 }
-
 function formatBitRate(value: number | null): string {
   if (value === null) return "Bit rate unverified";
   return value >= 1_000_000 ? (value / 1_000_000).toFixed(1) + " Mbps" : Math.round(value / 1000) + " kbps";
 }
-
 function formatFrameRate(value: number | null): string {
   return value === null ? "Frame rate unverified" : value.toFixed(2) + " fps";
 }
-
 function formatSize(value: number): string {
   if (value < 1024 * 1024) return (value / 1024).toFixed(1) + " KB";
   if (value < 1024 * 1024 * 1024) return (value / (1024 * 1024)).toFixed(1) + " MB";
   return (value / (1024 * 1024 * 1024)).toFixed(2) + " GB";
 }
-
 function inspectionLabel(asset: AssetRecord): string {
   if (asset.kind === "caption") return "Accepted · no media metadata";
   if (asset.kind === "other") return "Unsupported file type";
@@ -39,33 +37,29 @@ function inspectionLabel(asset: AssetRecord): string {
 }
 
 export function AssetTable(props: AssetTableProps) {
+  const suggestionsByAssetId = new Map(
+    props.suggestions.map((suggestion) => [suggestion.assetId, suggestion]),
+  );
   if (props.assets.length === 0) {
-    return (
-      <div className="inventory-empty">
-        <span className="empty-number">—</span>
-        <span>No files in this package yet.</span>
-      </div>
-    );
+    return <div className="inventory-empty"><span className="empty-number">—</span><span>No files in this package yet.</span></div>;
   }
 
   return (
     <div className="asset-table-wrap">
       <table className="asset-table">
-        <thead>
-          <tr>
-            <th scope="col">FILE / TYPE</th>
-            <th scope="col">TECHNICAL METADATA</th>
-            <th scope="col">SIZE</th>
-            <th scope="col">DELIVERABLE SLOT</th>
-            <th scope="col"><span className="visually-hidden">Remove</span></th>
-          </tr>
-        </thead>
+        <thead><tr>
+          <th scope="col">FILE / TYPE</th>
+          <th scope="col">TECHNICAL METADATA</th>
+          <th scope="col">SIZE</th>
+          <th scope="col">DELIVERABLE SLOT</th>
+          <th scope="col"><span className="visually-hidden">Remove</span></th>
+        </tr></thead>
         <tbody>
           {props.assets.map((asset) => {
             const metadata = asset.metadata;
+            const suggestion = suggestionsByAssetId.get(asset.id);
             const dimensions = metadata.width !== null && metadata.height !== null
-              ? metadata.width + " × " + metadata.height
-              : "Dimensions unverified";
+              ? metadata.width + " × " + metadata.height : "Dimensions unverified";
             const codec = metadata.videoCodec ?? metadata.audioCodec ?? metadata.containerFormat ?? "Format unverified";
             const audioDetails = [
               formatDuration(metadata.durationSeconds),
@@ -74,9 +68,7 @@ export function AssetTable(props: AssetTableProps) {
             ].join(" · ");
             const detail = asset.kind === "video"
               ? [codec, formatDuration(metadata.durationSeconds), formatFrameRate(metadata.frameRate), formatBitRate(metadata.bitRateBps)].join(" · ")
-              : asset.kind === "audio"
-                ? audioDetails
-                : codec;
+              : asset.kind === "audio" ? audioDetails : codec;
 
             return (
               <tr key={asset.id}>
@@ -101,10 +93,21 @@ export function AssetTable(props: AssetTableProps) {
                     <option value="">Unassigned — review</option>
                     {props.slots.map((slot) => <option value={slot.id} key={slot.id}>{slot.name}</option>)}
                   </select>
+                  {!props.assignments[asset.id] && suggestion && (
+                    <div className="assignment-suggestion">
+                      <span title={suggestion.reason}>
+                        {suggestion.confidence === "high" ? "Strong match" : "Possible match"} · {suggestion.slotName}
+                      </span>
+                      <button
+                        className="suggestion-accept"
+                        type="button"
+                        aria-label={"Accept suggested " + suggestion.slotName + " for " + asset.name}
+                        onClick={() => props.onAssign(asset.id, suggestion.slotId)}
+                      >Accept</button>
+                    </div>
+                  )}
                 </td>
-                <td>
-                  <button className="icon-button" type="button" aria-label={"Remove " + asset.name} onClick={() => props.onRemove(asset.id)}>×</button>
-                </td>
+                <td><button className="icon-button" type="button" aria-label={"Remove " + asset.name} onClick={() => props.onRemove(asset.id)}>×</button></td>
               </tr>
             );
           })}
