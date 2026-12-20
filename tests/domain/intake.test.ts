@@ -52,7 +52,7 @@ describe("validateFileBatch", () => {
   it("preserves filename letters and strips control characters from rejection messages", () => {
     const message = validateFileBatch(
       { assetCount: 0, totalBytes: 0 },
-      [{ name: "h\\u0000uge.mov", size: MAX_ASSET_FILE_BYTES + 1 }],
+      [{ name: "h\u0000uge.mov", size: MAX_ASSET_FILE_BYTES + 1 }],
     );
     expect(message).toContain("huge.mov exceeds the 2 GiB");
   });
