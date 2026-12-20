@@ -239,7 +239,7 @@ test("reads VP9 video metadata from a WebM file in the MediaInfo worker", async 
 
   await expect(page.getByText("160 × 90", { exact: true })).toBeVisible({ timeout: 30000 });
   await expect(page.getByText(/24\.00 fps/)).toBeVisible();
-  await expect(page.getByText(/VP9|vp09/i)).toBeVisible();
+  await expect(page.locator(".asset-table .asset-subline").filter({ hasText: /V_VP9|VP9|vp09/i })).toBeVisible();
 });
 
 test("reads MP3 codec, channel count and sample rate from an audio file", async ({ page }) => {
@@ -259,7 +259,7 @@ test("reads MP3 codec, channel count and sample rate from an audio file", async 
     buffer: fixture,
   });
 
-  await expect(page.getByText(/MP3|MPEG Audio/i)).toBeVisible({ timeout: 30000 });
-  await expect(page.getByText(/1 ch/)).toBeVisible();
-  await expect(page.getByText(/48000 Hz/)).toBeVisible();
+  await expect(page.locator(".asset-table .metadata-primary").filter({ hasText: /MP3|MPEG Audio/i })).toBeVisible({ timeout: 30000 });
+  await expect(page.locator(".asset-table .asset-subline").filter({ hasText: /1 ch/ })).toBeVisible();
+  await expect(page.locator(".asset-table .asset-subline").filter({ hasText: /48000 Hz/ })).toBeVisible();
 });

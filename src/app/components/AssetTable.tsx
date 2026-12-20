@@ -67,10 +67,15 @@ export function AssetTable(props: AssetTableProps) {
               ? metadata.width + " × " + metadata.height
               : "Dimensions unverified";
             const codec = metadata.videoCodec ?? metadata.audioCodec ?? metadata.containerFormat ?? "Format unverified";
+            const audioDetails = [
+              formatDuration(metadata.durationSeconds),
+              metadata.audioChannels === null ? "Channels unverified" : metadata.audioChannels + " ch",
+              metadata.sampleRateHz === null ? "Sample rate unverified" : Math.round(metadata.sampleRateHz) + " Hz",
+            ].join(" · ");
             const detail = asset.kind === "video"
               ? [codec, formatDuration(metadata.durationSeconds), formatFrameRate(metadata.frameRate), formatBitRate(metadata.bitRateBps)].join(" · ")
               : asset.kind === "audio"
-                ? [codec, formatDuration(metadata.durationSeconds), metadata.audioChannels === null ? "Channels unverified" : metadata.audioChannels + " ch", metadata.sampleRateHz === null ? "Sample rate unverified" : Math.round(metadata.sampleRateHz) + " Hz"].join(" · ")
+                ? audioDetails
                 : codec;
 
             return (
@@ -81,7 +86,7 @@ export function AssetTable(props: AssetTableProps) {
                   <span className={"inspection-label " + (asset.kind === "caption" ? "not-applicable" : asset.inspectionState)}>{inspectionLabel(asset)}</span>
                 </td>
                 <td>
-                  <span className="metadata-primary">{asset.kind === "video" || asset.kind === "image" ? dimensions : detail}</span>
+                  <span className="metadata-primary">{asset.kind === "video" || asset.kind === "image" ? dimensions : codec}</span>
                   <span className="asset-subline">{asset.kind === "video" || asset.kind === "audio" ? detail : formatDuration(metadata.durationSeconds)}</span>
                   {asset.inspectionMessage && <span className="asset-warning">{asset.inspectionMessage}</span>}
                 </td>
