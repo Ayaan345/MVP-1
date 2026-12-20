@@ -79,6 +79,24 @@ test("reads H.264 video metadata from a real MP4 in the MediaInfo worker", async
   await expect(page.getByText(/AVC|avc1|H\.264/i)).toBeVisible();
 });
 
+test("rejects malformed imports without replacing the active campaign", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Load example brief" }).click();
+
+  await page.getByLabel("Import campaign manifest").setInputFiles({
+    name: "invalid-manifest.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(JSON.stringify({
+      version: 9,
+      name: "Should not replace active campaign",
+      slots: [],
+    })),
+  });
+
+  await expect(page.getByRole("alert")).toContainText("Only manifest version 1 is supported");
+  await expect(page.locator("#campaign-name")).toHaveValue("Northstar — spring UGC drop");
+});
+
 test("shows a useful empty state and works at a mobile viewport", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
