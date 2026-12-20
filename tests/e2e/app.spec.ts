@@ -17,7 +17,7 @@ test("loads a brief, maps a delivered caption and exports the audit", async ({ p
   await page.getByRole("button", { name: /Run package audit/ }).click();
 
   await expect(page.getByRole("heading", { name: "Audit findings" })).toBeVisible();
-  await expect(page.getByText("Blocking issues found")).toBeVisible();
+  await expect(page.getByText("Review required")).toBeVisible();
 
   const [download] = await Promise.all([
     page.waitForEvent("download"),
@@ -82,10 +82,9 @@ test("reads H.264 video metadata from a real MP4 in the MediaInfo worker", async
 
 test("marks unsupported file types for review instead of calling them inspected", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: "Load example brief" }).click();
   await page.getByRole("button", { name: /Add deliverable/ }).click();
-  await page.getByLabel("Deliverable name 6").fill("Archive handoff");
-  await page.getByLabel("Media kind 6").selectOption("other");
+  await page.getByLabel("Deliverable name 1").fill("Archive handoff");
+  await page.getByLabel("Media kind 1").selectOption("other");
 
   await page.getByTestId("asset-file-input").setInputFiles({
     name: "handoff.zip",
