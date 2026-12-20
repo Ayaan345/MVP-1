@@ -356,3 +356,42 @@ test("shows a slot as blocked when its delivered file fails technical requiremen
   await expect(slot.locator(".slot-result-count")).toHaveText("1 / 1");
   await expect(slot.locator(".slot-result-status")).toHaveText("Blocked");
 });
+
+
+test("rejects an oversized file before inspecting or adding it", async ({ page }) => {
+  await page.goto("/");
+  await page.evaluate(() => {
+    const input = document.querySelector<HTMLInputElement>('[data-testid="asset-file-input"]');
+    if (!input) throw new Error("File input was not found.");
+    const file = new File(["x"], "oversized.mp4", { type: "video/mp4" });
+    Object.defineProperty(file, "size", { configurable: true, value: 2 * 1024 * 1024 * 1024 + 1 });
+    const transfer = new DataTransfer();
+    transfer.items.add(file);
+    input.files = transfer.files;
+    input.dispatchEvent(new Event("change", { bubbles: true }));
+  });
+
+  await expect(page.getByRole("alert")).toContainText("oversized.mp4 exceeds the 2 GiB");
+  await expect(page.locator(".asset-table tbody tr")).toHaveCount(0);
+  await expect(page.getByText("0 files", { exact: true })).toBeVisible();
+});
+
+test("rejects an over-budget package atomically even when each file is below the per-file limit", async ({ page }) => {
+  await page.goto("/");
+  await page.evaluate(() => {
+    const input = document.querySelector<HTMLInputElement>('[data-testid="asset-file-input"]');
+    if (!input) throw new Error("File input was not found.");
+    const transfer = new DataTransfer();
+    for (let index = 0; index < 9; index += 1) {
+      const file = new File(["x"], "clip-" + index + ".mp4", { type: "video/mp4" });
+      Object.defineProperty(file, "size", { configurable: true, value: 1_300_000_000 });
+      transfer.items.add(file);
+    }
+    input.files = transfer.files;
+    input.dispatchEvent(new Event("change", { bubbles: true }));
+  });
+
+  await expect(page.getByRole("alert")).toContainText("10 GiB total package limit");
+  await expect(page.locator(".asset-table tbody tr")).toHaveCount(0);
+  await expect(page.getByText("0 files", { exact: true })).toBeVisible();
+});
