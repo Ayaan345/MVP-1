@@ -91,6 +91,39 @@ describe("auditPackage", () => {
     expect(result.findings.some((finding) => finding.code === "UNVERIFIED_DURATION")).toBe(true);
   });
 
+  it("blocks a file below the configured minimum frame rate", () => {
+    const media = makeAsset({ metadata: { ...makeAsset().metadata, frameRate: 23.976 } });
+    const slot = { ...videoSlot, minFrameRate: 24 };
+    const result = auditPackage(manifestWithSlot(slot), [media], { [media.id]: slot.id });
+    expect(result.status).toBe("blocked");
+    expect(result.findings.some((finding) => finding.code === "MIN_FRAME_RATE")).toBe(true);
+  });
+
+  it("flags unsupported file types even when the slot has no technical constraints", () => {
+    const media = makeAsset({
+      kind: "other",
+      name: "unknown.archive",
+      metadata: EMPTY_METADATA,
+      inspectionState: "unsupported",
+      inspectionMessage: "Unsupported file type.",
+    });
+    const slot = {
+      ...videoSlot,
+      kind: "other" as const,
+      aspectRatio: null,
+      minWidth: null,
+      minHeight: null,
+      minDurationSeconds: null,
+      maxDurationSeconds: null,
+      videoCodec: null,
+      minBitRateBps: null,
+      minFrameRate: null,
+    };
+    const result = auditPackage(manifestWithSlot(slot), [media], { [media.id]: slot.id });
+    expect(result.status).toBe("review");
+    expect(result.findings.some((finding) => finding.code === "INSPECTION_ERROR")).toBe(true);
+  });
+
   it("reports dimensions, duration and codec mismatches", () => {
     const media = makeAsset({
       metadata: { ...EMPTY_METADATA, width: 720, height: 1280, durationSeconds: 4, videoCodec: "hevc" },
