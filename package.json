@@ -16,6 +16,7 @@
     "licenses": "node scripts/check-licenses.mjs"
   },
   "dependencies": {
+    "@supabase/supabase-js": "2.120.1",
     "mediainfo.js": "0.3.9",
     "react": "19.3.1",
     "react-dom": "19.3.1"
