@@ -52,6 +52,7 @@ Browser-side parsing is not a malware scanner. Do not use this tool as a file-sa
 - [`docs/01-market-research.md`](docs/01-market-research.md) — evidence, alternatives and market risks.
 - [`docs/02-product-spec.md`](docs/02-product-spec.md) — buyer, scope and validation criteria.
 - [`docs/PRODUCT_DIRECTION.md`](docs/PRODUCT_DIRECTION.md) — positioning, competition, monetization hypotheses, roadmap and validation gates.
+- [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) — Vercel import settings, production security/WASM smoke tests, rollback and remaining launch gates.
 - [`docs/DECISIONS.md`](docs/DECISIONS.md) — decision history and reversal conditions.
 - [`ARCHITECTURE.md`](ARCHITECTURE.md) — technical boundaries.
 - [`RUNBOOK.md`](RUNBOOK.md) — local development and troubleshooting.
