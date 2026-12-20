@@ -12,3 +12,4 @@ Thumbs.db
 .env.*
 !.env.example
 /tests/fixtures/*.mp4
+.vercel/
