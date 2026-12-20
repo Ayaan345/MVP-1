@@ -6,7 +6,7 @@ The application is a React + TypeScript product, not a single-page HTML prototyp
 
 ## Run locally
 
-Requirements: Node.js 22.12 or later and npm.
+Requirements: Node.js 22.12 or later, npm, and FFmpeg with libx264 on PATH for the browser-test fixture. The app itself does not require FFmpeg at runtime.
 
 ```bash
 npm install
