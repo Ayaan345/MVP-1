@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createSampleManifest, validateManifest } from "../../src/domain/manifest";
+import { createSampleManifest, readManifestFile, serializeManifest, validateManifest } from "../../src/domain/manifest";
 
 describe("validateManifest", () => {
   it("accepts the sample campaign manifest", () => {
@@ -69,4 +69,37 @@ describe("validateManifest", () => {
     expect(invalidKind.ok).toBe(false);
     expect(oversized.ok).toBe(false);
   });
+
+  it("round-trips the complete sample manifest without losing slot constraints", () => {
+    const original = createSampleManifest();
+    const serialized = serializeManifest(original);
+    const result = validateManifest(JSON.parse(serialized) as unknown);
+
+    expect(result.ok).toBe(true);
+    if (result.ok) expect(result.value).toEqual(original);
+  });
+
+  it("reads valid JSON files and rejects malformed or oversized manifests", async () => {
+    const valid = new File([serializeManifest(createSampleManifest())], "campaign.json", {
+      type: "application/json",
+    });
+    const malformed = new File(["{invalid"], "malformed.json", {
+      type: "application/json",
+    });
+    const oversized = new File([" ".repeat(1024 * 1024 + 1)], "oversized.json", {
+      type: "application/json",
+    });
+
+    const validResult = await readManifestFile(valid);
+    const malformedResult = await readManifestFile(malformed);
+    const oversizedResult = await readManifestFile(oversized);
+
+    expect(validResult.ok).toBe(true);
+    expect(malformedResult.ok).toBe(false);
+    expect(oversizedResult.ok).toBe(false);
+    if (!oversizedResult.ok) {
+      expect(oversizedResult.issues[0]?.message).toContain("1 MB or smaller");
+    }
+  });
+
 });

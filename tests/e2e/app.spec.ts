@@ -176,3 +176,24 @@ test("keeps deliverable controls readable at mobile, tablet and desktop widths",
     expect(layout.overlapPairs, "overlapping deliverable controls at " + width + "px").toEqual([]);
   }
 });
+
+test("exports and reimports a campaign manifest without losing constraints", async ({ page }, testInfo) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Load example brief" }).click();
+  await page.locator("#campaign-name").fill("Preserved campaign / <draft>");
+
+  const [download] = await Promise.all([
+    page.waitForEvent("download"),
+    page.getByRole("button", { name: "Export JSON" }).click(),
+  ]);
+  const manifestPath = testInfo.outputPath("campaign-manifest.json");
+  await download.saveAs(manifestPath);
+
+  await page.locator("#campaign-name").fill("Temporary edited name");
+  await page.getByLabel("Import campaign manifest").setInputFiles(manifestPath);
+
+  await expect(page.locator("#campaign-name")).toHaveValue("Preserved campaign / <draft>");
+  await expect(page.locator(".slot-editor")).toHaveCount(5);
+  await expect(page.getByLabel("Deliverable name 1")).toHaveValue("Hook 01 · clean vertical");
+  await expect(page.getByLabel("Aspect ratio 1")).toHaveValue("9:16");
+});
