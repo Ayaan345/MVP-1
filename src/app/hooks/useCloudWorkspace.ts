@@ -25,7 +25,7 @@ export interface CloudWorkspaceController {
   readonly notice: string | null;
   readonly signIn: (email: string, password: string) => Promise<void>;
   readonly signUp: (email: string, password: string, redirectTo: string) => Promise<void>;
-  readonly signOut: () => Promise<void>;
+  readonly signOut: () => Promise<boolean>;
   readonly saveCampaign: (manifest: CampaignManifest, recordId?: string) => Promise<SavedCampaign | null>;
   readonly deleteCampaign: (recordId: string) => Promise<boolean>;
   readonly clearMessages: () => void;
@@ -136,7 +136,7 @@ export function useCloudWorkspace(): CloudWorkspaceController {
     }
   }, []);
 
-  const signOut = useCallback(async () => {
+  const signOut = useCallback(async (): Promise<boolean> => {
     setBusy(true);
     setError(null);
     setNotice(null);
@@ -144,9 +144,11 @@ export function useCloudWorkspace(): CloudWorkspaceController {
       const { error: authError } = await supabase.auth.signOut();
       if (authError) throw authError;
       setCampaigns([]);
-      setNotice("Signed out. Your current local file package remains in this browser tab.");
+      setNotice("Signed out.");
+      return true;
     } catch (authError) {
       setError(errorMessage(authError, "Sign-out failed. Try again."));
+      return false;
     } finally {
       setBusy(false);
     }
@@ -161,14 +163,18 @@ export function useCloudWorkspace(): CloudWorkspaceController {
       return null;
     }
 
-    const serialized = JSON.stringify(manifest);
+    const normalizedManifest: CampaignManifest = {
+      ...manifest,
+      name: manifest.name.trim() || "Untitled campaign",
+    };
+    const serialized = JSON.stringify(normalizedManifest);
     if (new TextEncoder().encode(serialized).byteLength > MAX_CLOUD_MANIFEST_BYTES) {
       setError("This campaign brief is larger than the 1 MiB cloud-save limit.");
       return null;
     }
 
     const safeManifest = JSON.parse(serialized) as Json;
-    const name = manifest.name.trim() || "Untitled campaign";
+    const name = normalizedManifest.name;
     setBusy(true);
     setError(null);
     setNotice(null);
