@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { auditPackage } from "../../domain/audit";
+import { suggestAssetMatches, type MatchSuggestion } from "../../domain/matching";
 import { inferMediaKind, hasInspectableMetadata } from "../../domain/media";
 import { createEmptyManifest, createSampleManifest, createSlot, readManifestFile } from "../../domain/manifest";
 import {
@@ -30,6 +31,7 @@ export interface ProjectController {
   readonly progress: InspectionProgress;
   readonly error: string | null;
   readonly audit: ReturnType<typeof auditPackage>;
+  readonly matchSuggestions: readonly MatchSuggestion[];
   readonly addFiles: (files: FileList | readonly File[]) => Promise<void>;
   readonly clearFiles: () => void;
   readonly cancelInspection: () => void;
@@ -76,6 +78,10 @@ export function useProject(): ProjectController {
   const audit = useMemo(
     () => auditPackage(manifest, assets, assignments),
     [manifest, assets, assignments],
+  );
+  const matchSuggestions = useMemo(
+    () => suggestAssetMatches(assets, manifest.slots, assignments),
+    [assets, manifest.slots, assignments],
   );
 
   const addFiles = useCallback(async (fileList: FileList | readonly File[]) => {
@@ -281,6 +287,7 @@ export function useProject(): ProjectController {
     progress,
     error,
     audit,
+    matchSuggestions,
     addFiles,
     clearFiles,
     cancelInspection,
