@@ -72,6 +72,17 @@ describe("auditPackage", () => {
     expect(result.findings.some((finding) => finding.code === "KIND_MISMATCH")).toBe(true);
   });
 
+  it("checks a measurable width even when height metadata is missing", () => {
+    const media = makeAsset({
+      metadata: { ...EMPTY_METADATA, width: 720 },
+      inspectionState: "partial",
+    });
+    const result = auditPackage(manifestWithSlot(videoSlot), [media], { [media.id]: videoSlot.id });
+    expect(result.findings.some((finding) => finding.code === "MIN_WIDTH")).toBe(true);
+    expect(result.findings.some((finding) => finding.code === "UNVERIFIED_DIMENSIONS")).toBe(true);
+    expect(result.status).toBe("blocked");
+  });
+
   it("does not treat unavailable metadata as a pass", () => {
     const media = makeAsset({ metadata: EMPTY_METADATA, inspectionState: "partial" });
     const result = auditPackage(manifestWithSlot(videoSlot), [media], { [media.id]: videoSlot.id });
