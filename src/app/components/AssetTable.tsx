@@ -28,6 +28,8 @@ function formatSize(value: number): string {
 }
 
 function inspectionLabel(asset: AssetRecord): string {
+  if (asset.kind === "caption") return "Accepted · no media metadata";
+  if (asset.kind === "other") return "Unsupported file type";
   switch (asset.inspectionState) {
     case "ready": return "Inspected";
     case "partial": return "Partially inspected";
@@ -76,7 +78,7 @@ export function AssetTable(props: AssetTableProps) {
                 <td>
                   <div className="asset-name">{asset.name}</div>
                   <span className="asset-subline">{asset.kind} · {asset.mimeType}</span>
-                  <span className={"inspection-label " + asset.inspectionState}>{inspectionLabel(asset)}</span>
+                  <span className={"inspection-label " + (asset.kind === "caption" ? "not-applicable" : asset.inspectionState)}>{inspectionLabel(asset)}</span>
                 </td>
                 <td>
                   <span className="metadata-primary">{asset.kind === "video" || asset.kind === "image" ? dimensions : detail}</span>
