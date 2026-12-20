@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { AssetTable } from "./components/AssetTable";
+import { CloudWorkspace } from "./components/CloudWorkspace";
 import { AuditReport } from "./components/AuditReport";
 import { DropZone } from "./components/DropZone";
 import { ManifestEditor } from "./components/ManifestEditor";
@@ -47,7 +48,7 @@ export default function App() {
           <span>Reel<span>Manifest</span></span>
         </a>
         <div className="topbar-right">
-          <span className="local-indicator"><i /> LOCAL WORKSPACE</span>
+          <span className="local-indicator"><i /> FILES STAY LOCAL</span>
           <span className="topbar-divider" />
           <span className="version-label">RM / 0.2</span>
         </div>
@@ -85,6 +86,13 @@ export default function App() {
             <strong>{showAudit ? project.audit.findings.length : "—"}</strong>
           </div>
         </section>
+
+        <CloudWorkspace
+          manifest={project.manifest}
+          hasLocalAssets={project.assets.length > 0}
+          inspectionActive={project.progress.active}
+          onLoadManifest={project.loadManifest}
+        />
 
         {project.error && (
           <div className="error-banner" role="alert">
