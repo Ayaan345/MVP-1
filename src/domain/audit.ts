@@ -65,17 +65,40 @@ function checkMetadata(
     }
   }
 
-  if (slot.minWidth !== null || slot.minHeight !== null) {
-    if (metadata.width === null || metadata.height === null) {
-      addFinding(findings, "warning", "UNVERIFIED_DIMENSIONS", slot, asset, "Image or video dimensions are unavailable.");
-    } else {
-      if (slot.minWidth !== null && metadata.width < slot.minWidth) {
-        addFinding(findings, "error", "MIN_WIDTH", slot, asset, "Width is " + metadata.width + " px; minimum is " + slot.minWidth + " px.");
-      }
-      if (slot.minHeight !== null && metadata.height < slot.minHeight) {
-        addFinding(findings, "error", "MIN_HEIGHT", slot, asset, "Height is " + metadata.height + " px; minimum is " + slot.minHeight + " px.");
-      }
-    }
+  const widthUnavailable = slot.minWidth !== null && metadata.width === null;
+  const heightUnavailable = slot.minHeight !== null && metadata.height === null;
+
+  if (slot.minWidth !== null && metadata.width !== null && metadata.width < slot.minWidth) {
+    addFinding(
+      findings,
+      "error",
+      "MIN_WIDTH",
+      slot,
+      asset,
+      "Width is " + metadata.width + " px; minimum is " + slot.minWidth + " px.",
+    );
+  }
+
+  if (slot.minHeight !== null && metadata.height !== null && metadata.height < slot.minHeight) {
+    addFinding(
+      findings,
+      "error",
+      "MIN_HEIGHT",
+      slot,
+      asset,
+      "Height is " + metadata.height + " px; minimum is " + slot.minHeight + " px.",
+    );
+  }
+
+  if (widthUnavailable || heightUnavailable) {
+    addFinding(
+      findings,
+      "warning",
+      "UNVERIFIED_DIMENSIONS",
+      slot,
+      asset,
+      "One or more required image/video dimensions could not be inspected.",
+    );
   }
 
   if (
