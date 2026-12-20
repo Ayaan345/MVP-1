@@ -112,7 +112,7 @@ function normalizeSlot(value: unknown, index: number, issues: ValidationIssue[])
     !MEDIA_KINDS.has(kind as MediaKind) ||
     requiredCount === null ||
     !Number.isInteger(requiredCount) ||
-    issues.some((issue) => issue.path.startsWith(path))
+    issues.some((issue) => issue.path === path || issue.path.startsWith(path + "."))
   ) {
     return null;
   }
