@@ -36,11 +36,17 @@ test("reads real image dimensions inside the MediaInfo worker", async ({ page })
   await page.getByTestId("asset-file-input").setInputFiles({
     name: "proof.png",
     mimeType: "image/png",
-    buffer: Buffer.from("iVBORw0KGgoAAAANSUhEUgAAABAAAAAJCAYAAAA7KqwyAAAAFklEQVR42mO4FGXznxLMMGrAqAFADAA+nloAjZFPAgAAAABJRU5ErkJggg==", "base64"),
+    buffer: Buffer.from(
+      "iVBORw0KGgoAAAANSUhEUgAAABAAAAAJCAYAAAA7KqwyAAAAFklEQVR42mO4FGXznxLMMGrAqAFADAA+nloAjZFPAgAAAABJRU5ErkJggg==",
+      "base64",
+    ),
   });
 
   await expect(page.getByText("16 × 9", { exact: true })).toBeVisible({ timeout: 30000 });
-  await expect(page.getByText("Inspected"test("reads H.264 video metadata from a real MP4 in the MediaInfo worker", async ({ page }) => {
+  await expect(page.getByText("Inspected", { exact: true })).toBeVisible();
+});
+
+test("reads H.264 video metadata from a real MP4 in the MediaInfo worker", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "Load example brief" }).click();
   await page.getByRole("button", { name: /Add deliverable/ }).click();
@@ -58,9 +64,6 @@ test("reads real image dimensions inside the MediaInfo worker", async ({ page })
   await expect(page.getByText(/24\.00 fps/)).toBeVisible();
   await expect(page.getByText(/1\.00 s/)).toBeVisible();
   await expect(page.getByText(/avc1|H\.264/i)).toBeVisible();
-});
-
-xt(/avc1|H\.264/i)).toBeVisible();
 });
 
 test("shows a useful empty state and works at a mobile viewport", async ({ page }) => {
