@@ -19,7 +19,9 @@
 - [x] GitHub Actions typecheck, 28 unit tests, optimized production build and security/license checks green on a clean install (run 50617737097).
 - [x] Playwright browser journey green in Chromium, Firefox and WebKit (15/15 tests, run 50617737097).
 - [x] Commit the generated package lockfile and use `npm ci` in CI.
+- [ ] Generate an actual H.264 MP4 with FFmpeg, verify 24 fps and 24 frames with ffprobe, then assert MediaInfo returns frame rate, duration, codec and dimensions in Chromium, Firefox and WebKit.
 - [ ] Verify MediaInfo metadata extraction against labeled MP4, MOV, WebM, image and audio fixtures from common creator export paths.
+- [ ] Add browser coverage for no third-party network requests during media parsing, unsupported formats, and safe failure of malformed manifest imports.
 - [ ] Measure cold-start WASM cost and 95th-percentile per-file parse time on representative low- and mid-tier devices.
 - [ ] Test corrupted media, extremely large files, worker termination, and repeated cancellation/retry on low/mid-tier devices.
 - [ ] Test 500-file packages without tab crashes or uncontrolled memory growth.
