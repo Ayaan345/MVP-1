@@ -134,7 +134,10 @@ export function useProject(): ProjectController {
             });
           });
 
-          if (kind !== "caption" && kind !== "other" && !hasInspectableMetadata(metadata)) {
+          if (kind === "other") {
+            inspectionState = "unsupported";
+            inspectionMessage = "This file type is outside the supported media inspection formats.";
+          } else if (kind !== "caption" && !hasInspectableMetadata(metadata)) {
             inspectionState = "partial";
             inspectionMessage = "The media parser did not return readable technical metadata for this file.";
           }
