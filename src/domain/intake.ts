@@ -58,6 +58,12 @@ export function validateFileBatch(
 }
 
 function safeDisplayName(value: string): string {
-  const normalized = value.replace(/[\\u0000-\\u001f\\u007f]/g, "").trim();
+  const normalized = [...value]
+    .filter((character) => {
+      const codePoint = character.codePointAt(0) ?? 0;
+      return codePoint >= 0x20 && codePoint !== 0x7f;
+    })
+    .join("")
+    .trim();
   return normalized.slice(0, 120) || "Unnamed file";
 }
