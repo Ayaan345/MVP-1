@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { auditPackage } from "../../src/domain/audit";
+import { auditPackage, getSlotReadiness } from "../../src/domain/audit";
 import { createSampleManifest } from "../../src/domain/manifest";
 import { EMPTY_METADATA, type AssetRecord, type CampaignManifest, type DeliverableSlot } from "../../src/domain/types";
 
@@ -176,6 +176,38 @@ describe("auditPackage", () => {
     const invalidSlot = { ...videoSlot, minDurationSeconds: 30, maxDurationSeconds: 10 };
     const result = auditPackage(manifestWithSlot(invalidSlot), [], {});
     expect(result.findings.some((finding) => finding.code === "INVALID_DURATION_RANGE")).toBe(true);
+  });
+
+  it("marks a filled slot blocked when measured metadata violates its brief", () => {
+    const media = makeAsset({
+      metadata: { ...makeAsset().metadata, width: 720, height: 1280 },
+    });
+    const result = auditPackage(manifestWithSlot(videoSlot), [media], { [media.id]: videoSlot.id });
+    const slot = result.slots[0];
+    expect(slot?.actualCount).toBe(1);
+    expect(slot?.expectedCount).toBe(1);
+    if (slot) expect(getSlotReadiness(slot, result.findings)).toBe("blocked");
+  });
+
+  it("marks a filled slot for review when required metadata is unverified", () => {
+    const media = makeAsset({ metadata: EMPTY_METADATA, inspectionState: "partial" });
+    const result = auditPackage(manifestWithSlot(videoSlot), [media], { [media.id]: videoSlot.id });
+    const slot = result.slots[0];
+    expect(slot?.actualCount).toBe(1);
+    if (slot) expect(getSlotReadiness(slot, result.findings)).toBe("review");
+  });
+
+  it("marks a slot missing when its required file count is not met", () => {
+    const result = auditPackage(manifestWithSlot(videoSlot), [], {});
+    const slot = result.slots[0];
+    if (slot) expect(getSlotReadiness(slot, result.findings)).toBe("missing");
+  });
+
+  it("marks a slot ready only when count and supported checks pass", () => {
+    const media = makeAsset();
+    const result = auditPackage(manifestWithSlot(videoSlot), [media], { [media.id]: videoSlot.id });
+    const slot = result.slots[0];
+    if (slot) expect(getSlotReadiness(slot, result.findings)).toBe("ready");
   });
 
   it("uses the current sample brief's required slot counts", () => {
