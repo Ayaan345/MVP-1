@@ -17,7 +17,7 @@ test("loads a brief, maps a delivered caption and exports the audit", async ({ p
   await page.getByRole("button", { name: /Run package audit/ }).click();
 
   await expect(page.getByRole("heading", { name: "Audit findings" })).toBeVisible();
-  await expect(page.getByText("Review required")).toBeVisible();
+  await expect(page.getByText("Blocking issues found")).toBeVisible();
 
   const [download] = await Promise.all([
     page.waitForEvent("download"),
@@ -95,8 +95,8 @@ test("marks unsupported file types for review instead of calling them inspected"
   await expect(page.getByText("Unsupported file type", { exact: true })).toBeVisible();
   await page.getByLabel("Assign handoff.zip to a deliverable slot").selectOption({ label: "Archive handoff" });
   await page.getByRole("button", { name: /Run package audit/ }).click();
-  await expect(page.getByText("Blocking issues found")).toBeVisible();
-  await expect(page.getByText(/outside the supported media inspection formats/)).toBeVisible();
+  await expect(page.getByText("Review required")).toBeVisible();
+  await expect(page.locator(".finding-list").getByText(/outside the supported media inspection formats/)).toBeVisible();
 });
 
 test("rejects malformed imports without replacing the active campaign", async ({ page }) => {
