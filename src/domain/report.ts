@@ -1,3 +1,4 @@
+import { getSlotReadiness } from "./audit";
 import type { AuditResult, CampaignManifest } from "./types";
 
 function csvCell(value: string): string {
@@ -21,17 +22,17 @@ export function createCsvReport(manifest: CampaignManifest, result: AuditResult)
   }
 
   for (const slot of result.slots) {
-    const hasFinding = result.findings.some((finding) => finding.slotName === slot.slot.name);
-    if (!hasFinding) {
-      rows.push([
-        manifest.name,
-        slot.slot.name,
-        "",
-        "info",
-        "SLOT_STATUS",
-        slot.actualCount + " / " + slot.expectedCount + " files assigned.",
-      ]);
-    }
+    const readiness = getSlotReadiness(slot, result.findings);
+    const severity = readiness === "ready" ? "info" : readiness === "review" ? "warning" : "error";
+    const statusText = readiness === "review" ? "review required" : readiness;
+    rows.push([
+      manifest.name,
+      slot.slot.name,
+      "",
+      severity,
+      "SLOT_STATUS",
+      "Slot " + statusText + " · " + slot.actualCount + " / " + slot.expectedCount + " files received.",
+    ]);
   }
 
   return rows.map((row) => row.map(csvCell).join(",")).join("\r\n");
@@ -59,6 +60,19 @@ export function createHtmlReport(manifest: CampaignManifest, result: AuditResult
   ).join("");
 
   const body = rows || '<tr><td colspan="4">No findings in supported checks.</td></tr>';
+  const slotRows = result.slots.map((slot) => {
+    const readiness = getSlotReadiness(slot, result.findings);
+    const statusText = {
+      missing: "Missing",
+      blocked: "Blocked",
+      review: "Review required",
+      ready: "Ready",
+    }[readiness];
+    return "<tr><td>" + escapeHtml(slot.slot.name) + "</td><td>" +
+      slot.actualCount + "</td><td>" + slot.expectedCount + "</td><td>" +
+      escapeHtml(statusText) + "</td></tr>";
+  }).join("");
+  const slotBody = slotRows || '<tr><td colspan="4">No deliverables were defined.</td></tr>';
   return [
     "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\">",
     "<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">",
@@ -68,6 +82,9 @@ export function createHtmlReport(manifest: CampaignManifest, result: AuditResult
     "<p>" + escapeHtml(manifest.name) + "</p>",
     "<p class=\"meta\">Generated " + escapeHtml(result.checkedAt) + ". This report contains local file names and may be confidential.</p>",
     "<p><strong>Status:</strong> " + escapeHtml(result.status) + " · " + result.errorCount + " blocking issues · " + result.warningCount + " warnings</p>",
+    "<h2>Deliverable readiness</h2><table><thead><tr><th>Deliverable</th><th>Received</th><th>Expected</th><th>Status</th></tr></thead><tbody>",
+    slotBody,
+    "</tbody></table><h2>Audit findings</h2>",
     "<table><thead><tr><th>Severity</th><th>Deliverable</th><th>File</th><th>Finding</th></tr></thead><tbody>",
     body,
     "</tbody></table><p class=\"meta\">Unsupported media properties are unverified, not passed.</p></body></html>",

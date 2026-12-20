@@ -25,9 +25,9 @@ npm run test:e2e
 ```
 
 - **Typecheck:** strict TypeScript, including exact optional-property and unchecked-index checks.
-- **Unit tests:** manifest validation and round trips, deterministic audit and filename-matching rules, report escaping and spreadsheet-formula safety, plus MediaInfo Worker progress, cancellation, timeout and recovery.
+- **Unit tests:** manifest validation and round trips, deterministic audit, filename-matching and slot-readiness rules, report escaping and spreadsheet-formula safety, plus MediaInfo Worker progress, cancellation, timeout and recovery.
 - **Build:** typecheck first, then an optimized Vite production build.
-- **E2E:** 15 Playwright journeys in Chromium, Firefox and WebKit, including human-confirmed filename suggestions, H.264 MP4/MOV, VP9 WebM, MP3 audio, privacy/network checks, manifest export/import, a 500-file inventory, 501-file rejection, keyboard navigation and five responsive viewport widths.
+- **E2E:** 16 Playwright journeys in Chromium, Firefox and WebKit, including human-confirmed filename suggestions, H.264 MP4/MOV, VP9 WebM, MP3 audio, privacy/network checks, manifest export/import, a 500-file inventory, 501-file rejection, keyboard navigation and five responsive viewport widths.
 
 ## What the prototype does
 
@@ -36,7 +36,7 @@ npm run test:e2e
 3. Select creator files locally.
 4. Inspect supported files with MediaInfo compiled to WebAssembly inside a Web Worker. The worker reads file slices asynchronously; it does not send media bytes to a server.
 5. Review deterministic file-to-slot suggestions based on filename terms and media kind. Suggestions are confidence-gated, ambiguous matches are suppressed, and each assignment requires explicit human acceptance; manual mapping remains available. Cancel an inspection batch without losing files that finished earlier. The current intake ceiling is 500 files; the test suite verifies 500 small caption sidecars render and 501 files are rejected before partial intake.
-6. Compare measured metadata with the constraints and export CSV/HTML findings.
+6. Compare measured metadata with the constraints, distinguish missing/blocked/review/ready slots, and export CSV/HTML findings with the same per-slot status.
 
 Checks include media kind, container, video/audio codec, dimensions, duration, frame rate and bit rate where the parser exposes them. Match suggestions use only normalized filename terms and media kind; their score is a similarity score, not a probability. Unsupported or unreadable values are **unverified**, never passed. Duplicate candidates use normalized file name plus size and are not proof of identical content.
 

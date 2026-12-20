@@ -1,3 +1,4 @@
+import { getSlotReadiness } from "../../domain/audit";
 import type { AuditResult, CampaignManifest } from "../../domain/types";
 import { createCsvReport, createHtmlReport, downloadTextFile, safeFilename } from "../../domain/report";
 
@@ -75,13 +76,22 @@ export function AuditReport({ manifest, result }: AuditReportProps) {
           <span>{result.slots.length} slots</span>
         </div>
         {result.slots.map((slotResult) => {
-          const complete = slotResult.actualCount >= slotResult.expectedCount;
+          const readiness = getSlotReadiness(slotResult, result.findings);
+          const statusCopy = {
+            missing: "Missing",
+            blocked: "Blocked",
+            review: "Review required",
+            ready: "Ready",
+          }[readiness];
           return (
             <div className="slot-result" key={slotResult.slot.id}>
               <span className="slot-result-name">{slotResult.slot.name}</span>
-              <span className={"slot-result-count " + (complete ? "complete" : "incomplete")}>
-                {slotResult.actualCount} / {slotResult.expectedCount}
-              </span>
+              <div className="slot-result-outcome">
+                <span className="slot-result-count">
+                  {slotResult.actualCount} / {slotResult.expectedCount}
+                </span>
+                <span className={"slot-result-status " + readiness}>{statusCopy}</span>
+              </div>
             </div>
           );
         })}

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { auditPackage } from "../../src/domain/audit";
+import { EMPTY_METADATA, type AssetRecord } from "../../src/domain/types";
 import { createSampleManifest } from "../../src/domain/manifest";
 import { createCsvReport, createHtmlReport, safeFilename } from "../../src/domain/report";
 
@@ -27,5 +28,50 @@ describe("report exports", () => {
   it("creates safe portable filenames", () => {
     expect(safeFilename("Northstar / Spring Launch")).toBe("Northstar-Spring-Launch");
     expect(safeFilename("")).toBe("campaign");
+  });
+
+  it("includes slot readiness in CSV even when that slot has technical findings", () => {
+    const manifest = createSampleManifest();
+    const slot = manifest.slots[0];
+    if (!slot) throw new Error("Sample manifest is missing its first slot.");
+    const asset: AssetRecord = {
+      id: "bad-dimensions",
+      file: new File(["fixture"], "hook-01-clean-vertical.mp4", { type: "video/mp4" }),
+      name: "hook-01-clean-vertical.mp4",
+      size: 7,
+      mimeType: "video/mp4",
+      kind: "video",
+      metadata: { ...EMPTY_METADATA, width: 720, height: 1280, durationSeconds: 15, frameRate: 30 },
+      inspectionState: "ready",
+      inspectionMessage: null,
+    };
+    const result = auditPackage(manifest, [asset], { [asset.id]: slot.id });
+    const csv = createCsvReport(manifest, result);
+    expect(csv).toContain('"SLOT_STATUS"');
+    expect(csv).toContain('"Slot blocked');
+    expect(csv).toContain("1 / 1 files received.");
+  });
+
+  it("includes a per-slot readiness table in the HTML export", () => {
+    const manifest = createSampleManifest();
+    const slot = manifest.slots[0];
+    if (!slot) throw new Error("Sample manifest is missing its first slot.");
+    const asset: AssetRecord = {
+      id: "bad-dimensions",
+      file: new File(["fixture"], "hook-01-clean-vertical.mp4", { type: "video/mp4" }),
+      name: "hook-01-clean-vertical.mp4",
+      size: 7,
+      mimeType: "video/mp4",
+      kind: "video",
+      metadata: { ...EMPTY_METADATA, width: 720, height: 1280, durationSeconds: 15, frameRate: 30 },
+      inspectionState: "ready",
+      inspectionMessage: null,
+    };
+    const result = auditPackage(manifest, [asset], { [asset.id]: slot.id });
+    const html = createHtmlReport(manifest, result);
+    expect(html).toContain("Deliverable readiness");
+    expect(html).toContain("Hook 01 · clean vertical");
+    expect(html).toContain(">Blocked</td>");
+    expect(html).toContain("<td>1</td><td>1</td>");
   });
 });

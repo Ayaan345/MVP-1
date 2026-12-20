@@ -65,6 +65,7 @@ export interface AuditFinding {
   readonly id: string;
   readonly severity: AuditSeverity;
   readonly code: AuditCode;
+  readonly slotId: string | null;
   readonly slotName: string | null;
   readonly assetName: string | null;
   readonly message: string;
