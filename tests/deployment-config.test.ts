@@ -49,6 +49,8 @@ describe("production deployment configuration", () => {
 
     expect(policy).toContain("default-src 'self'");
     expect(policy).toContain("script-src 'self' 'wasm-unsafe-eval'");
+    expect(policy).toContain("style-src 'self'");
+    expect(policy).not.toContain("style-src 'self' 'unsafe-inline'");
     expect(policy).toContain("worker-src 'self' blob:");
     expect(policy).toContain("connect-src 'self'");
     expect(policy).toContain("object-src 'none'");
