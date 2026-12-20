@@ -6,6 +6,7 @@
 - [x] React + TypeScript component architecture replaced the former inline page.
 - [x] Domain rules are separated from UI components.
 - [x] MediaInfo runs in a Web Worker using chunked file reads.
+- [x] Active inspection can be cancelled without discarding completed assets.
 - [x] Local-only media-processing boundary is documented.
 - [x] Manifest input is bounded and validated.
 - [x] HTML report output escapes user text.
@@ -15,12 +16,12 @@
 - [x] GitHub Actions CI workflow is configured.
 
 ## Must pass before launch
-- [ ] GitHub Actions typecheck, unit tests and optimized production build all green on a clean install.
-- [ ] Playwright browser journey green in Chromium, Firefox and WebKit.
+- [x] GitHub Actions typecheck, 28 unit tests, optimized production build and security/license checks green on a clean install (run 50617737097).
+- [x] Playwright browser journey green in Chromium, Firefox and WebKit (15/15 tests, run 50617737097).
 - [x] Commit the generated package lockfile and use `npm ci` in CI.
 - [ ] Verify MediaInfo metadata extraction against labeled MP4, MOV, WebM, image and audio fixtures from common creator export paths.
 - [ ] Measure cold-start WASM cost and 95th-percentile per-file parse time on representative low- and mid-tier devices.
-- [ ] Test corrupted media, extremely large files, worker termination, and repeated cancellation/retry.
+- [ ] Test corrupted media, extremely large files, worker termination, and repeated cancellation/retry on low/mid-tier devices.
 - [ ] Test 500-file packages without tab crashes or uncontrolled memory growth.
 - [ ] Run keyboard, screen-reader and color-contrast audits.
 - [ ] Test responsive layouts at 320px, 390px, tablet and desktop widths.
