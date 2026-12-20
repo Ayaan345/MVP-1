@@ -291,3 +291,19 @@ test("supports keyboard-first access to the brief workflow", async ({ page }) =>
   await expect(page.locator(".slot-editor")).toHaveCount(5);
   await expect(page.getByLabel("Deliverable name 1")).toBeVisible();
 });
+
+test("accepts the 500-file campaign limit and renders every inventory row", async ({ page }) => {
+  await page.goto("/");
+  const files = Array.from({ length: 500 }, (_, index) => ({
+    name: "caption-" + String(index + 1).padStart(3, "0") + ".srt",
+    mimeType: "application/x-subrip",
+    buffer: Buffer.from("1\\n00:00:00,000 --> 00:00:01,000\\nCaption " + (index + 1) + "\\n"),
+  }));
+
+  await page.getByTestId("asset-file-input").setInputFiles(files);
+
+  await expect(page.locator(".asset-table tbody tr")).toHaveCount(500, { timeout: 30000 });
+  await expect(page.locator(".inventory-count")).toHaveText("500 files");
+  await expect(page.getByText("caption-001.srt", { exact: true })).toBeVisible();
+  await expect(page.getByText("caption-500.srt", { exact: true })).toBeVisible();
+});
