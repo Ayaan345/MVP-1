@@ -5,8 +5,8 @@
 3. **Domain:** typed manifest validation, media classification, deterministic package audit, and safe CSV/HTML exports.
 4. **Media:** MediaInfo.js 0.3.9 in a dedicated Web Worker, using asynchronous chunked file reads, structured progress, and a five-minute watchdog.
 5. **UX:** editable brief, deterministic filename/media-kind match suggestions with explicit human acceptance, local inspection progress, cancellation that preserves completed assets, and evidence-linked findings.
-6. **Quality:** strict TypeScript, 37 domain/infrastructure tests, 14 Playwright journeys (42 executions across Chromium, Firefox and WebKit), and responsive checks at five viewport widths, optimized build, npm audit, transitive-license policy and locked install.
-7. **Baseline verification:** GitHub Actions run `50628819593` passed the prior main-branch baseline on 20 December 2026. The assisted-matching feature branch has added seven unit tests and one Playwright journey; its CI result is pending.
+6. **Quality:** strict TypeScript, 48 domain/infrastructure tests, 16 Playwright journeys (48 executions across Chromium, Firefox and WebKit), responsive checks at five viewport widths, optimized build, npm audit, transitive-license policy and locked install.
+7. **Verification:** PR #1 (assisted matching) merged as `944d22e` after CI run `50675657455` passed every gate. The slot-readiness correction is in a separate feature branch; its CI is pending.
 8. **Dependency health:** npm audit reported 0 vulnerabilities; all 91 resolved package entries passed the repository's reviewed license allowlist.
 9. **Owner constraints:** $0 budget, global product; hosting, payments and database decisions remain deferred.
 10. **Market baseline:** 0 agencies tested, 0 users, 0 paid pilots, $0 revenue; market demand is not validated.
@@ -27,6 +27,11 @@
 - 0.3 adds deterministic filename-term and media-kind suggestions with conservative thresholding, ambiguity rejection and slot-capacity guards. A suggestion is never an assignment; the user must accept it.
 - Match scores are similarity scores, not calibrated probabilities. No ML/LLM matching is used.
 - The current positioning is a vendor-neutral handoff verification layer, not a UGC campaign manager. See `docs/PRODUCT_DIRECTION.md` for the competitive boundary, price hypotheses, release plan and kill criteria.
+
+## Latest reliability change
+- Slot readiness is derived from delivery count plus blocking/review findings, using stable slot IDs. A filled slot can be Blocked or Review required; file count alone does not imply readiness.
+- Dashboard, CSV and HTML export share the same readiness state: Missing, Blocked, Review required, or Ready.
+- The slot-readiness change adds four unit tests and one Playwright workflow; CI is pending before merge.
 
 ## Remaining launch blockers
 - No real agency has tested the workflow; product-market fit is unknown.
