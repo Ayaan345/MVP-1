@@ -38,12 +38,13 @@ npx playwright install --with-deps
 2. Add a small MP4/MOV, image and SRT/VTT file.
 3. Confirm the metadata row updates as files finish inspection.
 4. Verify a technical property that is available (dimensions, codec, duration, frame rate or bit rate).
-5. Verify unavailable properties are shown as unverified, never passed.
-6. Assign every file to a slot manually.
-7. Run the audit and check missing, mismatched, unassigned and duplicate-candidate findings.
-8. Export CSV and HTML. Inspect spreadsheet formula values and HTML-escaped campaign/file names.
-9. Import a malformed manifest and confirm validation fails without replacing the current project.
-10. Test at 390px viewport width and keyboard-only navigation.
+5. Start a multi-file inspection and cancel it while a file is being parsed. Confirm the in-flight file is not added, while files completed before cancellation remain in the package.
+6. Verify unavailable properties are shown as unverified, never passed.
+7. Assign every file to a slot manually.
+8. Run the audit and check missing, mismatched, unassigned and duplicate-candidate findings.
+9. Export CSV and HTML. Inspect spreadsheet formula values and HTML-escaped campaign/file names.
+10. Import a malformed manifest and confirm validation fails without replacing the current project.
+11. Test at 390px viewport width and keyboard-only navigation.
 
 ## Media inspection troubleshooting
 
