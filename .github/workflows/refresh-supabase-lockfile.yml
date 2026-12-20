@@ -1,0 +1,54 @@
+name: Refresh Supabase lockfile
+
+on:
+  push:
+    branches:
+      - feature/private-campaign-vault
+
+permissions:
+  contents: write
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out feature branch
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22.16.0"
+
+      - name: Resolve exact dependency lockfile
+        run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+
+      - name: Install the generated lockfile
+        run: npm ci --no-audit --no-fund
+
+      - name: Dependency vulnerability audit
+        run: npm audit --audit-level=high
+
+      - name: Dependency license policy
+        run: npm run licenses
+
+      - name: Strict TypeScript check
+        run: npm run typecheck
+
+      - name: Unit tests
+        run: npm test
+
+      - name: Production build
+        run: npm run build
+
+      - name: Commit lockfile and remove this one-off workflow
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add package-lock.json
+          git rm .github/workflows/refresh-supabase-lockfile.yml
+          git commit -m "chore: lock Supabase client dependency"
+          git push
