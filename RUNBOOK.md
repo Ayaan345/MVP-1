@@ -50,6 +50,7 @@ The E2E suite generates and validates its own H.264 MP4, MOV remux, VP9 WebM and
 10. Import a malformed manifest and confirm validation fails without replacing the current project.
 11. Test at 320px, 390px, 768px, 1024px and 1440px viewport widths. The Playwright suite checks horizontal overflow and overlapping deliverable controls at these sizes across Chromium, Firefox and WebKit.
 12. Run the keyboard smoke test in CI, then complete the separate manual keyboard-only, screen-reader and contrast reviews.
+13. Verify the 500-file intake ceiling with lightweight caption sidecars. This checks the UI inventory count, not large-video throughput or memory consumption.
 
 ## Media inspection troubleshooting
 

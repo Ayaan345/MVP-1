@@ -5,8 +5,8 @@
 3. **Domain:** typed manifest validation, media classification, deterministic package audit, and safe CSV/HTML exports.
 4. **Media:** MediaInfo.js 0.3.9 in a dedicated Web Worker, using asynchronous chunked file reads, structured progress, and a five-minute watchdog.
 5. **UX:** editable brief, manual file-to-slot assignment, local inspection progress, cancellation that preserves completed assets, and evidence-linked findings.
-6. **Quality:** strict TypeScript, 37 domain/infrastructure tests, 13 Playwright journeys (39 executions across Chromium, Firefox and WebKit), and responsive checks at five viewport widths, optimized build, npm audit, transitive-license policy and locked install.
-7. **Latest verification:** GitHub Actions run `50628351584` passed every stage on 20 December 2026.
+6. **Quality:** strict TypeScript, 37 domain/infrastructure tests, 14 Playwright journeys (42 executions across Chromium, Firefox and WebKit), and responsive checks at five viewport widths, optimized build, npm audit, transitive-license policy and locked install.
+7. **Latest verification:** GitHub Actions run `50628819593` passed every stage on 20 December 2026.
 8. **Dependency health:** npm audit reported 0 vulnerabilities; all 91 resolved package entries passed the repository's reviewed license allowlist.
 9. **Owner constraints:** $0 budget, global product; hosting, payments and database decisions remain deferred.
 10. **Market baseline:** 0 agencies tested, 0 users, 0 paid pilots, $0 revenue; market demand is not validated.
@@ -18,7 +18,7 @@
 - Real synthetic PNG, H.264 MP4/MOV, VP9 WebM and MP3 fixtures are parsed through MediaInfo in the browser Worker.
 - H.264 tests confirm 160×90, 24 fps, 1.00 seconds and AVC metadata; audio tests confirm MP3 codec, mono channel count and 48 kHz sample rate.
 - Worker lifecycle unit tests cover progress, parser errors, cancellation, five-minute timeout and replacement-worker recovery. The UI preserves assets completed before cancellation.
-- File intake rejects a 501-file batch atomically; 500-file sustained media-processing performance is still unmeasured.
+- File intake rejects a 501-file batch atomically and renders 500 small caption sidecars in the inventory. This does not establish sustained media-processing performance; the 500-file mixed-media memory stress gate remains open.
 - Width checks are independent of height availability; measurable failures remain blocking even if another dimension is unavailable.
 - Manifest validation scopes slot paths precisely and rejects malformed constraints.
 - CI installs with the committed lockfile using `npm ci`, runs `npm audit --audit-level=high`, enforces the transitive license allowlist, typechecks, tests, builds, and runs the browser matrix.
@@ -33,7 +33,7 @@
 
 ## Next development priorities
 1. Expand fixture coverage for MOV, HEVC, WebM, audio, variable-frame-rate media and corrupt files.
-2. Measure cold-start time, per-file latency and memory on low/mid-tier devices; set package/file limits from evidence.
+2. Measure cold-start time, per-file latency and memory on low/mid-tier devices; stress-test 500 mixed media files and set per-file size limits from evidence.
 3. Add import/export round-trip and malformed-manifest browser journeys.
 4. Run anonymized package trials with 3–5 agencies before building assisted matching or integrations.
 5. Keep AI, cloud processing and automated assignment out of scope until the audit workflow proves useful.
@@ -45,4 +45,4 @@
 - 2026-12-20: added browser tests using real PNG and FFmpeg-generated H.264 MP4 fixtures.
 - 2026-12-20: diagnosed and fixed a live FileList reset bug and frame-rate fixture issue.
 - 2026-12-20: added independent dimension checks, exact validation path matching, and cancellable media inspection.
-- 2026-12-20: latest CI run 50628351584 passed with 37 domain/infrastructure tests, 13 browser journeys across three engines, responsive checks at five widths, and the expanded synthetic media fixture set.
+- 2026-12-20: latest CI run 50628819593 passed with 37 domain/infrastructure tests, 14 browser journeys across three engines, responsive checks at five widths, and the expanded synthetic media fixture set; it also verified the 500-item inventory ceiling and atomic 501-item rejection.

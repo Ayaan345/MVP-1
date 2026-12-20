@@ -27,7 +27,7 @@ npm run test:e2e
 - **Typecheck:** strict TypeScript, including exact optional-property and unchecked-index checks.
 - **Unit tests:** manifest validation and round trips, deterministic audit rules, report escaping and spreadsheet-formula safety, plus MediaInfo Worker progress, cancellation, timeout and recovery.
 - **Build:** typecheck first, then an optimized Vite production build.
-- **E2E:** 13 Playwright journeys in Chromium, Firefox and WebKit, including H.264 MP4/MOV, VP9 WebM, MP3 audio, privacy/network checks, manifest export/import, 501-file rejection, keyboard smoke navigation and five responsive viewport widths.
+- **E2E:** 14 Playwright journeys in Chromium, Firefox and WebKit, including H.264 MP4/MOV, VP9 WebM, MP3 audio, privacy/network checks, manifest export/import, a 500-file inventory, 501-file rejection, keyboard smoke navigation and five responsive viewport widths.
 
 ## What the prototype does
 
@@ -35,7 +35,7 @@ npm run test:e2e
 2. Define required variants and measurable media constraints.
 3. Select creator files locally.
 4. Inspect supported files with MediaInfo compiled to WebAssembly inside a Web Worker. The worker reads file slices asynchronously; it does not send media bytes to a server.
-5. Assign every file to a deliverable slot yourself. Cancel an inspection batch without losing files that finished earlier.
+5. Assign every file to a deliverable slot yourself. Cancel an inspection batch without losing files that finished earlier. The current intake ceiling is 500 files; the test suite verifies 500 small caption sidecars render and 501 files are rejected before partial intake.
 6. Compare measured metadata with the constraints and export CSV/HTML findings.
 
 Checks include media kind, container, video/audio codec, dimensions, duration, frame rate and bit rate where the parser exposes them. Unsupported or unreadable values are **unverified**, never passed. Duplicate candidates use normalized file name plus size and are not proof of identical content.
