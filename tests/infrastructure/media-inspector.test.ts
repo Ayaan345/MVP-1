@@ -101,8 +101,9 @@ describe("MediaInspector worker lifecycle", () => {
     const firstWorker = StubWorker.instances[0];
     if (!firstWorker) throw new Error("Expected the first MediaInfo worker instance.");
 
+    const timeoutAssertion = expect(first).rejects.toThrow("exceeded 5 minutes");
     await vi.advanceTimersByTimeAsync(5 * 60 * 1000);
-    await expect(first).rejects.toThrow("exceeded 5 minutes");
+    await timeoutAssertion;
     expect(firstWorker.terminated).toBe(true);
 
     const second = inspector.inspect(createVideoFile(), "video");
