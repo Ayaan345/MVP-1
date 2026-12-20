@@ -86,24 +86,6 @@ export default function App() {
             <strong>{showAudit ? project.audit.findings.length : "—"}</strong>
           </div>
         </section>
-
-        <CloudWorkspace
-          manifest={project.manifest}
-          hasLocalAssets={project.assets.length > 0}
-          inspectionActive={project.progress.active}
-          onLoadManifest={(input) => {
-            const loaded = project.loadManifest(input);
-            if (loaded) setShowAudit(false);
-            return loaded;
-          }}
-          onSignOut={() => {
-            if (project.progress.active) project.cancelInspection();
-            project.clearFiles();
-            project.loadManifest(createEmptyManifest());
-            setShowAudit(false);
-          }}
-        />
-
         {project.error && (
           <div className="error-banner" role="alert">
             <span>{project.error}</span>
@@ -171,6 +153,24 @@ export default function App() {
         </section>
 
         {showAudit && <AuditReport manifest={project.manifest} result={project.audit} />}
+
+
+        <CloudWorkspace
+          manifest={project.manifest}
+          hasLocalAssets={project.assets.length > 0}
+          inspectionActive={project.progress.active}
+          onLoadManifest={(input) => {
+            const loaded = project.loadManifest(input);
+            if (loaded) setShowAudit(false);
+            return loaded;
+          }}
+          onSignOut={() => {
+            if (project.progress.active) project.cancelInspection();
+            project.clearFiles();
+            project.loadManifest(createEmptyManifest());
+            setShowAudit(false);
+          }}
+        />
 
         <footer className="privacy-footer">
           <div><span className="privacy-dot" /> FILES STAY ON THIS DEVICE</div>
