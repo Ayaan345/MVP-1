@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { auditPackage } from "../../domain/audit";
 import { suggestAssetMatches, type MatchSuggestion } from "../../domain/matching";
-import { MAX_ASSET_FILE_BYTES, MAX_ASSET_COUNT, validateFileBatch } from "../../domain/intake";
+import { validateFileBatch } from "../../domain/intake";
 import { inferMediaKind, hasInspectableMetadata } from "../../domain/media";
 import { createEmptyManifest, createSampleManifest, createSlot, readManifestFile } from "../../domain/manifest";
 import {
