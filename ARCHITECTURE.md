@@ -36,7 +36,7 @@ React App
 
 The browser transfers a selected File object to a dedicated Web Worker. The worker creates one MediaInfo WebAssembly instance and keeps it for subsequent inspection jobs. It calls `analyzeData` with asynchronous `File.slice(offset, offset + chunkSize).arrayBuffer()` reads, returning `Uint8Array` chunks. A single queue prevents concurrent MediaInfo calls against one worker instance. Progress messages are request-scoped and the React UI remains responsive.
 
-The main thread stores metadata and the original File reference in memory only. It does not read the entire video into one ArrayBuffer or upload file bytes. Worker failure rejects pending requests; clearing the package terminates the worker and invalidates the active batch.
+The main thread stores metadata and the original File reference in memory only. It does not read the entire video into one ArrayBuffer or upload file bytes. Worker failure rejects pending requests. Users can cancel an active batch: the worker is terminated, the in-flight file and remaining batch are discarded, completed assets and assignments remain, and the progress state is reset. Clearing the package separately removes all assets and assignments.
 
 ## Data model
 
