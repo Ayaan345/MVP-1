@@ -51,6 +51,7 @@ The E2E suite generates and validates its own H.264 MP4, MOV remux, VP9 WebM and
 11. Test at 320px, 390px, 768px, 1024px and 1440px viewport widths. The Playwright suite checks horizontal overflow and overlapping deliverable controls at these sizes across Chromium, Firefox and WebKit.
 12. Run the keyboard smoke test in CI, then complete the separate manual keyboard-only, screen-reader and contrast reviews.
 13. Verify the 500-file intake ceiling with lightweight caption sidecars. This checks the UI inventory count, not large-video throughput or memory consumption.
+14. Create a test account, save a brief, reload it, then test deletion and sign-out. Use a second account to verify that another user's saved brief is never visible.
 
 ## Media inspection troubleshooting
 
@@ -62,8 +63,8 @@ The E2E suite generates and validates its own H.264 MP4, MOV remux, VP9 WebM and
 
 ## Privacy
 
-Selected media is sent only to the in-browser Worker. No file upload or external API exists. File references and metadata are kept in memory for the open page. Reloading the page clears the package. The user chooses where an exported manifest/report is saved and shared.
+Selected media is sent only to the in-browser Worker. No file upload or object-storage path exists. Filenames, extracted metadata, assignments and audit results stay in memory for the open page. When a user explicitly saves a brief, only its campaign name and manifest are sent to Supabase; RLS scopes each row to its authenticated owner. Reloading clears the received-file package. Exported reports remain local downloads controlled by the user.
 
 ## Deferred operations
 
-Production deployment, hosting configuration, payments, database, auth, email, telemetry, key management, and incident response are intentionally out of scope until the owner requests those decisions.
+Vercel production deployment and hosted smoke tests are still pending. Subscription billing, team workspaces, production SMTP, support and incident response are not implemented.
