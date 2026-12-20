@@ -426,7 +426,7 @@ test("keeps selected media local and never sends filenames or file payloads in n
 
 test("offers a password reset request without revealing whether an account exists", async ({ page }) => {
   let recoveryRequestSeen = false;
-  await page.route("**/auth/v1/recover", async (route) => {
+  await page.route((url) => url.pathname.endsWith("/auth/v1/recover"), async (route) => {
     recoveryRequestSeen = true;
     expect(route.request().method()).toBe("POST");
     const body = route.request().postDataJSON() as { email?: string };
