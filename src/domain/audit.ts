@@ -7,6 +7,7 @@ import {
   type CampaignManifest,
   type DeliverableSlot,
   type MediaMetadata,
+  type SlotAudit,
 } from "./types";
 
 const ASPECT_RATIO_TOLERANCE = 0.025;
@@ -33,6 +34,7 @@ function addFinding(
     id: code + "-" + findings.length,
     severity,
     code,
+    slotId: slot?.id ?? null,
     slotName: slot?.name ?? null,
     assetName: asset?.name ?? null,
     message,
@@ -260,4 +262,22 @@ export function auditPackage(
     warningCount,
     checkedAt: new Date().toISOString(),
   };
+}
+
+export type SlotReadiness = "missing" | "blocked" | "review" | "ready";
+
+/**
+ * Derives slot readiness from both delivery count and technical findings.
+ * A filled slot is not ready if any supported check blocks or needs review.
+ */
+export function getSlotReadiness(
+  slot: SlotAudit,
+  findings: readonly AuditFinding[],
+): SlotReadiness {
+  if (slot.actualCount < slot.expectedCount) return "missing";
+
+  const slotFindings = findings.filter((finding) => finding.slotId === slot.slot.id);
+  if (slotFindings.some((finding) => finding.severity === "error")) return "blocked";
+  if (slotFindings.some((finding) => finding.severity === "warning")) return "review";
+  return "ready";
 }
