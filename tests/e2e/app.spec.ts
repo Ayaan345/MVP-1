@@ -28,6 +28,14 @@ test("loads a brief, maps a delivered caption and exports the audit", async ({ p
 });
 
 test("reads real image dimensions inside the MediaInfo worker", async ({ page }) => {
+  const externalRequests: string[] = [];
+  page.on("request", (request) => {
+    const url = new URL(request.url());
+    if (url.hostname !== "127.0.0.1" && url.hostname !== "localhost") {
+      externalRequests.push(request.url());
+    }
+  });
+
   await page.goto("/");
   await page.getByRole("button", { name: "Load example brief" }).click();
   await page.getByRole("button", { name: /Add deliverable/ }).click();
@@ -45,6 +53,7 @@ test("reads real image dimensions inside the MediaInfo worker", async ({ page })
 
   await expect(page.getByText("16 × 9", { exact: true })).toBeVisible({ timeout: 30000 });
   await expect(page.getByText("Inspected", { exact: true })).toBeVisible();
+  expect(externalRequests).toEqual([]);
 });
 
 test("reads H.264 video metadata from a real MP4 in the MediaInfo worker", async ({ page }) => {
