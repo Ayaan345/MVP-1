@@ -395,3 +395,30 @@ test("rejects an over-budget package atomically even when each file is below the
   await expect(page.locator(".asset-table tbody tr")).toHaveCount(0);
   await expect(page.getByText("0 files", { exact: true })).toBeVisible();
 });
+
+
+test("keeps selected media local and never sends filenames or file payloads in network requests", async ({ page }) => {
+  const fixture = await readFile(
+    new URL("../fixtures/reelmanifest-24fps-h264.mp4", import.meta.url),
+  );
+  const observed: Array<{ url: string; method: string; bodyBytes: number }> = [];
+  page.on("request", (request) => {
+    observed.push({
+      url: request.url(),
+      method: request.method(),
+      bodyBytes: request.postDataBuffer()?.byteLength ?? 0,
+    });
+  });
+
+  await page.goto("/");
+  await page.getByTestId("asset-file-input").setInputFiles({
+    name: "private-client-footage.mp4",
+    mimeType: "video/mp4",
+    buffer: fixture,
+  });
+  await expect(page.getByText("Inspected", { exact: true })).toBeVisible({ timeout: 30000 });
+
+  expect(observed.every((request) => request.bodyBytes === 0)).toBe(true);
+  expect(observed.every((request) => request.method === "GET")).toBe(true);
+  expect(observed.some((request) => request.url.includes("private-client-footage.mp4"))).toBe(false);
+});
