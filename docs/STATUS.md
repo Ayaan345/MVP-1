@@ -8,7 +8,7 @@
 6. **Quality:** strict TypeScript, 50 domain/infrastructure tests, 16 Playwright journeys (48 executions across Chromium, Firefox and WebKit), responsive checks at five viewport widths, optimized build, npm audit, transitive-license policy and locked install.
 7. **Verification:** PR #1 (assisted matching) and PR #2 (per-slot readiness) are merged. CI runs `50675657455` and `50676585914` both passed every gate.
 8. **Dependency health:** npm audit reported 0 vulnerabilities; all 91 resolved package entries passed the repository's reviewed license allowlist.
-9. **Deployment:** Supabase project is active in eu-west-2 with the campaign-manifest table and owner RLS applied. Vercel production deployment is still pending; billing is not implemented.
+9. **Deployment:** Supabase project is active in eu-west-2 with campaign-manifest table and owner RLS applied. Vercel project `mvp-1` is Git-linked; production commit `b99fd25` is READY at `https://mvp-1-ashen-seven.vercel.app`. This validation branch is not yet deployed. Billing is not implemented.
 10. **Market baseline:** 0 agencies tested, 0 users, 0 paid pilots, $0 revenue; market demand is not validated.
 
 ## Current engineering state
@@ -37,7 +37,7 @@
 ## Remaining launch blockers
 - No real agency has tested the workflow; product-market fit is unknown.
 - Cloud-vault sign-up, sign-in, two-account isolation and deletion need browser-level end-to-end verification against production Auth settings.
-- Vercel production deployment, Supabase redirect allow-list and production SMTP configuration remain pending.
+- Supabase Auth Site URL/redirect allow-list and production SMTP still require dashboard configuration and controlled inbox testing. An existing Vercel production deployment exists on main; hosted checks must be rerun for this feature branch after merge/deploy.
 - Team workspaces, Stripe subscriptions and server-side entitlement enforcement are not implemented.
 - Media parsing coverage and performance have not been measured against a broad labeled set of real creator exports on lower-memory devices.
 - Synthetic tests cover PNG, H.264 MP4/MOV, VP9 WebM and MP3. HEVC, variable-frame-rate media, uncommon creator-export variants, corruption cases and a broad labeled real-file corpus remain unverified.
@@ -64,4 +64,4 @@
 
 - 2026-12-21: PR #1 merged deterministic filename/media-kind suggestions, human confirmation UI, regression tests and the focused product-direction plan; CI run `50675657455` passed.\n- 2026-12-21: PR #2 added stable slot IDs to audit findings and shared Missing/Blocked/Review required/Ready status across the dashboard, CSV and HTML reports; CI run `50676585914` passed 50 tests and 48 browser executions before merge as `0ffbe29`.
 
-- 2026-12-21: connected the active Supabase project, created `campaign_manifests` with owner-scoped RLS, verified anonymous table denial and authenticated CRUD grants, and added an optional private brief-vault UI on branch `feature/private-campaign-vault`. CI and production deployment are still pending for this branch.
+- 2026-12-21: connected the active Supabase project, created `campaign_manifests` with owner-scoped RLS, verified anonymous table denial and authenticated CRUD grants, and added the private brief vault. Existing Vercel main deployment is READY; password recovery, manifest templates, timer and offer page in this validation branch await branch CI and deployment.

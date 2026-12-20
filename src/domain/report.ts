@@ -7,6 +7,28 @@ function csvCell(value: string): string {
   return '"' + safeValue.replace(/"/g, '""') + '"';
 }
 
+export interface TrialMeasurement {
+  readonly trialCode: string;
+  readonly startedAt: string;
+  readonly reportExportedAt: string;
+  readonly toolMinutes: number;
+  readonly manualMinutes: number | null;
+}
+
+export function createTrialMeasurementCsv(measurement: TrialMeasurement): string {
+  const rows = [
+    ["trial_code", "started_at", "report_exported_at", "tool_minutes", "manual_minutes"],
+    [
+      measurement.trialCode.trim() || "unlabelled-trial",
+      measurement.startedAt,
+      measurement.reportExportedAt,
+      measurement.toolMinutes.toFixed(2),
+      measurement.manualMinutes === null ? "" : measurement.manualMinutes.toFixed(2),
+    ],
+  ];
+  return rows.map((row) => row.map(csvCell).join(",")).join("\r\n");
+}
+
 export function createCsvReport(manifest: CampaignManifest, result: AuditResult): string {
   const rows: string[][] = [["campaign", "slot", "file", "severity", "code", "finding"]];
 

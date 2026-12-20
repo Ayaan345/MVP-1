@@ -1,6 +1,7 @@
 import { useRef } from "react";
 import type { ChangeEvent } from "react";
 import type { CampaignManifest, DeliverableSlot, MediaKind } from "../../domain/types";
+import type { AdAspectRatio } from "../../domain/manifest";
 
 interface ManifestEditorProps {
   readonly manifest: CampaignManifest;
@@ -11,6 +12,7 @@ interface ManifestEditorProps {
   readonly onImport: (file: File) => Promise<boolean>;
   readonly onExport: () => void;
   readonly onLoadSample: () => void;
+  readonly onLoadTemplate: (ratio: AdAspectRatio) => void;
 }
 
 const MEDIA_KINDS: readonly MediaKind[] = ["video", "image", "audio", "caption", "other"];
@@ -99,7 +101,13 @@ export function ManifestEditor(props: ManifestEditorProps) {
         {props.manifest.slots.length === 0 ? (
           <div className="empty-state compact-empty">
             <strong>No deliverables defined.</strong>
-            <span>Load the example brief or add the first slot.</span>
+            <span>Start with a common ad shape, then edit it to match the real client brief.</span>
+            <div className="template-options" aria-label="Starter ad manifest templates">
+              <button className="button button-dark" type="button" onClick={() => props.onLoadTemplate("9:16")}>Start 9:16 vertical</button>
+              <button className="button button-dark" type="button" onClick={() => props.onLoadTemplate("1:1")}>Start 1:1 square</button>
+              <button className="button button-dark" type="button" onClick={() => props.onLoadTemplate("16:9")}>Start 16:9 landscape</button>
+            </div>
+            <span className="template-disclaimer">Starter dimensions only. Platform and client specifications vary; verify every rule against the approved brief.</span>
           </div>
         ) : (
           <div className="slot-list">

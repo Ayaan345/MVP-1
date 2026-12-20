@@ -10,7 +10,7 @@ interface CloudWorkspaceProps {
   readonly onSignOut: () => void;
 }
 
-type AuthMode = "sign-in" | "sign-up";
+type AuthMode = "sign-in" | "sign-up" | "recovery-request";
 
 function formatUpdatedAt(value: string): string {
   const date = new Date(value);
@@ -24,6 +24,7 @@ export function CloudWorkspace(props: CloudWorkspaceProps) {
   const [authMode, setAuthMode] = useState<AuthMode>("sign-in");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
   const [activeCampaignId, setActiveCampaignId] = useState<string | null>(null);
   const [pendingLoadId, setPendingLoadId] = useState<string | null>(null);
   const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null);
@@ -38,13 +39,26 @@ export function CloudWorkspace(props: CloudWorkspaceProps) {
   async function handleAuthSubmit(event: FormEvent<HTMLFormElement>): Promise<void> {
     event.preventDefault();
     const normalizedEmail = email.trim().toLowerCase();
-    if (!normalizedEmail || password.length < 8 || cloud.busy) return;
+    if (!normalizedEmail || cloud.busy) return;
+    if (authMode === "recovery-request") {
+      await cloud.requestPasswordReset(normalizedEmail, window.location.origin);
+      return;
+    }
+    if (password.length < 8) return;
 
     if (authMode === "sign-in") {
       await cloud.signIn(normalizedEmail, password);
     } else {
       await cloud.signUp(normalizedEmail, password, window.location.origin);
     }
+  }
+
+  async function handlePasswordUpdate(event: FormEvent<HTMLFormElement>): Promise<void> {
+    event.preventDefault();
+    if (password.length < 8 || password !== confirmPassword || cloud.busy) return;
+    await cloud.updatePassword(password);
+    setPassword("");
+    setConfirmPassword("");
   }
 
   async function handleSignOut(): Promise<void> {
@@ -125,6 +139,26 @@ export function CloudWorkspace(props: CloudWorkspaceProps) {
 
         {!cloud.authReady ? (
           <p className="cloud-workspace-muted" role="status">Checking account session…</p>
+        ) : cloud.recoveryRequired ? (
+          <form className="cloud-auth-form recovery-form" onSubmit={(event) => void handlePasswordUpdate(event)}>
+            <p className="cloud-workspace-muted recovery-intro">Choose a new password for your ReelManifest account.</p>
+            <label className="cloud-field">
+              <span>New password</span>
+              <input type="password" autoComplete="new-password" minLength={8} required value={password}
+                onChange={(event) => setPassword(event.target.value)} placeholder="At least 8 characters" />
+            </label>
+            <label className="cloud-field">
+              <span>Confirm new password</span>
+              <input type="password" autoComplete="new-password" minLength={8} required value={confirmPassword}
+                onChange={(event) => setConfirmPassword(event.target.value)} placeholder="Enter it again" />
+            </label>
+            {confirmPassword && password !== confirmPassword && <p className="cloud-field-error" role="alert">Passwords do not match.</p>}
+            <div className="cloud-auth-actions">
+              <button className="button button-accent" type="submit" disabled={cloud.busy || password.length < 8 || password !== confirmPassword}>
+                {cloud.busy ? "Updating…" : "Update password"}
+              </button>
+            </div>
+          </form>
         ) : cloud.user ? (
           <>
             <div className="cloud-account-row">
@@ -185,7 +219,7 @@ export function CloudWorkspace(props: CloudWorkspaceProps) {
                 placeholder="you@agency.com"
               />
             </label>
-            <label className="cloud-field">
+            {authMode !== "recovery-request" && <label className="cloud-field">
               <span>Password</span>
               <input
                 type="password"
@@ -196,23 +230,27 @@ export function CloudWorkspace(props: CloudWorkspaceProps) {
                 onChange={(event) => setPassword(event.target.value)}
                 placeholder="At least 8 characters"
               />
-            </label>
+            </label>}
             <div className="cloud-auth-actions">
               <button className="button button-accent" type="submit" disabled={cloud.busy}>
-                {cloud.busy ? "Working…" : authMode === "sign-in" ? "Sign in" : "Create account"}
+                {cloud.busy ? "Working…" : authMode === "sign-in" ? "Sign in" : authMode === "sign-up" ? "Create account" : "Send reset link"}
               </button>
-              <button
-                className="button button-subtle"
-                type="button"
-                disabled={cloud.busy}
+              {authMode === "sign-in" && (
+                <button className="button button-subtle" type="button" disabled={cloud.busy}
+                  onClick={() => { setAuthMode("recovery-request"); setPassword(""); cloud.clearMessages(); }}>
+                  Forgot password?
+                </button>
+              )}
+              <button className="button button-subtle" type="button" disabled={cloud.busy}
                 onClick={() => {
                   setAuthMode((current) => current === "sign-in" ? "sign-up" : "sign-in");
+                  setPassword("");
                   cloud.clearMessages();
-                }}
-              >
-                {authMode === "sign-in" ? "Create an account" : "I already have an account"}
+                }}>
+                {authMode === "sign-in" ? "Create an account" : "Back to sign in"}
               </button>
             </div>
+            {authMode === "recovery-request" && <p className="cloud-workspace-muted recovery-intro">The response does not reveal whether an account exists.</p>}
           </form>
         )}
 

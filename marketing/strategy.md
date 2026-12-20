@@ -1,34 +1,41 @@
-# Marketing strategy — validation stage only
+# Marketing strategy — 60-day validation only
 
-**Product:** ReelManifest (working name, not cleared).  
-**Status:** no public launch; no customer validation yet.
+**Product:** ReelManifest (working name; trademark clearance outstanding).  
+**Status:** product-market fit and willingness to pay are not validated. No customer claims or testimonials.
 
-## Audience and positioning hypothesis
-UGC agency producers and account/operations leads who reconcile creator deliveries against campaign briefs. Proposed message: “Know what arrived. Know what is still missing.” The product is a file-by-file reconciliation report, not an AI creative score or another creator-management suite.
+## Narrow message
 
-## Channels to test
-1. **Direct agency outreach:** personalized contact with UGC agency producers/operations leads using public business contact information and one synthetic demo. No bulk spam or private-contact scraping.
-2. **UGC operations communities:** read community rules first; begin with a useful handoff checklist or question about how packages are reconciled today. No unsolicited product dropping.
-3. **Search-led utility content:** publish a useful UGC deliverables manifest template and a technical checklist agencies can use without the product. Exact-keyword demand is unknown.
-4. **Founder-led case study:** only after a real agency allows an anonymized package review and approves the description. No fictional examples or synthetic customer claims.
+“Know what arrived. Know what is still missing.”
 
-## Validation sequence
-- Publish a transparent landing page only after owner review of copy and working name.
-- Show the actual pilot price before any signup/waitlist action.
-- Offer a local prototype workflow test; request only information the agency can safely share.
-- Ask about the last completed handoff, checks performed, what went wrong and time spent. Do not ask whether they “like the idea”.
-- Do not claim quantified savings or prevented failures until measured with real users.
+ReelManifest reconciles expected deliverable slots in an approved campaign brief with the files a producer received. Files are inspected in the browser; a human confirms mapping suggestions; the existing handoff gets a portable report.
 
-## 60-day cadence
-- Week 1: finish local prototype and synthetic tests; no promotion.
-- Week 2: prepare a manifest template and a price-visible validation page draft.
-- Week 3: owner publishes one transparent workflow question in one relevant community.
-- Week 4: test real package structures with willing agencies; document only approved/anonymized findings.
-- Weeks 5–6: publish a guide based on verified findings; continue one-to-one agency conversations.
-- Weeks 7–8: decide go/pivot/kill using the pre-registered thresholds.
+It is not a creator CRM, campaign manager, submission portal, approval suite, asset host or broad video-QC replacement.
 
-## Human publication requirement
-Any public post from the owner's personal account must be published by the owner. Exact copy and community-specific rules must be reviewed and added to `docs/HUMAN_TASKS.md` before requesting that action.
+## Buyer
 
-## Creative assets
-Do not create synthetic testimonials, fake screenshots or performance stats. The current interface may be shown using synthetic data clearly labeled as a demo. Promotional video/post assets should wait until a real workflow test validates the message.
+Start with UGC and performance-creative agency producers, account operations leads and post-production/creative-operations leads who receive recurring multi-file creator packages and still reconcile against briefs manually. Brand-side creative operations is the second buyer hypothesis.
+
+## Price visible before signup
+
+- **$29 for one campaign** — one-off paid-pilot price test, offered only after a real trial shows report value.
+- **$29/operator/month** and **$79/studio/month** — future subscription hypotheses only; no checkout, billing or recurring subscription exists.
+
+The offer page explicitly says no savings, adoption or testimonials have been measured.
+
+## Acquisition
+
+1. Personally contact 30 qualified agencies through public business channels.
+2. Ask about the last completed creator package and current checklist, not whether they like the concept.
+3. Ask permission for an anonymized package structure; do not upload or retain footage without consent. Browser inspection remains local.
+4. Run 3–5 timed comparisons against their existing checklist.
+5. Offer the one-campaign pilot to buyers who confirm value; test repeat use on the next campaign.
+
+No bulk outreach, scraped personal contacts, fake logos, invented case studies, unsupported performance claims or ad spend.
+
+## Metrics
+
+Setup time from blank brief to first exported report; manual baseline for the same package; total reconciliation time; suggestion accept/change/reject rate; mismatches caught and missed; unsupported checks; repeat use without founder assistance; paid-pilot acceptance.
+
+The stopwatch and CSV export stay local. Results are aggregated manually only when the agency permits it.
+
+See `docs/60-DAY-VALIDATION-PLAN.md` for the dated interview script, trial protocol and decision gates.

@@ -149,6 +149,43 @@ export function createEmptyManifest(): CampaignManifest {
   };
 }
 
+export type AdAspectRatio = "9:16" | "1:1" | "16:9";
+
+const AD_TEMPLATE_SPECS: Record<AdAspectRatio, {
+  readonly label: string;
+  readonly width: number;
+  readonly height: number;
+}> = {
+  "9:16": { label: "Vertical ad", width: 1080, height: 1920 },
+  "1:1": { label: "Square ad", width: 1080, height: 1080 },
+  "16:9": { label: "Landscape ad", width: 1920, height: 1080 },
+};
+
+/** Editable starting points only; the approved client brief remains authoritative. */
+export function createAspectRatioTemplate(ratio: AdAspectRatio): CampaignManifest {
+  const spec = AD_TEMPLATE_SPECS[ratio];
+  return {
+    version: 1,
+    id: createId(),
+    name: "New campaign · " + ratio,
+    createdAt: new Date().toISOString(),
+    slots: [{
+      id: createId(),
+      name: spec.label + " · " + ratio,
+      kind: "video",
+      requiredCount: 1,
+      aspectRatio: ratio,
+      minWidth: spec.width,
+      minHeight: spec.height,
+      minDurationSeconds: null,
+      maxDurationSeconds: null,
+      videoCodec: null,
+      minBitRateBps: null,
+      minFrameRate: null,
+    }],
+  };
+}
+
 export function createSampleManifest(): CampaignManifest {
   const commonVideo = {
     kind: "video" as const,

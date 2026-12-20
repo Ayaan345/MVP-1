@@ -3,7 +3,9 @@
   "private": true,
   "version": "0.2.0",
   "type": "module",
-  "engines": { "node": ">=22.12.0" },
+  "engines": {
+    "node": ">=22.12.0 <23"
+  },
   "scripts": {
     "dev": "node scripts/copy-mediainfo.mjs && vite",
     "build": "npm run typecheck && node scripts/copy-mediainfo.mjs && vite build",
