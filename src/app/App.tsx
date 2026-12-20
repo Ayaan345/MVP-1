@@ -109,6 +109,7 @@ export default function App() {
           progress={project.progress}
           onFiles={handleFiles}
           onClear={handleClearFiles}
+          onCancel={project.cancelInspection}
         />
 
         <section className="work-section" aria-labelledby="inventory-title">
