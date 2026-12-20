@@ -8,7 +8,7 @@ The current backend provides individual email/password accounts and owner-scoped
 
 ## Import the repository
 
-The repository is already linked to Vercel project `mvp-1` (team `ayaans-projects-aa2a329d`). The verified READY production deployment is `https://mvp-1-ashen-seven.vercel.app`, built from `main` commit `b99fd253713de958a0d039802627ad8fa829bb32`. Do not create a duplicate project.
+The repository is already linked to Vercel project `mvp-1` (team `ayaans-projects-aa2a329d`). The verified READY production deployment is `https://mvp-1-ashen-seven.vercel.app`, built from `main` commit `a09565e2a231071bd48f53e1aac5b420528a4c6f` (PR #6). Do not create a duplicate project.
 
 | Setting | Value |
 |---|---|
@@ -118,8 +118,8 @@ At minimum smoke-test current Chromium, Firefox and Safari/WebKit:
 
 - [x] Supabase campaign-manifest schema deployed with owner RLS; security advisor reports no security lints.
 - [ ] Supabase Auth Site URL/redirect allow-list and production SMTP configured.
-- [x] Existing Vercel project `mvp-1` is Git-linked and has a READY production deployment for main commit `b99fd253713de958a0d039802627ad8fa829bb32`.
-- [x] Production URL confirmed: `https://mvp-1-ashen-seven.vercel.app` (the currently deployed main commit does not include this unmerged validation branch).
+- [x] Existing Vercel project `mvp-1` is Git-linked and has a READY production deployment for main commit `a09565e2a231071bd48f53e1aac5b420528a4c6f` (PR #6).
+- [x] Production URL confirmed: `https://mvp-1-ashen-seven.vercel.app`; this release includes password recovery, editable brief templates, local trial timing and the public pilot offer.
 - [ ] HTTP headers verified on that live URL.
 - [ ] Hosted MediaInfo WASM/Worker verified without CSP errors.
 - [ ] Network capture confirms media and names remain local.
@@ -130,6 +130,6 @@ At minimum smoke-test current Chromium, Firefox and Safari/WebKit:
 
 ## Paid product is explicitly deferred
 
-The app has individual accounts and owner-isolated brief storage; it is not a paid or team SaaS. Shared teams, Stripe, recurring billing and subscription enforcement are deliberately deferred until repeat use and paid pilots meet the gates in `docs/60-DAY-VALIDATION-PLAN.md`. Password recovery is implemented in the app but still requires production SMTP delivery and end-to-end confirmation tests. Privacy policy, terms, support, refunds, incident response and data export/deletion policy need review before a paid launch.
+The app has individual accounts and owner-isolated brief storage; it is not a paid or team SaaS. Shared teams, Stripe, recurring billing and subscription enforcement are deliberately deferred until repeat use and paid pilots meet the gates in `docs/60-DAY-VALIDATION-PLAN.md`. Password recovery is implemented and deployed in the app. Production SMTP and redirect configuration remain unverified until controlled signup-confirmation and password-recovery inbox tests pass. Privacy policy, terms, support, refunds, incident response and data export/deletion policy need review before a paid launch.
 
 Keep media bytes local unless customers explicitly demand a cloud workflow and its separate security, retention and data-processing design is approved.

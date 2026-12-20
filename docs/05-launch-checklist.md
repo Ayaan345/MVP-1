@@ -1,6 +1,6 @@
 # Launch checklist — not approved for launch
 
-**Current state:** a public Vercel production deployment exists for the current `main` commit. This does not mean the unmerged validation branch is deployed or that hosted Auth SMTP/redirect settings have been verified. Product-market fit and paid usage remain unproven.
+**Current state:** the 60-day validation release is merged and deployed to the public Vercel production alias. Supabase Auth SMTP/redirect settings and hosted security/WASM/privacy smoke tests are still unverified. Product-market fit and paid usage remain unproven.
 
 ## Repository and architecture
 - [x] React + TypeScript component architecture replaced the former inline page.
@@ -43,8 +43,8 @@
 ## Deployment and product boundary
 
 - Vercel static deployment is configured in `vercel.json`, including CSP and browser security headers.
-- [x] Existing Vercel project `mvp-1` is Git-linked to `Ayaan345/MVP-1`; production deployment is READY for main commit `b99fd253713de958a0d039802627ad8fa829bb32`.
-- [x] Current production URL recorded: `https://mvp-1-ashen-seven.vercel.app`.
-- [ ] Deploy this validation branch after its CI passes and run hosted response-header, WASM, CSP and privacy smoke tests.
+- [x] Existing Vercel project `mvp-1` is Git-linked to `Ayaan345/MVP-1`; production deployment is READY for main commit `a09565e2a231071bd48f53e1aac5b420528a4c6f` (PR #6).
+- [x] Production URL: `https://mvp-1-ashen-seven.vercel.app`; password recovery, templates, local stopwatch and offer page are deployed.
+- [ ] Run hosted response-header, WASM, CSP and privacy smoke tests against the release alias.
 - [ ] Configure Supabase production Site URL, redirect allow-list and SMTP; test signup confirmation and password recovery end to end.
 - The app supports individual accounts and an owner-isolated brief vault. It does not provide shared team workspaces, billing, creator management or media upload. Selected media remain local.

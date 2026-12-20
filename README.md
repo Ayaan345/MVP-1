@@ -61,7 +61,7 @@ Browser-side parsing is not a malware scanner. Do not use this tool as a file-sa
 
 ## Scope boundaries
 
-The product remains a high-risk market hypothesis and has no validated paying users. Supabase email/password authentication and per-user campaign-brief persistence are implemented. Password recovery is implemented in the validation branch and still requires production SMTP/redirect configuration and live inbox verification. Vercel project `mvp-1` has a READY production deployment on `main`; this branch still needs CI and deployment. Shared team workspaces, subscription billing and payment enforcement are deliberately deferred.
+The product remains a high-risk market hypothesis and has no validated paying users. Supabase email/password authentication and per-user campaign-brief persistence are implemented. Password recovery is included in the deployed application, but email delivery still requires Supabase production Site URL/redirect allow-list and SMTP configuration plus live inbox tests. The 60-day validation release is merged and deployed to Vercel production at commit `a09565e`; shared team workspaces, subscriptions/billing and payment enforcement remain deferred. Shared team workspaces, subscription billing and payment enforcement are deliberately deferred.
 
 
 ## Validation and market testing
