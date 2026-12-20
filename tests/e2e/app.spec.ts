@@ -1,5 +1,4 @@
 import { readFile } from "node:fs/promises";
-import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
 
 test("loads a brief, maps a delivered caption and exports the audit", async ({ page }) => {
