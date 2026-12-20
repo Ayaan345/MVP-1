@@ -1,7 +1,8 @@
 import type { AuditResult, CampaignManifest } from "./types";
 
 function csvCell(value: string): string {
-  const safeValue = /^[=+\-@\t\r]/.test(value) ? "'" + value : value;
+  const formulaAfterPadding = /^[\s\u0000-\u001f\u00a0\ufeff]*[=+\-@]/u.test(value);
+  const safeValue = formulaAfterPadding ? "'" + value : value;
   return '"' + safeValue.replace(/"/g, '""') + '"';
 }
 
