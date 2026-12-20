@@ -128,3 +128,51 @@ test("shows a useful empty state and works at a mobile viewport", async ({ page 
   const horizontalOverflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
   expect(horizontalOverflow).toBe(false);
 });
+
+test("keeps deliverable controls readable at mobile, tablet and desktop widths", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Load example brief" }).click();
+
+  for (const width of [320, 390, 768, 1024, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    const layout = await page.evaluate(() => {
+      const overlapPairs: string[] = [];
+      const slotRows = Array.from(document.querySelectorAll<HTMLElement>(".slot-fields"));
+
+      for (const [rowIndex, row] of slotRows.entries()) {
+        const controls = Array.from(row.children).filter(
+          (element): element is HTMLElement =>
+            element instanceof HTMLElement && element.matches(".field, .remove-slot"),
+        );
+
+        for (let left = 0; left < controls.length; left += 1) {
+          const first = controls[left];
+          if (!first) continue;
+          const firstRect = first.getBoundingClientRect();
+
+          for (let right = left + 1; right < controls.length; right += 1) {
+            const second = controls[right];
+            if (!second) continue;
+            const secondRect = second.getBoundingClientRect();
+            const horizontalOverlap =
+              Math.min(firstRect.right, secondRect.right) - Math.max(firstRect.left, secondRect.left);
+            const verticalOverlap =
+              Math.min(firstRect.bottom, secondRect.bottom) - Math.max(firstRect.top, secondRect.top);
+            if (horizontalOverlap > 1 && verticalOverlap > 1) {
+              overlapPairs.push("row " + rowIndex + ": control " + left + " overlaps control " + right);
+            }
+          }
+        }
+      }
+
+      return {
+        documentWidth: document.documentElement.scrollWidth,
+        viewportWidth: window.innerWidth,
+        overlapPairs,
+      };
+    });
+
+    expect(layout.documentWidth, "horizontal page overflow at " + width + "px").toBeLessThanOrEqual(layout.viewportWidth);
+    expect(layout.overlapPairs, "overlapping deliverable controls at " + width + "px").toEqual([]);
+  }
+});
