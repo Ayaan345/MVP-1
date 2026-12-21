@@ -243,8 +243,10 @@ export function auditPackage(
     } else if (deep?.kind === "audio" && deep.status === "complete") {
       if (deep.integratedLufs !== null) {
         addFinding(findings, "info", "AUDIO_LOUDNESS_MEASURED", assignedSlot, asset,
-          "Integrated loudness estimate: " + deep.integratedLufs.toFixed(1) + " LUFS; sample peak: " +
-            (deep.samplePeakDbfs === null ? "unavailable" : deep.samplePeakDbfs.toFixed(2) + " dBFS") +
+          "Integrated loudness estimate: " + deep.integratedLufs.toFixed(1) + " LUFS; max momentary: " +
+            (deep.maxMomentaryLufs === null ? "unavailable" : deep.maxMomentaryLufs.toFixed(1) + " LUFS") +
+            "; max short-term: " + (deep.maxShortTermLufs === null ? "unavailable" : deep.maxShortTermLufs.toFixed(1) + " LUFS") +
+            "; sample peak: " + (deep.samplePeakDbfs === null ? "unavailable" : deep.samplePeakDbfs.toFixed(2) + " dBFS") +
             ". Sample peak is not true peak; inspect the original file before broadcast-critical delivery.");
       }
       const audioSlot = assignedSlot?.kind === "audio" ? assignedSlot : null;
