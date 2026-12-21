@@ -77,6 +77,9 @@ export interface DeliverableSlot {
   readonly videoCodec: string | null;
   readonly minBitRateBps: number | null;
   readonly minFrameRate: number | null;
+  readonly targetIntegratedLufs?: number | null;
+  readonly loudnessToleranceLufs?: number | null;
+  readonly maxSamplePeakDbfs?: number | null;
 }
 
 export interface CampaignManifest {
@@ -96,7 +99,9 @@ export type AuditCode =
   | "UNVERIFIED_FRAME_RATE" | "INVALID_ASPECT_RATIO" | "INVALID_DURATION_RANGE" | "UNASSIGNED" | "POSSIBLE_DUPLICATE"
   | "INSPECTION_ERROR" | "INSPECTION_INCOMPLETE"
   | "DEEP_QC_NOT_CHECKED" | "AUDIO_SAMPLE_CLIPPING" | "AUDIO_SILENCE"
-  | "VIDEO_POSSIBLE_BLACK_FRAMES" | "VIDEO_POSSIBLE_FREEZE";
+  | "VIDEO_POSSIBLE_BLACK_FRAMES" | "VIDEO_POSSIBLE_FREEZE"
+  | "UNVERIFIED_AUDIO_LOUDNESS" | "AUDIO_LOUDNESS_OUT_OF_RANGE"
+  | "UNVERIFIED_SAMPLE_PEAK" | "SAMPLE_PEAK_LIMIT";
 
 export interface AuditFinding {
   readonly id: string;
