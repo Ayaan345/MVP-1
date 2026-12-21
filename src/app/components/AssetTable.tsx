@@ -1,4 +1,4 @@
-import type { AssetRecord, DeliverableSlot } from "../../domain/types";
+import type { AssetRecord, DeepQualityResult, DeliverableSlot } from "../../domain/types";
 import type { MatchSuggestion } from "../../domain/matching";
 
 interface AssetTableProps {
@@ -8,6 +8,8 @@ interface AssetTableProps {
   readonly suggestions: readonly MatchSuggestion[];
   readonly onAssign: (assetId: string, slotId: string) => void;
   readonly onRemove: (assetId: string) => void;
+  readonly onDeepScan: (assetId: string) => void;
+  readonly deepScanningAssetId: string | null;
 }
 
 function formatDuration(value: number | null): string {
@@ -34,6 +36,43 @@ function inspectionLabel(asset: AssetRecord): string {
     case "unsupported": return "Unsupported";
     case "error": return "Inspection failed";
   }
+}
+
+function formatTimecode(seconds: number): string {
+  const minutes = Math.floor(seconds / 60);
+  const remaining = seconds - minutes * 60;
+  return String(minutes).padStart(2, "0") + ":" + remaining.toFixed(2).padStart(5, "0");
+}
+
+function deepQualitySummary(result: DeepQualityResult): string[] {
+  if (result.kind === "audio") {
+    const measurements = [
+      result.samplePeakDbfs === null ? "Sample peak unverified" : result.samplePeakDbfs.toFixed(2) + " dBFS sample peak",
+      result.clippedSampleCount + " clipped/near-full-scale samples",
+      result.silentDurationSeconds.toFixed(1) + " s below -60 dBFS",
+    ];
+    if (result.status !== "complete") return [...measurements, result.message ?? "Integrated loudness not checked."];
+    return [
+      result.integratedLufs === null ? "Integrated loudness unverified" : result.integratedLufs.toFixed(1) + " LUFS (integrated)",
+      result.maxMomentaryLufs === null ? "Momentary loudness unavailable" : result.maxMomentaryLufs.toFixed(1) + " LUFS (max 400 ms)",
+      result.maxShortTermLufs === null ? "Short-term loudness unavailable" : result.maxShortTermLufs.toFixed(1) + " LUFS (max 3 s)",
+      ...measurements,
+      result.message ?? "",
+    ].filter(Boolean);
+  }
+  if (result.status !== "complete") return [result.message ?? "Deep quality scan was not completed."];
+  const black = result.blackRanges.length === 0
+    ? "No sampled black interval detected"
+    : result.blackRanges.map((range) => formatTimecode(range.startSeconds) + "–" + formatTimecode(range.endSeconds) + " possible black").join("; ");
+  const repeated = result.repeatedRanges.length === 0
+    ? "No prolonged near-identical frame run detected"
+    : result.repeatedRanges.map((range) => formatTimecode(range.startSeconds) + "–" + formatTimecode(range.endSeconds) + " possible freeze/static shot").join("; ");
+  return [
+    result.sampledFrames + " sampled frames" + (result.sampleIntervalSeconds === null ? "" : " · every " + result.sampleIntervalSeconds.toFixed(2) + " s"),
+    black,
+    repeated,
+    result.message ?? "",
+  ].filter(Boolean);
 }
 
 export function AssetTable(props: AssetTableProps) {
@@ -81,6 +120,24 @@ export function AssetTable(props: AssetTableProps) {
                   <span className="metadata-primary">{asset.kind === "video" || asset.kind === "image" ? dimensions : codec}</span>
                   <span className="asset-subline">{asset.kind === "video" || asset.kind === "audio" ? detail : formatDuration(metadata.durationSeconds)}</span>
                   {asset.inspectionMessage && <span className="asset-warning">{asset.inspectionMessage}</span>}
+                  {(asset.kind === "audio" || asset.kind === "video") && (
+                    <div className="deep-quality-control">
+                      <button
+                        className="button button-subtle deep-scan-button"
+                        type="button"
+                        disabled={props.deepScanningAssetId !== null}
+                        onClick={() => props.onDeepScan(asset.id)}
+                      >
+                        {props.deepScanningAssetId === asset.id ? "Running deep QC…" : asset.deepQuality ? "Run deep QC again" : "Run deep QC"}
+                      </button>
+                      {asset.deepQuality && (
+                        <div className={"deep-quality-result " + asset.deepQuality.status} role="status">
+                          <strong>{asset.deepQuality.status === "complete" ? "Deep QC sample complete" : asset.deepQuality.status === "error" ? "Deep QC failed" : "Deep QC not checked"}</strong>
+                          {deepQualitySummary(asset.deepQuality).map((line, index) => <span key={index}>{line}</span>)}
+                        </div>
+                      )}
+                    </div>
+                  )}
                 </td>
                 <td className="mono-cell">{formatSize(asset.size)}</td>
                 <td>

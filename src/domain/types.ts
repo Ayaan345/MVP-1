@@ -17,6 +17,42 @@ export interface MediaMetadata {
   readonly sampleRateHz: number | null;
 }
 
+export interface DeepQualityRange {
+  readonly startSeconds: number;
+  readonly endSeconds: number;
+}
+
+export interface AudioDeepQualityResult {
+  readonly kind: "audio";
+  readonly status: "complete" | "not-checked" | "error";
+  readonly method: "BS.1770-style K-weighted gated estimate (browser implementation)";
+  readonly integratedLufs: number | null;
+  readonly maxMomentaryLufs: number | null;
+  readonly maxShortTermLufs: number | null;
+  readonly samplePeakDbfs: number | null;
+  readonly clippedSampleCount: number;
+  readonly clippedSampleFraction: number;
+  readonly silentDurationSeconds: number;
+  readonly analysedDurationSeconds: number;
+  readonly sampleRateHz: number | null;
+  readonly channels: number | null;
+  readonly message: string | null;
+}
+
+export interface VideoDeepQualityResult {
+  readonly kind: "video";
+  readonly status: "complete" | "not-checked" | "error";
+  readonly method: "Browser-decoded sampled-frame analysis";
+  readonly sampledFrames: number;
+  readonly sampleIntervalSeconds: number | null;
+  readonly blackRanges: readonly DeepQualityRange[];
+  readonly repeatedRanges: readonly DeepQualityRange[];
+  readonly analysedDurationSeconds: number | null;
+  readonly message: string | null;
+}
+
+export type DeepQualityResult = AudioDeepQualityResult | VideoDeepQualityResult;
+
 export interface AssetRecord {
   readonly id: string;
   readonly file: File;
@@ -27,6 +63,7 @@ export interface AssetRecord {
   readonly metadata: MediaMetadata;
   readonly inspectionState: InspectionState;
   readonly inspectionMessage: string | null;
+  readonly deepQuality?: DeepQualityResult | null;
 }
 
 export interface DeliverableSlot {
@@ -42,6 +79,9 @@ export interface DeliverableSlot {
   readonly videoCodec: string | null;
   readonly minBitRateBps: number | null;
   readonly minFrameRate: number | null;
+  readonly targetIntegratedLufs?: number | null;
+  readonly loudnessToleranceLufs?: number | null;
+  readonly maxSamplePeakDbfs?: number | null;
 }
 
 export interface CampaignManifest {
@@ -59,7 +99,12 @@ export type AuditCode =
   | "UNVERIFIED_DURATION" | "VIDEO_CODEC" | "UNVERIFIED_VIDEO_CODEC"
   | "MIN_BIT_RATE" | "UNVERIFIED_BIT_RATE" | "MIN_FRAME_RATE"
   | "UNVERIFIED_FRAME_RATE" | "INVALID_ASPECT_RATIO" | "INVALID_DURATION_RANGE" | "UNASSIGNED" | "POSSIBLE_DUPLICATE"
-  | "INSPECTION_ERROR" | "INSPECTION_INCOMPLETE";
+  | "INSPECTION_ERROR" | "INSPECTION_INCOMPLETE"
+  | "DEEP_QC_NOT_CHECKED" | "AUDIO_SAMPLE_CLIPPING" | "AUDIO_SILENCE"
+  | "VIDEO_POSSIBLE_BLACK_FRAMES" | "VIDEO_POSSIBLE_FREEZE"
+  | "UNVERIFIED_AUDIO_LOUDNESS" | "AUDIO_LOUDNESS_OUT_OF_RANGE"
+  | "UNVERIFIED_SAMPLE_PEAK" | "SAMPLE_PEAK_LIMIT"
+  | "AUDIO_LOUDNESS_MEASURED" | "VIDEO_FRAME_SAMPLE_COMPLETE";
 
 export interface AuditFinding {
   readonly id: string;

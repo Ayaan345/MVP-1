@@ -165,8 +165,8 @@ export function useCloudWorkspace(): CloudWorkspaceController {
         options: {
           emailRedirectTo: redirectTo,
           data: {
-            legal_terms_version: "1.0",
-            legal_privacy_version: "1.0",
+            legal_terms_version: "1.1",
+            legal_privacy_version: "1.1",
             legal_accepted_at: new Date().toISOString(),
           },
         },

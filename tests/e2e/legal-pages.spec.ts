@@ -13,7 +13,7 @@ test.describe("public pricing and legal pages", () => {
     await page.goto("/terms.html");
     await expect(page.getByRole("heading", { name: /terms of service/i })).toBeVisible();
     await expect(page.getByRole("heading", { name: /what the service does/i })).toBeVisible();
-    await expect(page.getByText(/not a malware scanner/i)).toBeVisible();
+    await expect(page.getByText(/not a file-safety gateway/i)).toBeVisible();
     await expect(page.getByText(/mandatory consumer protections/i)).toBeVisible();
   });
 

@@ -13,6 +13,7 @@ import {
   type MediaKind,
 } from "../../domain/types";
 import { MediaInspector } from "../../infrastructure/media/MediaInspector";
+import { scanAudioDeep, scanVideoDeep } from "../../infrastructure/media/deep-quality";
 
 
 export interface InspectionProgress {
@@ -32,6 +33,8 @@ export interface ProjectController {
   readonly error: string | null;
   readonly audit: ReturnType<typeof auditPackage>;
   readonly matchSuggestions: readonly MatchSuggestion[];
+  readonly deepScanningAssetId: string | null;
+  readonly runDeepQuality: (assetId: string) => Promise<void>;
   readonly addFiles: (files: FileList | readonly File[]) => Promise<void>;
   readonly clearFiles: () => void;
   readonly cancelInspection: () => void;
@@ -62,7 +65,10 @@ export function useProject(): ProjectController {
   const [assignments, setAssignments] = useState<Readonly<Record<string, string>>>({});
   const [progress, setProgress] = useState<InspectionProgress>(IDLE_PROGRESS);
   const [error, setError] = useState<string | null>(null);
+  const [deepScanningAssetId, setDeepScanningAssetId] = useState<string | null>(null);
   const inspectorRef = useRef<MediaInspector | null>(null);
+  const deepScanAbortRef = useRef<AbortController | null>(null);
+  const deepScanBusyRef = useRef(false);
   const generationRef = useRef(0);
   const busyRef = useRef(false);
 
@@ -71,6 +77,7 @@ export function useProject(): ProjectController {
     inspectorRef.current = inspector;
     return () => {
       generationRef.current += 1;
+      deepScanAbortRef.current?.abort();
       inspector.dispose("Project view unmounted.");
       inspectorRef.current = null;
     };
@@ -172,6 +179,7 @@ export function useProject(): ProjectController {
           metadata,
           inspectionState,
           inspectionMessage,
+          deepQuality: null,
         };
         setAssets((current) => [...current, asset]);
         setProgress({
@@ -191,7 +199,74 @@ export function useProject(): ProjectController {
     }
   }, [assets.length]);
 
+  const runDeepQuality = useCallback(async (assetId: string): Promise<void> => {
+    if (deepScanBusyRef.current || busyRef.current) {
+      setError("Finish the current inspection before starting another deep media scan.");
+      return;
+    }
+    const asset = assets.find((candidate) => candidate.id === assetId);
+    if (!asset || (asset.kind !== "audio" && asset.kind !== "video")) return;
+
+    const controller = new AbortController();
+    deepScanAbortRef.current = controller;
+    deepScanBusyRef.current = true;
+    setDeepScanningAssetId(assetId);
+    setError(null);
+
+    try {
+      const result = asset.kind === "audio"
+        ? await scanAudioDeep(asset.file, controller.signal, asset.metadata.durationSeconds, asset.metadata.sampleRateHz, asset.metadata.audioChannels)
+        : await scanVideoDeep(asset.file, controller.signal);
+      setAssets((current) => current.map((candidate) =>
+        candidate.id === assetId ? { ...candidate, deepQuality: result } : candidate,
+      ));
+    } catch (scanError) {
+      if (!(scanError instanceof DOMException && scanError.name === "AbortError")) {
+        const message = scanError instanceof Error ? scanError.message : "Deep media scan failed.";
+        const errorResult = asset.kind === "audio"
+          ? {
+              kind: "audio" as const,
+              status: "error" as const,
+              method: "BS.1770-style K-weighted gated estimate (browser implementation)" as const,
+              integratedLufs: null,
+              maxMomentaryLufs: null,
+              maxShortTermLufs: null,
+              samplePeakDbfs: null,
+              clippedSampleCount: 0,
+              clippedSampleFraction: 0,
+              silentDurationSeconds: 0,
+              analysedDurationSeconds: 0,
+              sampleRateHz: null,
+              channels: null,
+              message,
+            }
+          : {
+              kind: "video" as const,
+              status: "error" as const,
+              method: "Browser-decoded sampled-frame analysis" as const,
+              sampledFrames: 0,
+              sampleIntervalSeconds: null,
+              blackRanges: [],
+              repeatedRanges: [],
+              analysedDurationSeconds: null,
+              message,
+            };
+        setAssets((current) => current.map((candidate) =>
+          candidate.id === assetId ? { ...candidate, deepQuality: errorResult } : candidate,
+        ));
+      }
+    } finally {
+      if (deepScanAbortRef.current === controller) deepScanAbortRef.current = null;
+      deepScanBusyRef.current = false;
+      setDeepScanningAssetId(null);
+    }
+  }, [assets]);
+
   const clearFiles = useCallback(() => {
+    deepScanAbortRef.current?.abort();
+    deepScanAbortRef.current = null;
+    deepScanBusyRef.current = false;
+    setDeepScanningAssetId(null);
     generationRef.current += 1;
     busyRef.current = false;
     inspectorRef.current?.dispose();
@@ -214,13 +289,19 @@ export function useProject(): ProjectController {
   }, []);
 
   const removeAsset = useCallback((assetId: string) => {
+    if (deepScanningAssetId === assetId) {
+      deepScanAbortRef.current?.abort();
+      deepScanAbortRef.current = null;
+      deepScanBusyRef.current = false;
+      setDeepScanningAssetId(null);
+    }
     setAssets((current) => current.filter((asset) => asset.id !== assetId));
     setAssignments((current) => {
       const next = { ...current };
       delete next[assetId];
       return next;
     });
-  }, []);
+  }, [deepScanningAssetId]);
 
   const assignAsset = useCallback((assetId: string, slotId: string) => {
     setAssignments((current) => {
@@ -315,6 +396,8 @@ export function useProject(): ProjectController {
     error,
     audit,
     matchSuggestions,
+    deepScanningAssetId,
+    runDeepQuality,
     addFiles,
     clearFiles,
     cancelInspection,

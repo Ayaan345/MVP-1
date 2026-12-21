@@ -95,6 +95,10 @@ function normalizeSlot(value: unknown, index: number, issues: ValidationIssue[])
   );
   const minBitRateBps = parseBoundedNumber(value.minBitRateBps, path + ".minBitRateBps", issues, 1);
   const minFrameRate = parseBoundedNumber(value.minFrameRate, path + ".minFrameRate", issues, 0.1, 240);
+  const targetIntegratedLufs = parseBoundedNumber(value.targetIntegratedLufs, path + ".targetIntegratedLufs", issues, -60, 0);
+  const parsedLoudnessTolerance = parseBoundedNumber(value.loudnessToleranceLufs, path + ".loudnessToleranceLufs", issues, 0, 12);
+  const loudnessToleranceLufs = targetIntegratedLufs === null ? null : parsedLoudnessTolerance ?? 1;
+  const maxSamplePeakDbfs = parseBoundedNumber(value.maxSamplePeakDbfs, path + ".maxSamplePeakDbfs", issues, -60, 0);
   let videoCodec: string | null = null;
 
   if (value.videoCodec !== null && value.videoCodec !== undefined && value.videoCodec !== "") {
@@ -103,6 +107,10 @@ function normalizeSlot(value: unknown, index: number, issues: ValidationIssue[])
     } else {
       videoCodec = value.videoCodec.trim().slice(0, 80) || null;
     }
+  }
+
+  if (kind !== "audio" && (targetIntegratedLufs !== null || maxSamplePeakDbfs !== null)) {
+    issues.push({ path, message: "Audio loudness and sample-peak limits can only be configured on audio slots." });
   }
 
   if (minDurationSeconds !== null && maxDurationSeconds !== null && minDurationSeconds > maxDurationSeconds) {
@@ -136,6 +144,9 @@ function normalizeSlot(value: unknown, index: number, issues: ValidationIssue[])
     videoCodec,
     minBitRateBps,
     minFrameRate,
+    targetIntegratedLufs,
+    loudnessToleranceLufs,
+    maxSamplePeakDbfs,
   };
 }
 
@@ -182,6 +193,9 @@ export function createAspectRatioTemplate(ratio: AdAspectRatio): CampaignManifes
       videoCodec: null,
       minBitRateBps: null,
       minFrameRate: null,
+      targetIntegratedLufs: null,
+      loudnessToleranceLufs: null,
+      maxSamplePeakDbfs: null,
     }],
   };
 }
@@ -198,6 +212,9 @@ export function createSampleManifest(): CampaignManifest {
     videoCodec: null,
     minBitRateBps: null,
     minFrameRate: null,
+    targetIntegratedLufs: null,
+    loudnessToleranceLufs: null,
+    maxSamplePeakDbfs: null,
   };
 
   return {
@@ -228,6 +245,9 @@ export function createSampleManifest(): CampaignManifest {
         videoCodec: null,
         minBitRateBps: null,
         minFrameRate: null,
+        targetIntegratedLufs: null,
+        loudnessToleranceLufs: null,
+        maxSamplePeakDbfs: null,
       },
       {
         id: "captions",
@@ -242,6 +262,9 @@ export function createSampleManifest(): CampaignManifest {
         videoCodec: null,
         minBitRateBps: null,
         minFrameRate: null,
+        targetIntegratedLufs: null,
+        loudnessToleranceLufs: null,
+        maxSamplePeakDbfs: null,
       },
     ],
   };

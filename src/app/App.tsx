@@ -3,6 +3,7 @@ import { AssetTable } from "./components/AssetTable";
 import { CloudWorkspace } from "./components/CloudWorkspace";
 import { AuditReport } from "./components/AuditReport";
 import { DropZone } from "./components/DropZone";
+import { CloudFileConnectors } from "./components/CloudFileConnectors";
 import { ManifestEditor } from "./components/ManifestEditor";
 import { useProject } from "./hooks/useProject";
 import { createAspectRatioTemplate, createEmptyManifest, serializeManifest, type AdAspectRatio } from "../domain/manifest";
@@ -198,6 +199,7 @@ export default function App() {
           onClear={handleClearFiles}
           onCancel={project.cancelInspection}
         />
+        <CloudFileConnectors disabled={project.progress.active} onFiles={handleFiles} />
 
         <section className="work-section" aria-labelledby="inventory-title">
           <div className="section-heading inventory-heading">
@@ -215,6 +217,8 @@ export default function App() {
               suggestions={project.matchSuggestions}
               onAssign={(assetId, slotId) => { project.assignAsset(assetId, slotId); setShowAudit(false); }}
               onRemove={(assetId) => { project.removeAsset(assetId); setShowAudit(false); }}
+              onDeepScan={(assetId) => { void project.runDeepQuality(assetId); setShowAudit(false); }}
+              deepScanningAssetId={project.deepScanningAssetId}
             />
             <div className="inventory-footer">
               <span>Suggestions use filename terms and media type only. Nothing is assigned until you accept it.</span>

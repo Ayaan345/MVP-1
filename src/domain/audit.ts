@@ -228,6 +228,103 @@ export function auditPackage(
     return { slot, matchedAssets, expectedCount, actualCount: matchedAssets.length };
   });
 
+  for (const asset of assets) {
+    const deep = asset.deepQuality;
+    const assignedSlot = manifest.slots.find((slot) => assignments[asset.id] === slot.id) ?? null;
+    if (deep && deep.status !== "complete") {
+      addFinding(
+        findings,
+        "warning",
+        "DEEP_QC_NOT_CHECKED",
+        assignedSlot,
+        asset,
+        deep.message ?? "Deep quality inspection did not complete. Do not treat this asset as deeply checked.",
+      );
+    } else if (deep?.kind === "audio" && deep.status === "complete") {
+      if (deep.integratedLufs !== null) {
+        addFinding(findings, "info", "AUDIO_LOUDNESS_MEASURED", assignedSlot, asset,
+          "Integrated loudness estimate: " + deep.integratedLufs.toFixed(1) + " LUFS; max momentary: " +
+            (deep.maxMomentaryLufs === null ? "unavailable" : deep.maxMomentaryLufs.toFixed(1) + " LUFS") +
+            "; max short-term: " + (deep.maxShortTermLufs === null ? "unavailable" : deep.maxShortTermLufs.toFixed(1) + " LUFS") +
+            "; sample peak: " + (deep.samplePeakDbfs === null ? "unavailable" : deep.samplePeakDbfs.toFixed(2) + " dBFS") +
+            ". Sample peak is not true peak; inspect the original file before broadcast-critical delivery.");
+      }
+      const audioSlot = assignedSlot?.kind === "audio" ? assignedSlot : null;
+      if (audioSlot?.targetIntegratedLufs !== null && audioSlot?.targetIntegratedLufs !== undefined) {
+        if (deep.integratedLufs === null) {
+          addFinding(findings, "warning", "UNVERIFIED_AUDIO_LOUDNESS", audioSlot, asset,
+            "The brief specifies " + audioSlot.targetIntegratedLufs.toFixed(1) + " LUFS, but integrated loudness was not measurable for this file.");
+        } else {
+          const tolerance = audioSlot.loudnessToleranceLufs ?? 1;
+          if (Math.abs(deep.integratedLufs - audioSlot.targetIntegratedLufs) > tolerance) {
+            addFinding(findings, "error", "AUDIO_LOUDNESS_OUT_OF_RANGE", audioSlot, asset,
+              "Measured " + deep.integratedLufs.toFixed(1) + " LUFS; brief target is " +
+                audioSlot.targetIntegratedLufs.toFixed(1) + " ± " + tolerance.toFixed(1) + " LU.");
+          }
+        }
+      }
+      if (audioSlot?.maxSamplePeakDbfs !== null && audioSlot?.maxSamplePeakDbfs !== undefined) {
+        if (deep.samplePeakDbfs === null) {
+          addFinding(findings, "warning", "UNVERIFIED_SAMPLE_PEAK", audioSlot, asset,
+            "The brief specifies a maximum sample peak of " + audioSlot.maxSamplePeakDbfs.toFixed(1) + " dBFS, but sample peak was unavailable.");
+        } else if (deep.samplePeakDbfs > audioSlot.maxSamplePeakDbfs) {
+          addFinding(findings, "error", "SAMPLE_PEAK_LIMIT", audioSlot, asset,
+            "Measured sample peak " + deep.samplePeakDbfs.toFixed(2) + " dBFS exceeds the brief maximum of " +
+              audioSlot.maxSamplePeakDbfs.toFixed(1) + " dBFS.");
+        }
+      }
+      if (deep.clippedSampleFraction >= 0.001) {
+        addFinding(
+          findings,
+          "warning",
+          "AUDIO_SAMPLE_CLIPPING",
+          assignedSlot,
+          asset,
+          deep.clippedSampleCount + " samples reached or exceeded -0.009 dBFS (" +
+            (deep.clippedSampleFraction * 100).toFixed(3) +
+            "%). This is a review signal, not proof of audible distortion.",
+        );
+      }
+      if (deep.silentDurationSeconds >= 1) {
+        addFinding(
+          findings,
+          "warning",
+          "AUDIO_SILENCE",
+          assignedSlot,
+          asset,
+          deep.silentDurationSeconds.toFixed(1) + " seconds were below the -60 dBFS silence heuristic. Confirm intentional pauses and dead air.",
+        );
+      }
+    } else if (deep?.kind === "video" && deep.status === "complete") {
+      addFinding(findings, "info", "VIDEO_FRAME_SAMPLE_COMPLETE", assignedSlot, asset,
+        "Sampled " + deep.sampledFrames + " frames at approximately " +
+          (deep.sampleIntervalSeconds === null ? "an unknown interval" : deep.sampleIntervalSeconds.toFixed(2) + " s") +
+          ". This is a heuristic sample, not exhaustive frame-by-frame certification.");
+      for (const range of deep.blackRanges) {
+        addFinding(
+          findings,
+          "warning",
+          "VIDEO_POSSIBLE_BLACK_FRAMES",
+          assignedSlot,
+          asset,
+          "Possible black interval " + range.startSeconds.toFixed(2) + "–" + range.endSeconds.toFixed(2) +
+            " s. Confirm whether it is an intentional transition or end card.",
+        );
+      }
+      for (const range of deep.repeatedRanges) {
+        addFinding(
+          findings,
+          "warning",
+          "VIDEO_POSSIBLE_FREEZE",
+          assignedSlot,
+          asset,
+          "Near-identical sampled frames from " + range.startSeconds.toFixed(2) + "–" + range.endSeconds.toFixed(2) +
+            " s. A static shot can be intentional; review the timecode.",
+        );
+      }
+    }
+  }
+
   const seenDuplicates = new Map<string, AssetRecord>();
   for (const asset of assets) {
     if (!assignments[asset.id]) {
