@@ -67,3 +67,12 @@ The product remains a high-risk market hypothesis and has no validated paying us
 ## Validation and market testing
 
 This is a narrow, local-first campaign handoff utility. The interview script, trial timing protocol, visible one-campaign pilot price and go/pivot/kill thresholds are in [the 60-day validation plan](docs/60-DAY-VALIDATION-PLAN.md). A transparent one-page pilot offer is at [`/offer.html`](public/offer.html). Shared workspaces, billing, creator management and broad media-QC expansion are deliberately deferred until repeat usage and paid pilots justify them.
+
+
+## Public pages
+
+- [Pricing](public/pricing.html) — one-campaign pilot price test and future plan status.
+- [Terms of Service](public/terms.html)
+- [Privacy Policy](public/privacy.html)
+- [Refund Policy](public/refunds.html)
+- [Legal launch review](docs/LEGAL-LAUNCH-REVIEW.md) — required provider identity/contact, data-retention and counsel-review blockers before accepting payment.
