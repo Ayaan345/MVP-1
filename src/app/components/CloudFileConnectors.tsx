@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { MAX_ASSET_FILE_BYTES } from "../../domain/intake";
 
 interface CloudFileConnectorsProps {
@@ -34,7 +34,7 @@ interface GooglePickerBuilder {
   setOAuthToken: (token: string) => GooglePickerBuilder;
   setDeveloperKey: (key: string) => GooglePickerBuilder;
   setAppId: (appId: string) => GooglePickerBuilder;
-  setMimeTypes: (mimeTypes: string) => GooglePickerBuilder;
+  setSelectableMimeTypes: (mimeTypes: string) => GooglePickerBuilder;
   setCallback: (callback: (response: GooglePickerResponse) => void) => GooglePickerBuilder;
   build: () => { setVisible: (visible: boolean) => void };
 }
@@ -110,6 +110,7 @@ const MEDIA_EXTENSIONS = [
 let googleApiScript: Promise<void> | null = null;
 let googlePickerScript: Promise<void> | null = null;
 let dropboxScript: Promise<void> | null = null;
+let googlePickerInit: Promise<void> | null = null;
 
 function loadScript(id: string, src: string): Promise<void> {
   const existing = document.getElementById(id) as HTMLScriptElement | null;
@@ -140,23 +141,64 @@ function loadScript(id: string, src: string): Promise<void> {
   });
 }
 
-async function loadGooglePicker(): Promise<void> {
-  googleApiScript ??= loadScript("reelmanifest-google-api", "https://apis.google.com/js/api.js");
-  googlePickerScript ??= loadScript("reelmanifest-google-identity", "https://accounts.google.com/gsi/client");
-  await Promise.all([googleApiScript, googlePickerScript]);
+function loadGooglePicker(): Promise<void> {
+  if (!googlePickerInit) {
+    googlePickerInit = (async () => {
+      googleApiScript ??= loadScript("reelmanifest-google-api", "https://apis.google.com/js/api.js");
+      googlePickerScript ??= loadScript("reelmanifest-google-identity", "https://accounts.google.com/gsi/client");
+      await Promise.all([googleApiScript, googlePickerScript]);
 
-  if (!window.gapi) throw new Error("Google API loader did not initialise.");
-  await new Promise<void>((resolve, reject) => {
-    window.gapi?.load("picker", {
-      callback: resolve,
-      onerror: () => reject(new Error("Google Picker could not initialise.")),
-      timeout: 15_000,
+      if (!window.gapi) throw new Error("Google API loader did not initialise.");
+      await new Promise<void>((resolve, reject) => {
+        window.gapi?.load("picker", {
+          callback: resolve,
+          onerror: () => reject(new Error("Google Picker could not initialise.")),
+          timeout: 15_000,
+        });
+      });
+
+      if (!window.google?.picker || !window.google.accounts?.oauth2) {
+        throw new Error("Google Picker or Google Identity Services is unavailable.");
+      }
+    })().catch((error: unknown) => {
+      googlePickerInit = null;
+      throw error;
     });
-  });
-
-  if (!window.google?.picker || !window.google.accounts?.oauth2) {
-    throw new Error("Google Picker or Google Identity Services is unavailable.");
   }
+  return googlePickerInit;
+}
+
+function loadDropboxChooser(): Promise<void> {
+  if (!DROPBOX_APP_KEY) return Promise.reject(new Error("Dropbox is not configured."));
+  if (!dropboxScript) {
+    dropboxScript = new Promise<void>((resolve, reject) => {
+      const existing = document.getElementById("dropboxjs") as HTMLScriptElement | null;
+      const script = existing ?? document.createElement("script");
+      script.id = "dropboxjs";
+      script.src = "https://www.dropbox.com/static/api/2/dropins.js";
+      script.async = true;
+      script.defer = true;
+      script.dataset.appKey = DROPBOX_APP_KEY;
+
+      if (window.Dropbox) {
+        resolve();
+        return;
+      }
+
+      script.addEventListener("load", () => resolve(), { once: true });
+      script.addEventListener("error", () => {
+        dropboxScript = null;
+        script.remove();
+        reject(new Error("Dropbox Chooser could not initialise. Check the app key, allowed domain and content-security policy."));
+      }, { once: true });
+
+      if (!existing) document.head.append(script);
+    });
+  }
+
+  return dropboxScript.then(() => {
+    if (!window.Dropbox) throw new Error("Dropbox Chooser did not initialise.");
+  });
 }
 
 function requestGoogleAccessToken(): Promise<string> {
@@ -205,57 +247,49 @@ async function fetchGoogleDriveFile(document: GooglePickerDocument, accessToken:
   return new File([blob], document.name, { type: document.mimeType || blob.type || "application/octet-stream", lastModified: Date.now() });
 }
 
-async function selectGoogleDriveFiles(): Promise<File[]> {
+function selectGoogleDriveFiles(): Promise<File[]> {
   if (!GOOGLE_API_KEY || !GOOGLE_CLIENT_ID || !GOOGLE_APP_ID) {
-    throw new Error("Google Drive is not configured yet. Add the Google Picker API key, OAuth client ID and Google Cloud project number to the Vercel environment.");
+    return Promise.reject(new Error("Google Drive is not configured. Add the Google Picker API key, OAuth client ID and Google Cloud project number."));
   }
-
-  await loadGooglePicker();
-  const token = await requestGoogleAccessToken();
   const picker = window.google?.picker;
-  if (!picker) throw new Error("Google Picker is unavailable.");
-
-  const documents = await new Promise<readonly GooglePickerDocument[]>((resolve, reject) => {
-    const builder = new picker.PickerBuilder()
-      .addView(picker.ViewId.DOCS)
-      .enableFeature(picker.Feature.MULTISELECT_ENABLED)
-      .setOAuthToken(token)
-      .setDeveloperKey(GOOGLE_API_KEY)
-      .setAppId(GOOGLE_APP_ID)
-      .setMimeTypes("video/*,image/*,audio/*,text/plain")
-      .setCallback((response) => {
-        if (response.action === picker.Action.CANCEL) {
-          resolve([]);
-        } else if (response.action === picker.Action.PICKED) {
-          resolve(response.docs ?? []);
-        }
-      });
-    builder.build().setVisible(true);
-  });
-
-  const files: File[] = [];
-  const errors: string[] = [];
-  for (const document of documents) {
-    try {
-      files.push(await fetchGoogleDriveFile(document, token));
-    } catch (error) {
-      errors.push(error instanceof Error ? error.message : "Google Drive import failed.");
-    }
+  if (!picker || !window.google?.accounts?.oauth2) {
+    return Promise.reject(new Error("Google Picker is still loading. Try again when its button is enabled."));
   }
 
-  if (files.length === 0 && errors.length > 0) throw new Error(errors.join(" "));
-  if (errors.length > 0) throw new Error(files.length + " file(s) imported; " + errors.join(" "));
-  return files;
-}
+  // Request the OAuth popup synchronously from the click handler. Awaiting SDK
+  // initialization here would lose browser user activation and may block the popup.
+  const accessToken = requestGoogleAccessToken();
+  return accessToken.then(async (token) => {
+    const documents = await new Promise<readonly GooglePickerDocument[]>((resolve, reject) => {
+      const builder = new picker.PickerBuilder()
+        .addView(picker.ViewId.DOCS)
+        .enableFeature(picker.Feature.MULTISELECT_ENABLED)
+        .setOAuthToken(token)
+        .setDeveloperKey(GOOGLE_API_KEY)
+        .setAppId(GOOGLE_APP_ID)
+        .setSelectableMimeTypes("video/mp4,video/quicktime,video/webm,video/x-matroska,image/png,image/jpeg,image/webp,image/gif,audio/mpeg,audio/wav,audio/mp4,audio/aac,audio/flac,audio/ogg,text/plain")
+        .setCallback((response) => {
+          if (response.action === picker.Action.CANCEL) resolve([]);
+          else if (response.action === picker.Action.PICKED) resolve(response.docs ?? []);
+          else reject(new Error("Google Picker returned an unrecognised response."));
+        });
+      builder.build().setVisible(true);
+    });
 
-async function loadDropboxChooser(): Promise<void> {
-  if (!DROPBOX_APP_KEY) throw new Error("Dropbox is not configured yet. Add VITE_DROPBOX_APP_KEY to the Vercel environment.");
-  dropboxScript ??= loadScript(
-    "reelmanifest-dropbox-chooser",
-    "https://www.dropbox.com/static/api/2/dropins.js?no_redirect=1",
-  );
-  await dropboxScript;
-  if (!window.Dropbox) throw new Error("Dropbox Chooser did not initialise.");
+    const files: File[] = [];
+    const errors: string[] = [];
+    for (const document of documents) {
+      try {
+        files.push(await fetchGoogleDriveFile(document, token));
+      } catch (error) {
+        errors.push(error instanceof Error ? error.message : "Google Drive import failed.");
+      }
+    }
+
+    if (files.length === 0 && errors.length > 0) throw new Error(errors.join(" "));
+    if (errors.length > 0) throw new Error(files.length + " file(s) were fetched; some selected files could not be imported: " + errors.join(" "));
+    return files;
+  });
 }
 
 async function fetchDropboxFile(file: DropboxFile): Promise<File> {
@@ -281,10 +315,13 @@ async function fetchDropboxFile(file: DropboxFile): Promise<File> {
   return new File([blob], file.name, { type: blob.type || "application/octet-stream", lastModified: Date.now() });
 }
 
-async function selectDropboxFiles(): Promise<File[]> {
-  await loadDropboxChooser();
+function selectDropboxFiles(): Promise<File[]> {
+  const dropbox = window.Dropbox;
+  if (!dropbox) return Promise.reject(new Error("Dropbox Chooser is still loading. Try again when its button is enabled."));
+
+  // Dropbox.choose must be called directly from a user-triggered click.
   return new Promise((resolve, reject) => {
-    window.Dropbox?.choose({
+    dropbox.choose({
       linkType: "direct",
       multiselect: true,
       extensions: [...MEDIA_EXTENSIONS],
@@ -301,8 +338,32 @@ async function selectDropboxFiles(): Promise<File[]> {
 
 export function CloudFileConnectors(props: CloudFileConnectorsProps) {
   const [busy, setBusy] = useState<"drive" | "dropbox" | null>(null);
+  const [googleReady, setGoogleReady] = useState(false);
+  const [dropboxReady, setDropboxReady] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+
+  const googleConfigured = GOOGLE_API_KEY.length > 0 && GOOGLE_CLIENT_ID.length > 0 && GOOGLE_APP_ID.length > 0;
+  const dropboxConfigured = DROPBOX_APP_KEY.length > 0;
+
+  useEffect(() => {
+    let active = true;
+    if (googleConfigured) {
+      void loadGooglePicker()
+        .then(() => { if (active) setGoogleReady(true); })
+        .catch((loadError: unknown) => {
+          if (active) setError(loadError instanceof Error ? loadError.message : "Google Picker failed to initialise.");
+        });
+    }
+    if (dropboxConfigured) {
+      void loadDropboxChooser()
+        .then(() => { if (active) setDropboxReady(true); })
+        .catch((loadError: unknown) => {
+          if (active) setError(loadError instanceof Error ? loadError.message : "Dropbox Chooser failed to initialise.");
+        });
+    }
+    return () => { active = false; };
+  }, [googleConfigured, dropboxConfigured]);
 
   async function importFrom(source: "drive" | "dropbox"): Promise<void> {
     if (props.disabled || busy) return;
@@ -310,7 +371,7 @@ export function CloudFileConnectors(props: CloudFileConnectorsProps) {
     setNotice(null);
     setError(null);
     try {
-      const files = source === "drive" ? await selectGoogleDriveFiles() : await selectDropboxFiles();
+      const files = source === "drive" ? await selectGoogleDriveFiles() : selectDropboxFiles();
       if (files.length === 0) {
         setNotice("No files selected.");
         return;
@@ -324,30 +385,27 @@ export function CloudFileConnectors(props: CloudFileConnectorsProps) {
     }
   }
 
-  const googleConfigured = GOOGLE_API_KEY.length > 0 && GOOGLE_CLIENT_ID.length > 0 && GOOGLE_APP_ID.length > 0;
-  const dropboxConfigured = DROPBOX_APP_KEY.length > 0;
-
   return (
     <section className="cloud-file-connectors" aria-labelledby="cloud-connectors-title">
-      <div>
+      <div className="cloud-file-copy">
         <span className="section-index">OPTIONAL / SOURCE CONNECTORS</span>
         <h3 id="cloud-connectors-title">Bring files from a cloud drive</h3>
-        <p>Choose exact files from your own Drive or Dropbox. The browser fetches them directly into the local inspection queue; ReelManifest does not proxy or store your media.</p>
+        <p>Choose exact files from your own Drive or Dropbox. The browser fetches selected bytes directly into local inspection; ReelManifest does not proxy or store the media.</p>
       </div>
       <div className="cloud-file-actions">
-        <button className="button button-subtle" type="button" disabled={props.disabled || busy !== null || !googleConfigured}
+        <button className="button button-subtle" type="button" disabled={props.disabled || busy !== null || !googleConfigured || !googleReady}
           onClick={() => void importFrom("drive")}>
-          {busy === "drive" ? "Opening Google Drive…" : "Choose from Google Drive"}
+          {busy === "drive" ? "Opening Google Drive…" : googleConfigured && !googleReady ? "Loading Google Drive…" : "Choose from Google Drive"}
         </button>
-        <button className="button button-subtle" type="button" disabled={props.disabled || busy !== null || !dropboxConfigured}
+        <button className="button button-subtle" type="button" disabled={props.disabled || busy !== null || !dropboxConfigured || !dropboxReady}
           onClick={() => void importFrom("dropbox")}>
-          {busy === "dropbox" ? "Opening Dropbox…" : "Choose from Dropbox"}
+          {busy === "dropbox" ? "Opening Dropbox…" : dropboxConfigured && !dropboxReady ? "Loading Dropbox…" : "Choose from Dropbox"}
         </button>
       </div>
       {(!googleConfigured || !dropboxConfigured) && (
         <p className="cloud-connector-hint">
-          {!googleConfigured && "Google Drive needs its Picker API key, OAuth client ID and project number. "}
-          {!dropboxConfigured && "Dropbox needs a Chooser app key. "}
+          {!googleConfigured && "Google Drive requires its Picker API key, OAuth client ID and project number. "}
+          {!dropboxConfigured && "Dropbox requires a Chooser app key. "}
           Local file selection remains available.
         </p>
       )}
