@@ -145,6 +145,83 @@ describe("auditPackage", () => {
     expect(result.findings.some((finding) => finding.code === "INSPECTION_INCOMPLETE")).toBe(true);
   });
 
+  it("adds audio deep-QC sample clipping and silence as review findings", () => {
+    const audioSlot = {
+      ...videoSlot,
+      kind: "audio" as const,
+      aspectRatio: null,
+      minWidth: null,
+      minHeight: null,
+      minDurationSeconds: null,
+      maxDurationSeconds: null,
+      videoCodec: null,
+      minBitRateBps: null,
+      minFrameRate: null,
+    };
+    const media = makeAsset({
+      kind: "audio",
+      name: "voiceover.wav",
+      metadata: { ...EMPTY_METADATA, audioCodec: "PCM", audioChannels: 2, sampleRateHz: 48000 },
+      deepQuality: {
+        kind: "audio",
+        status: "complete",
+        method: "BS.1770-style K-weighted gated estimate (browser implementation)",
+        integratedLufs: -10.2,
+        samplePeakDbfs: -0.01,
+        clippedSampleCount: 1200,
+        clippedSampleFraction: 0.002,
+        silentDurationSeconds: 1.7,
+        analysedDurationSeconds: 12,
+        sampleRateHz: 48000,
+        channels: 2,
+        message: "Browser-decoded estimate.",
+      },
+    });
+    const result = auditPackage(manifestWithSlot(audioSlot), [media], { [media.id]: audioSlot.id });
+    expect(result.findings.map((finding) => finding.code)).toContain("AUDIO_SAMPLE_CLIPPING");
+    expect(result.findings.map((finding) => finding.code)).toContain("AUDIO_SILENCE");
+    expect(result.status).toBe("review");
+  });
+
+  it("adds sampled black and repeated-frame intervals as review findings", () => {
+    const media = makeAsset({
+      deepQuality: {
+        kind: "video",
+        status: "complete",
+        method: "Browser-decoded sampled-frame analysis",
+        sampledFrames: 120,
+        sampleIntervalSeconds: 0.5,
+        blackRanges: [{ startSeconds: 4, endSeconds: 5 }],
+        repeatedRanges: [{ startSeconds: 12, endSeconds: 15 }],
+        analysedDurationSeconds: 60,
+        message: "Static scenes may be intentional.",
+      },
+    });
+    const result = auditPackage(manifestWithSlot(videoSlot), [media], { [media.id]: videoSlot.id });
+    expect(result.findings.map((finding) => finding.code)).toContain("VIDEO_POSSIBLE_BLACK_FRAMES");
+    expect(result.findings.map((finding) => finding.code)).toContain("VIDEO_POSSIBLE_FREEZE");
+    expect(result.status).toBe("review");
+  });
+
+  it("never treats unsupported deep QC as a pass", () => {
+    const media = makeAsset({
+      deepQuality: {
+        kind: "video",
+        status: "not-checked",
+        method: "Browser-decoded sampled-frame analysis",
+        sampledFrames: 0,
+        sampleIntervalSeconds: null,
+        blackRanges: [],
+        repeatedRanges: [],
+        analysedDurationSeconds: null,
+        message: "Codec is unsupported by browser decoding.",
+      },
+    });
+    const result = auditPackage(manifestWithSlot(videoSlot), [media], { [media.id]: videoSlot.id });
+    expect(result.findings.map((finding) => finding.code)).toContain("DEEP_QC_NOT_CHECKED");
+    expect(result.status).toBe("review");
+  });
+
   it("flags files that are not assigned", () => {
     const media = makeAsset();
     const result = auditPackage(manifestWithSlot(videoSlot), [media], {});
