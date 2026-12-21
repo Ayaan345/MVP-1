@@ -127,6 +127,49 @@ describe("validateManifest", () => {
     }
   });
 
+  it("accepts optional audio loudness and sample-peak constraints", () => {
+    const result = validateManifest({
+      version: 1,
+      id: "audio-campaign",
+      name: "Audio test",
+      createdAt: "2026-12-20T00:00:00.000Z",
+      slots: [{
+        id: "audio-slot",
+        name: "Voiceover",
+        kind: "audio",
+        requiredCount: 1,
+        targetIntegratedLufs: -14,
+        loudnessToleranceLufs: 1.5,
+        maxSamplePeakDbfs: -1,
+      }],
+    });
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      expect(result.value.slots[0]?.targetIntegratedLufs).toBe(-14);
+      expect(result.value.slots[0]?.loudnessToleranceLufs).toBe(1.5);
+      expect(result.value.slots[0]?.maxSamplePeakDbfs).toBe(-1);
+    }
+  });
+
+  it("defaults loudness tolerance to 1 LU when a target is provided", () => {
+    const result = validateManifest({
+      version: 1,
+      name: "Audio target",
+      slots: [{ id: "audio-slot", name: "Audio", kind: "audio", requiredCount: 1, targetIntegratedLufs: -14 }],
+    });
+    expect(result.ok).toBe(true);
+    if (result.ok) expect(result.value.slots[0]?.loudnessToleranceLufs).toBe(1);
+  });
+
+  it("rejects out-of-range audio loudness limits", () => {
+    const result = validateManifest({
+      version: 1,
+      name: "Audio target",
+      slots: [{ id: "audio-slot", name: "Audio", kind: "audio", requiredCount: 1, targetIntegratedLufs: 4 }],
+    });
+    expect(result.ok).toBe(false);
+  });
+
   it("creates editable starter manifests for common ad aspect ratios", () => {
     const specs = [
       { ratio: "9:16" as const, width: 1080, height: 1920 },
