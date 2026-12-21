@@ -228,6 +228,67 @@ export function auditPackage(
     return { slot, matchedAssets, expectedCount, actualCount: matchedAssets.length };
   });
 
+  for (const asset of assets) {
+    const deep = asset.deepQuality;
+    const assignedSlot = manifest.slots.find((slot) => assignments[asset.id] === slot.id) ?? null;
+    if (deep && deep.status !== "complete") {
+      addFinding(
+        findings,
+        "warning",
+        "DEEP_QC_NOT_CHECKED",
+        assignedSlot,
+        asset,
+        deep.message ?? "Deep quality inspection did not complete. Do not treat this asset as deeply checked.",
+      );
+    } else if (deep?.kind === "audio" && deep.status === "complete") {
+      if (deep.clippedSampleFraction >= 0.001) {
+        addFinding(
+          findings,
+          "warning",
+          "AUDIO_SAMPLE_CLIPPING",
+          assignedSlot,
+          asset,
+          deep.clippedSampleCount + " samples reached or exceeded -0.009 dBFS (" +
+            (deep.clippedSampleFraction * 100).toFixed(3) +
+            "%). This is a review signal, not proof of audible distortion.",
+        );
+      }
+      if (deep.silentDurationSeconds >= 1) {
+        addFinding(
+          findings,
+          "warning",
+          "AUDIO_SILENCE",
+          assignedSlot,
+          asset,
+          deep.silentDurationSeconds.toFixed(1) + " seconds were below the -60 dBFS silence heuristic. Confirm intentional pauses and dead air.",
+        );
+      }
+    } else if (deep?.kind === "video" && deep.status === "complete") {
+      for (const range of deep.blackRanges) {
+        addFinding(
+          findings,
+          "warning",
+          "VIDEO_POSSIBLE_BLACK_FRAMES",
+          assignedSlot,
+          asset,
+          "Possible black interval " + range.startSeconds.toFixed(2) + "–" + range.endSeconds.toFixed(2) +
+            " s. Confirm whether it is an intentional transition or end card.",
+        );
+      }
+      for (const range of deep.repeatedRanges) {
+        addFinding(
+          findings,
+          "warning",
+          "VIDEO_POSSIBLE_FREEZE",
+          assignedSlot,
+          asset,
+          "Near-identical sampled frames from " + range.startSeconds.toFixed(2) + "–" + range.endSeconds.toFixed(2) +
+            " s. A static shot can be intentional; review the timecode.",
+        );
+      }
+    }
+  }
+
   const seenDuplicates = new Map<string, AssetRecord>();
   for (const asset of assets) {
     if (!assignments[asset.id]) {
