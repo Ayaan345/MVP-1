@@ -223,37 +223,34 @@ export function useProject(): ProjectController {
     } catch (scanError) {
       if (!(scanError instanceof DOMException && scanError.name === "AbortError")) {
         const message = scanError instanceof Error ? scanError.message : "Deep media scan failed.";
-        setAssets((current) => current.map((candidate) => candidate.id === assetId
+        const errorResult = asset.kind === "audio"
           ? {
-              ...candidate,
-              deepQuality: candidate.kind === "audio"
-                ? {
-                    kind: "audio",
-                    status: "error",
-                    method: "BS.1770-style K-weighted gated estimate (browser implementation)",
-                    integratedLufs: null,
-                    samplePeakDbfs: null,
-                    clippedSampleCount: 0,
-                    clippedSampleFraction: 0,
-                    silentDurationSeconds: 0,
-                    analysedDurationSeconds: 0,
-                    sampleRateHz: null,
-                    channels: null,
-                    message,
-                  }
-                : {
-                    kind: "video",
-                    status: "error",
-                    method: "Browser-decoded sampled-frame analysis",
-                    sampledFrames: 0,
-                    sampleIntervalSeconds: null,
-                    blackRanges: [],
-                    repeatedRanges: [],
-                    analysedDurationSeconds: null,
-                    message,
-                  },
+              kind: "audio" as const,
+              status: "error" as const,
+              method: "BS.1770-style K-weighted gated estimate (browser implementation)" as const,
+              integratedLufs: null,
+              samplePeakDbfs: null,
+              clippedSampleCount: 0,
+              clippedSampleFraction: 0,
+              silentDurationSeconds: 0,
+              analysedDurationSeconds: 0,
+              sampleRateHz: null,
+              channels: null,
+              message,
             }
-          : candidate,
+          : {
+              kind: "video" as const,
+              status: "error" as const,
+              method: "Browser-decoded sampled-frame analysis" as const,
+              sampledFrames: 0,
+              sampleIntervalSeconds: null,
+              blackRanges: [],
+              repeatedRanges: [],
+              analysedDurationSeconds: null,
+              message,
+            };
+        setAssets((current) => current.map((candidate) =>
+          candidate.id === assetId ? { ...candidate, deepQuality: errorResult } : candidate,
         ));
       }
     } finally {
