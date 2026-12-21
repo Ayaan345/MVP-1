@@ -40,4 +40,19 @@ test.describe("public pricing and legal pages", () => {
     await expect(footer.getByRole("link", { name: "Privacy" })).toHaveAttribute("href", "/privacy.html");
     await expect(footer.getByRole("link", { name: "Refunds" })).toHaveAttribute("href", "/refunds.html");
   });
+  test("new account creation requires acknowledgement of the Terms and Privacy Policy", async ({ page }) => {
+    await page.goto("/");
+    const createAccountToggle = page.getByRole("button", { name: "Create an account" });
+    await expect(createAccountToggle).toBeVisible();
+    await createAccountToggle.click();
+
+    const consent = page.getByRole("checkbox");
+    await expect(consent).toBeVisible();
+    await expect(page.getByRole("link", { name: "Terms of Service" })).toHaveAttribute("href", "/terms.html");
+    await expect(page.getByRole("link", { name: "Privacy Policy" })).toHaveAttribute("href", "/privacy.html");
+    await expect(page.getByRole("button", { name: "Create account" })).toBeDisabled();
+
+    await consent.check();
+    await expect(page.getByRole("button", { name: "Create account" })).toBeEnabled();
+  });
 });
