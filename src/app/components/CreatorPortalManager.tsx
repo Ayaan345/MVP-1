@@ -130,7 +130,9 @@ function RightsEditor(props: {
   return (
     <details className="rights-editor">
       <summary>
-        Rights record · <strong>{props.initial?.status === "recorded" ? "Scope recorded" : props.initial?.status === "not_granted" ? "Not granted" : "Pending"}</strong>
+        Rights record · <strong>{props.initial?.status === "recorded" && props.initial.end_date && props.initial.end_date < new Date().toISOString().slice(0, 10)
+          ? "Expired"
+          : props.initial?.status === "recorded" ? "Scope recorded" : props.initial?.status === "not_granted" ? "Not granted" : "Pending"}</strong>
       </summary>
       <div className="rights-editor-fields">
         <label className="portal-field">
@@ -477,6 +479,15 @@ function SubmissionReview(props: {
       <a className="portal-source-link" href={props.submission.file_url} target="_blank" rel="noopener noreferrer">Open submitted file link ↗</a>
       {props.submission.notes && <p className="portal-submission-notes">{props.submission.notes}</p>}
       <p className="portal-muted">{props.submission.rights_acknowledged ? "Creator submitted a rights-authority acknowledgement." : "Creator has not acknowledged rights authority."}</p>
+      <p className={"portal-rights-warning " + (props.rights?.status === "recorded" && (!props.rights.end_date || props.rights.end_date >= new Date().toISOString().slice(0, 10)) ? "recorded" : props.rights?.status === "not_granted" ? "missing" : "pending")}>
+        {props.rights?.status === "recorded" && props.rights.end_date && props.rights.end_date < new Date().toISOString().slice(0, 10)
+          ? "Usage rights EXPIRED on " + props.rights.end_date + ". New permission is required."
+          : props.rights?.status === "recorded"
+            ? "Rights scope recorded through " + (props.rights.end_date ?? "an unspecified end date") + ". Verify the source evidence before use."
+            : props.rights?.status === "not_granted"
+              ? "No usage grant recorded. Do not use this asset commercially."
+              : "Usage rights are not cleared in this record. Creative approval does not grant usage permission."}
+      </p>
 
       <div className="portal-review-actions">
         <label className="portal-field">
