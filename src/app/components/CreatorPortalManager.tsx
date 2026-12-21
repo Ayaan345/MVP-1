@@ -453,7 +453,6 @@ function SubmissionReview(props: {
   readonly onRightsSaved: () => void;
 }) {
   const [comment, setComment] = useState("");
-  const [openHistory, setOpenHistory] = useState(false);
 
   return (
     <article className="portal-submission">
