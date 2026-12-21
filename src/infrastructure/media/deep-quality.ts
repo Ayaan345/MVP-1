@@ -368,9 +368,14 @@ function groupRanges(
 
 function waitForVideoEvent(
   video: HTMLVideoElement,
-  eventName: "loadedmetadata" | "seeked",
+  eventName: "loadedmetadata" | "loadeddata" | "seeked",
   signal?: AbortSignal,
 ): Promise<void> {
+  if (
+    (eventName === "loadedmetadata" && video.readyState >= HTMLMediaElement.HAVE_METADATA) ||
+    (eventName === "loadeddata" && video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA)
+  ) return Promise.resolve();
+
   return new Promise((resolve, reject) => {
     const timeout = window.setTimeout(() => {
       cleanup();
@@ -427,6 +432,7 @@ export async function scanVideoDeep(
   try {
     abortIfNeeded(signal);
     await waitForVideoEvent(video, "loadedmetadata", signal);
+    await waitForVideoEvent(video, "loadeddata", signal);
     const duration = video.duration;
     if (!Number.isFinite(duration) || duration <= 0) {
       return videoNotChecked("The browser could not determine a finite video duration.");
