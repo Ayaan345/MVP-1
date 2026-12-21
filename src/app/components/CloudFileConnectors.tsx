@@ -302,6 +302,10 @@ async function fetchDropboxFile(file: DropboxFile): Promise<File> {
   }
 
   const response = await fetch(file.link);
+  const finalUrl = new URL(response.url);
+  if (finalUrl.protocol !== "https:" || !(finalUrl.hostname === "dropboxusercontent.com" || finalUrl.hostname.endsWith(".dropboxusercontent.com"))) {
+    throw new Error("Dropbox redirected the download to an unexpected file host.");
+  }
   if (!response.ok) throw new Error("Dropbox could not download " + file.name + " (HTTP " + response.status + ").");
   const contentLength = Number(response.headers.get("content-length") ?? file.bytes ?? 0);
   if (Number.isFinite(contentLength) && contentLength > MAX_REMOTE_IMPORT_BYTES) {
