@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex,nofollow">
+    <meta name="referrer" content="no-referrer">
+    <meta name="theme-color" content="#f2f1ec">
+    <meta name="description" content="Submit a campaign deliverable to ReelManifest.">
+    <title>Creator submission — ReelManifest</title>
+    <link rel="stylesheet" href="/creator.css">
+    <script src="/creator-portal.js" defer></script>
+  </head>
+  <body>
+    <main class="creator-shell">
+      <header class="creator-brand">
+        <a href="/" aria-label="ReelManifest home"><span class="brand-mark">RM</span><span>REELMANIFEST</span></a>
+        <span>CREATOR SUBMISSION</span>
+      </header>
+
+      <section class="creator-card" aria-labelledby="creator-title">
+        <span class="eyebrow">CAMPAIGN HANDOFF / SECURE INVITE</span>
+        <h1 id="creator-title">Submit your deliverable.</h1>
+        <p class="intro">This invitation is scoped to one requested deliverable. Your media stays in your cloud provider; ReelManifest stores the link and submission record.</p>
+
+        <div id="creator-loading" class="creator-notice" role="status">Checking invitation…</div>
+        <div id="creator-error" class="creator-notice error" role="alert" hidden></div>
+
+        <div id="creator-brief" hidden>
+          <div class="brief-strip">
+            <span>CAMPAIGN</span>
+            <strong id="campaign-name">—</strong>
+          </div>
+          <div class="deliverable-card">
+            <span class="eyebrow">REQUESTED DELIVERABLE</span>
+            <h2 id="slot-name">—</h2>
+            <dl id="slot-specs" class="spec-grid"></dl>
+          </div>
+
+          <form id="creator-form" class="creator-form">
+            <label>
+              <span>Your name / creator handle</span>
+              <input name="creatorName" required maxlength="100" autocomplete="name" placeholder="Name or @handle">
+            </label>
+            <label>
+              <span>Cloud file link</span>
+              <input name="fileUrl" type="url" required maxlength="2048" inputmode="url" placeholder="https://…">
+            </label>
+            <label>
+              <span>Where is the file hosted?</span>
+              <select name="sourceProvider" required>
+                <option value="google_drive">Google Drive</option>
+                <option value="dropbox">Dropbox</option>
+                <option value="frame_io">Frame.io</option>
+                <option value="other">Other HTTPS link</option>
+              </select>
+            </label>
+            <label>
+              <span>Notes for the reviewer <small>(optional)</small></span>
+              <textarea name="notes" rows="4" maxlength="2000" placeholder="Version, export settings, context or anything the reviewer should know."></textarea>
+            </label>
+            <label class="consent">
+              <input name="rightsAcknowledged" type="checkbox" required>
+              <span>I confirm I am authorised to submit this asset and the link is shared with the permissions needed for the reviewer to access it. I understand this acknowledgement does not itself grant usage rights to the campaign owner.</span>
+            </label>
+            <button id="creator-submit" type="submit">Send deliverable <span aria-hidden="true">↗</span></button>
+            <p class="privacy-note">Do not paste passwords or private access codes into this form. Share the file through your provider's normal link permissions. The owner must separately record the usage grant before using your content.</p>
+          </form>
+        </div>
+
+        <div id="creator-success" class="creator-success" hidden>
+          <span class="success-mark" aria-hidden="true">✓</span>
+          <h2>Submission received.</h2>
+          <p id="creator-success-message">The campaign owner will review your deliverable.</p>
+          <span id="creator-receipt" class="receipt"></span>
+        </div>
+      </section>
+      <footer class="creator-footer">
+        <span>Private by default. No media upload to ReelManifest.</span>
+        <a href="/privacy.html" target="_blank" rel="noreferrer">Privacy</a>
+      </footer>
+    </main>
+  </body>
+</html>
