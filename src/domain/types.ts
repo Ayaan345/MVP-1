@@ -27,6 +27,8 @@ export interface AudioDeepQualityResult {
   readonly status: "complete" | "not-checked" | "error";
   readonly method: "BS.1770-style K-weighted gated estimate (browser implementation)";
   readonly integratedLufs: number | null;
+  readonly maxMomentaryLufs: number | null;
+  readonly maxShortTermLufs: number | null;
   readonly samplePeakDbfs: number | null;
   readonly clippedSampleCount: number;
   readonly clippedSampleFraction: number;
