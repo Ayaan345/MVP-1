@@ -208,6 +208,16 @@ export function CreatorPortalManager(props: CreatorPortalManagerProps) {
     [props.manifest.slots],
   );
 
+  useEffect(() => {
+    if (props.manifest.slots.length === 0) {
+      setSlotId("");
+      return;
+    }
+    if (!props.manifest.slots.some((slot) => slot.id === slotId)) {
+      setSlotId(props.manifest.slots[0]?.id ?? "");
+    }
+  }, [props.manifest.slots, slotId]);
+
   const refresh = useCallback(async (): Promise<void> => {
     if (!campaignId) {
       setInvites([]);
@@ -474,9 +484,9 @@ function SubmissionReview(props: {
           <textarea value={comment} maxLength={2000} onChange={(event) => setComment(event.currentTarget.value)} placeholder="Feedback, missing items or approval note…" />
         </label>
         <div className="portal-button-row">
-          <button className="button button-subtle" type="button" disabled={props.busy || props.submission.status === "approved" || props.submission.status === "rejected"} onClick={() => void props.onDecide(props.submission.id, "in_review", comment)}>Mark in review</button>
-          <button className="button button-subtle" type="button" disabled={props.busy || props.submission.status === "approved" || props.submission.status === "rejected"} onClick={() => void props.onDecide(props.submission.id, "revision_requested", comment)}>Request revision</button>
-          <button className="button button-accent" type="button" disabled={props.busy || props.submission.status === "approved" || props.submission.status === "rejected"} onClick={() => void props.onDecide(props.submission.id, "approved", comment)}>Approve</button>
+          <button className="button button-subtle" type="button" disabled={props.busy || props.submission.status === "approved" || props.submission.status === "rejected" || props.submission.status === "in_review"} onClick={() => void props.onDecide(props.submission.id, "in_review", comment)}>Mark in review</button>
+          <button className="button button-subtle" type="button" disabled={props.busy || props.submission.status === "approved" || props.submission.status === "rejected" || props.submission.status === "revision_requested"} onClick={() => void props.onDecide(props.submission.id, "revision_requested", comment)}>Request revision</button>
+          <button className="button button-accent" type="button" disabled={props.busy || props.submission.status === "approved" || props.submission.status === "rejected" || props.submission.status === "revision_requested"} onClick={() => void props.onDecide(props.submission.id, "approved", comment)}>Approve</button>
           <button className="button button-danger" type="button" disabled={props.busy || props.submission.status === "approved" || props.submission.status === "rejected"} onClick={() => void props.onDecide(props.submission.id, "rejected", comment)}>Reject</button>
         </div>
       </div>
