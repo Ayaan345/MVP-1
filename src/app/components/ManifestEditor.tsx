@@ -169,6 +169,9 @@ export function ManifestEditor(props: ManifestEditorProps) {
                     </label>
                     <NumberField label="MIN BIT RATE (BPS)" value={slot.minBitRateBps} min={1} onChange={(value) => props.onUpdateSlot(slot.id, { minBitRateBps: value })} />
                     <NumberField label="MIN FRAME RATE" value={slot.minFrameRate} min={0.1} max={240} step={0.1} onChange={(value) => props.onUpdateSlot(slot.id, { minFrameRate: value })} />
+                    <NumberField label="TARGET INTEGRATED LUFS" value={slot.targetIntegratedLufs ?? null} min={-60} max={0} step={0.1} onChange={(value) => props.onUpdateSlot(slot.id, { targetIntegratedLufs: value, loudnessToleranceLufs: value === null ? null : slot.loudnessToleranceLufs ?? 1 })} />
+                    <NumberField label="LOUDNESS TOLERANCE (LU)" value={slot.loudnessToleranceLufs ?? (slot.targetIntegratedLufs !== null && slot.targetIntegratedLufs !== undefined ? 1 : null)} min={0} max={12} step={0.1} onChange={(value) => props.onUpdateSlot(slot.id, { loudnessToleranceLufs: value })} />
+                    <NumberField label="MAX SAMPLE PEAK (dBFS)" value={slot.maxSamplePeakDbfs ?? null} min={-60} max={0} step={0.1} onChange={(value) => props.onUpdateSlot(slot.id, { maxSamplePeakDbfs: value })} />
                   </div>
                 </details>
               </article>
