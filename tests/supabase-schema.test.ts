@@ -10,6 +10,10 @@ const handoffMigration = readFileSync(
   resolve(process.cwd(), "supabase/migrations/20261221133304_creator_submission_approvals_rights.sql"),
   "utf8",
 );
+const privilegesMigration = readFileSync(
+  resolve(process.cwd(), "supabase/migrations/20261221141900_revoke_direct_creator_event_writes.sql"),
+  "utf8",
+);
 
 describe("private campaign manifest schema", () => {
   it("enables RLS and limits all read/write operations to authenticated owners", () => {
@@ -55,9 +59,12 @@ describe("creator submission, approval and rights schema", () => {
 
   it("prevents clients from changing submission status or inserting approval history directly", () => {
     expect(handoffMigration).toContain("grant select on table public.creator_submissions to authenticated");
-    expect(handoffMigration).not.toContain("grant update (status) on table public.creator_submissions");
+    expect(handoffMigration).toContain("grant select on table public.creator_submissions to authenticated");
     expect(handoffMigration).toContain("grant select on table public.approval_events to authenticated");
-    expect(handoffMigration).not.toContain("grant select, insert on table public.approval_events");
+    expect(privilegesMigration).toContain("revoke all on table public.creator_submissions from authenticated");
+    expect(privilegesMigration).toContain("grant select on table public.creator_submissions to authenticated");
+    expect(privilegesMigration).toContain("revoke all on table public.approval_events from authenticated");
+    expect(privilegesMigration).toContain("grant select on table public.approval_events to authenticated");
   });
 
   it("uses an owner-checked atomic RPC with strict search path and legal state transitions", () => {
@@ -79,5 +86,15 @@ describe("creator submission, approval and rights schema", () => {
     expect(handoffMigration).toContain("start_date is not null");
     expect(handoffMigration).toContain("end_date is not null");
     expect(handoffMigration).toContain("evidence_url is not null");
+  });
+});
+
+
+describe("creator workflow production privilege hardening", () => {
+  it("revokes direct DML on submissions and approval history from authenticated clients", () => {
+    expect(privilegesMigration).toContain("revoke all on table public.creator_submissions from authenticated");
+    expect(privilegesMigration).toContain("revoke all on table public.approval_events from authenticated");
+    expect(privilegesMigration).not.toContain("grant insert on table public.creator_submissions");
+    expect(privilegesMigration).not.toContain("grant insert on table public.approval_events");
   });
 });
