@@ -222,6 +222,66 @@ describe("auditPackage", () => {
     expect(result.status).toBe("review");
   });
 
+  it("compares measured loudness and sample peak against the slot's explicit brief limits", () => {
+    const audioSlot = {
+      ...videoSlot,
+      kind: "audio" as const,
+      aspectRatio: null,
+      minWidth: null,
+      minHeight: null,
+      minDurationSeconds: null,
+      maxDurationSeconds: null,
+      videoCodec: null,
+      minBitRateBps: null,
+      minFrameRate: null,
+      targetIntegratedLufs: -14,
+      loudnessToleranceLufs: 1,
+      maxSamplePeakDbfs: -1,
+    };
+    const media = makeAsset({
+      kind: "audio",
+      metadata: { ...EMPTY_METADATA, audioCodec: "AAC", audioChannels: 2, sampleRateHz: 48000 },
+      deepQuality: {
+        kind: "audio",
+        status: "complete",
+        method: "BS.1770-style K-weighted gated estimate (browser implementation)",
+        integratedLufs: -10,
+        samplePeakDbfs: -0.2,
+        clippedSampleCount: 0,
+        clippedSampleFraction: 0,
+        silentDurationSeconds: 0,
+        analysedDurationSeconds: 12,
+        sampleRateHz: 48000,
+        channels: 2,
+        message: "Browser-decoded estimate.",
+      },
+    });
+    const result = auditPackage(manifestWithSlot(audioSlot), [media], { [media.id]: audioSlot.id });
+    expect(result.findings.map((finding) => finding.code)).toContain("AUDIO_LOUDNESS_OUT_OF_RANGE");
+    expect(result.findings.map((finding) => finding.code)).toContain("SAMPLE_PEAK_LIMIT");
+    expect(result.findings.map((finding) => finding.code)).toContain("AUDIO_LOUDNESS_MEASURED");
+    expect(result.status).toBe("blocked");
+  });
+
+  it("records explicit video sample provenance even when no anomalies were found", () => {
+    const media = makeAsset({
+      deepQuality: {
+        kind: "video",
+        status: "complete",
+        method: "Browser-decoded sampled-frame analysis",
+        sampledFrames: 60,
+        sampleIntervalSeconds: 0.5,
+        blackRanges: [],
+        repeatedRanges: [],
+        analysedDurationSeconds: 30,
+        message: "Sampled-frame heuristic.",
+      },
+    });
+    const result = auditPackage(manifestWithSlot(videoSlot), [media], { [media.id]: videoSlot.id });
+    expect(result.findings.map((finding) => finding.code)).toContain("VIDEO_FRAME_SAMPLE_COMPLETE");
+    expect(result.status).toBe("ready");
+  });
+
   it("flags files that are not assigned", () => {
     const media = makeAsset();
     const result = auditPackage(manifestWithSlot(videoSlot), [media], {});
