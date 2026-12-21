@@ -25,6 +25,7 @@ export function CloudWorkspace(props: CloudWorkspaceProps) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+  const [termsAccepted, setTermsAccepted] = useState(false);
   const [activeCampaignId, setActiveCampaignId] = useState<string | null>(null);
   const [pendingLoadId, setPendingLoadId] = useState<string | null>(null);
   const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null);
@@ -45,6 +46,7 @@ export function CloudWorkspace(props: CloudWorkspaceProps) {
       return;
     }
     if (password.length < 8) return;
+    if (authMode === "sign-up" && !termsAccepted) return;
 
     if (authMode === "sign-in") {
       await cloud.signIn(normalizedEmail, password);
@@ -231,8 +233,22 @@ export function CloudWorkspace(props: CloudWorkspaceProps) {
                 placeholder="At least 8 characters"
               />
             </label>}
+            {authMode === "sign-up" && (
+              <label className="cloud-legal-consent">
+                <input
+                  type="checkbox"
+                  required
+                  checked={termsAccepted}
+                  onChange={(event) => setTermsAccepted(event.target.checked)}
+                />
+                <span>
+                  I agree to the <a href="/terms.html" target="_blank" rel="noreferrer">Terms of Service</a>
+                  {" "}and acknowledge the <a href="/privacy.html" target="_blank" rel="noreferrer">Privacy Policy</a>.
+                </span>
+              </label>
+            )}
             <div className="cloud-auth-actions">
-              <button className="button button-accent" type="submit" disabled={cloud.busy}>
+              <button className="button button-accent" type="submit" disabled={cloud.busy || (authMode === "sign-up" && !termsAccepted)}>
                 {cloud.busy ? "Working…" : authMode === "sign-in" ? "Sign in" : authMode === "sign-up" ? "Create account" : "Send reset link"}
               </button>
               {authMode === "sign-in" && (
@@ -245,6 +261,7 @@ export function CloudWorkspace(props: CloudWorkspaceProps) {
                 onClick={() => {
                   setAuthMode((current) => current === "sign-in" ? "sign-up" : "sign-in");
                   setPassword("");
+                  setTermsAccepted(false);
                   cloud.clearMessages();
                 }}>
                 {authMode === "sign-in" ? "Create an account" : "Back to sign in"}
