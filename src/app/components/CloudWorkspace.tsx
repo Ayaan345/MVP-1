@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import type { CampaignManifest } from "../../domain/types";
 import { useCloudWorkspace, type SavedCampaign } from "../hooks/useCloudWorkspace";
+import { CreatorPortalManager } from "./CreatorPortalManager";
 
 interface CloudWorkspaceProps {
   readonly manifest: CampaignManifest;
@@ -70,6 +71,14 @@ export function CloudWorkspace(props: CloudWorkspaceProps) {
       setActiveCampaignId(null);
       setPendingLoadId(null);
     }
+  }
+
+  async function ensurePortalCampaign(): Promise<string | null> {
+    const saved = await cloud.saveCampaign(props.manifest, activeCampaignId ?? undefined);
+    if (!saved) return null;
+    setActiveCampaignId(saved.id);
+    setLocalNotice(null);
+    return saved.id;
   }
 
   async function handleSaveAsNew(): Promise<void> {
@@ -207,6 +216,12 @@ export function CloudWorkspace(props: CloudWorkspaceProps) {
                 ))}
               </ul>
             )}
+            <CreatorPortalManager
+              manifest={props.manifest}
+              userId={cloud.user.id}
+              campaignId={activeCampaignId}
+              ensureCampaignSaved={ensurePortalCampaign}
+            />
           </>
         ) : (
           <form className="cloud-auth-form" onSubmit={(event) => void handleAuthSubmit(event)}>
