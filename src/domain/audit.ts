@@ -241,6 +241,30 @@ export function auditPackage(
         deep.message ?? "Deep quality inspection did not complete. Do not treat this asset as deeply checked.",
       );
     } else if (deep?.kind === "audio" && deep.status === "complete") {
+      const audioSlot = assignedSlot?.kind === "audio" ? assignedSlot : null;
+      if (audioSlot?.targetIntegratedLufs !== null && audioSlot?.targetIntegratedLufs !== undefined) {
+        if (deep.integratedLufs === null) {
+          addFinding(findings, "warning", "UNVERIFIED_AUDIO_LOUDNESS", audioSlot, asset,
+            "The brief specifies " + audioSlot.targetIntegratedLufs.toFixed(1) + " LUFS, but integrated loudness was not measurable for this file.");
+        } else {
+          const tolerance = audioSlot.loudnessToleranceLufs ?? 1;
+          if (Math.abs(deep.integratedLufs - audioSlot.targetIntegratedLufs) > tolerance) {
+            addFinding(findings, "error", "AUDIO_LOUDNESS_OUT_OF_RANGE", audioSlot, asset,
+              "Measured " + deep.integratedLufs.toFixed(1) + " LUFS; brief target is " +
+                audioSlot.targetIntegratedLufs.toFixed(1) + " ± " + tolerance.toFixed(1) + " LU.");
+          }
+        }
+      }
+      if (audioSlot?.maxSamplePeakDbfs !== null && audioSlot?.maxSamplePeakDbfs !== undefined) {
+        if (deep.samplePeakDbfs === null) {
+          addFinding(findings, "warning", "UNVERIFIED_SAMPLE_PEAK", audioSlot, asset,
+            "The brief specifies a maximum sample peak of " + audioSlot.maxSamplePeakDbfs.toFixed(1) + " dBFS, but sample peak was unavailable.");
+        } else if (deep.samplePeakDbfs > audioSlot.maxSamplePeakDbfs) {
+          addFinding(findings, "error", "SAMPLE_PEAK_LIMIT", audioSlot, asset,
+            "Measured sample peak " + deep.samplePeakDbfs.toFixed(2) + " dBFS exceeds the brief maximum of " +
+              audioSlot.maxSamplePeakDbfs.toFixed(1) + " dBFS.");
+        }
+      }
       if (deep.clippedSampleFraction >= 0.001) {
         addFinding(
           findings,
