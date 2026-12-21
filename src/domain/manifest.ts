@@ -109,6 +109,10 @@ function normalizeSlot(value: unknown, index: number, issues: ValidationIssue[])
     }
   }
 
+  if (kind !== "audio" && (targetIntegratedLufs !== null || maxSamplePeakDbfs !== null)) {
+    issues.push({ path, message: "Audio loudness and sample-peak limits can only be configured on audio slots." });
+  }
+
   if (minDurationSeconds !== null && maxDurationSeconds !== null && minDurationSeconds > maxDurationSeconds) {
     issues.push({ path, message: "Minimum duration cannot exceed maximum duration." });
   }
@@ -189,6 +193,9 @@ export function createAspectRatioTemplate(ratio: AdAspectRatio): CampaignManifes
       videoCodec: null,
       minBitRateBps: null,
       minFrameRate: null,
+      targetIntegratedLufs: null,
+      loudnessToleranceLufs: null,
+      maxSamplePeakDbfs: null,
     }],
   };
 }
@@ -205,6 +212,9 @@ export function createSampleManifest(): CampaignManifest {
     videoCodec: null,
     minBitRateBps: null,
     minFrameRate: null,
+    targetIntegratedLufs: null,
+    loudnessToleranceLufs: null,
+    maxSamplePeakDbfs: null,
   };
 
   return {
@@ -235,6 +245,9 @@ export function createSampleManifest(): CampaignManifest {
         videoCodec: null,
         minBitRateBps: null,
         minFrameRate: null,
+        targetIntegratedLufs: null,
+        loudnessToleranceLufs: null,
+        maxSamplePeakDbfs: null,
       },
       {
         id: "captions",
@@ -249,6 +262,9 @@ export function createSampleManifest(): CampaignManifest {
         videoCodec: null,
         minBitRateBps: null,
         minFrameRate: null,
+        targetIntegratedLufs: null,
+        loudnessToleranceLufs: null,
+        maxSamplePeakDbfs: null,
       },
     ],
   };
