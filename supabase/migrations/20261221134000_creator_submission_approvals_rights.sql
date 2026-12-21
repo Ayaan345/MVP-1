@@ -83,7 +83,6 @@ create index creator_submissions_invite_created_idx
 alter table public.creator_submissions enable row level security;
 revoke all on table public.creator_submissions from public, anon;
 grant select on table public.creator_submissions to authenticated;
-grant update (status) on table public.creator_submissions to authenticated;
 
 create policy creator_submissions_select_own
   on public.creator_submissions for select to authenticated
@@ -116,7 +115,7 @@ create index approval_events_submission_created_idx
 
 alter table public.approval_events enable row level security;
 revoke all on table public.approval_events from public, anon;
-grant select, insert on table public.approval_events to authenticated;
+grant select on table public.approval_events to authenticated;
 
 create policy approval_events_select_own
   on public.approval_events for select to authenticated
@@ -210,8 +209,9 @@ create or replace function public.decide_creator_submission(
 )
 returns public.creator_submissions
 language plpgsql
+security definer
 set search_path = ''
-as $$
+as $
 declare
   v_owner_id uuid := auth.uid();
   v_previous_status text;
@@ -237,6 +237,13 @@ begin
 
   if not found then
     raise exception 'Submission not found' using errcode = 'P0002';
+  end if;
+
+  if (v_previous_status in ('approved', 'rejected'))
+     or (v_previous_status = 'revision_requested' and p_new_status not in ('in_review', 'rejected'))
+     or (v_previous_status = 'in_review' and p_new_status not in ('revision_requested', 'approved', 'rejected'))
+     or (v_previous_status = 'submitted' and p_new_status not in ('in_review', 'revision_requested', 'approved', 'rejected')) then
+    raise exception 'Invalid submission status transition' using errcode = '22023';
   end if;
 
   update public.creator_submissions
