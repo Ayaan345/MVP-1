@@ -241,6 +241,12 @@ export function auditPackage(
         deep.message ?? "Deep quality inspection did not complete. Do not treat this asset as deeply checked.",
       );
     } else if (deep?.kind === "audio" && deep.status === "complete") {
+      if (deep.integratedLufs !== null) {
+        addFinding(findings, "info", "AUDIO_LOUDNESS_MEASURED", assignedSlot, asset,
+          "Integrated loudness estimate: " + deep.integratedLufs.toFixed(1) + " LUFS; sample peak: " +
+            (deep.samplePeakDbfs === null ? "unavailable" : deep.samplePeakDbfs.toFixed(2) + " dBFS") +
+            ". Sample peak is not true peak; inspect the original file before broadcast-critical delivery.");
+      }
       const audioSlot = assignedSlot?.kind === "audio" ? assignedSlot : null;
       if (audioSlot?.targetIntegratedLufs !== null && audioSlot?.targetIntegratedLufs !== undefined) {
         if (deep.integratedLufs === null) {
@@ -288,6 +294,10 @@ export function auditPackage(
         );
       }
     } else if (deep?.kind === "video" && deep.status === "complete") {
+      addFinding(findings, "info", "VIDEO_FRAME_SAMPLE_COMPLETE", assignedSlot, asset,
+        "Sampled " + deep.sampledFrames + " frames at approximately " +
+          (deep.sampleIntervalSeconds === null ? "an unknown interval" : deep.sampleIntervalSeconds.toFixed(2) + " s") +
+          ". This is a heuristic sample, not exhaustive frame-by-frame certification.");
       for (const range of deep.blackRanges) {
         addFinding(
           findings,
