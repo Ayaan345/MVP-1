@@ -131,7 +131,7 @@ export function AssetTable(props: AssetTableProps) {
                         </div>
                       )}
                     </div>
-                  )}}
+                  )}
                 </td>
                 <td className="mono-cell">{formatSize(asset.size)}</td>
                 <td>
