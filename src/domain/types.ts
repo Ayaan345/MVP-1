@@ -25,7 +25,7 @@ export interface DeepQualityRange {
 export interface AudioDeepQualityResult {
   readonly kind: "audio";
   readonly status: "complete" | "not-checked" | "error";
-  readonly method: "EBU R128 / ITU-R BS.1770 K-weighted gated estimate";
+  readonly method: "BS.1770-style K-weighted gated estimate (browser implementation)";
   readonly integratedLufs: number | null;
   readonly samplePeakDbfs: number | null;
   readonly clippedSampleCount: number;
