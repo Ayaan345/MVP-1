@@ -663,3 +663,23 @@ button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-v
   .portal-field-wide { grid-column:auto; }
   .portal-invite-row { align-items:flex-start; }
 }
+
+.portal-rights-warning {
+  margin:10px 0;
+  padding:8px 10px;
+  border-left:2px solid var(--amber);
+  background:var(--amber-wash);
+  color:var(--amber);
+  font-size:9px;
+  line-height:1.45;
+}
+.portal-rights-warning.recorded {
+  border-left-color:var(--green);
+  background:var(--green-wash);
+  color:var(--green);
+}
+.portal-rights-warning.missing {
+  border-left-color:var(--red);
+  background:var(--red-wash);
+  color:var(--red);
+}
