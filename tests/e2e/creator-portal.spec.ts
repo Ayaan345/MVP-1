@@ -65,7 +65,7 @@ test("creator can view a scoped deliverable and submit a cloud link", async ({ p
   await expect(page.getByText("-14 LUFS")).toBeVisible();
   await page.getByLabel("Your name / creator handle").fill("Test Creator");
   await page.getByLabel("Cloud file link").fill("https://drive.google.com/file/d/example");
-  await page.getByLabel("I confirm I am authorised to submit this asset and the link is shared with the permissions needed for the reviewer to access it.").check();
+  await page.locator('input[name="rightsAcknowledged"]').check();
   await page.getByRole("button", { name: /Send deliverable/ }).click();
   await expect(page.getByRole("heading", { name: "Submission received." })).toBeVisible();
   await expect(page.getByText(/Receipt 12345678/)).toBeVisible();
