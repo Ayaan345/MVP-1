@@ -133,3 +133,8 @@ At minimum smoke-test current Chromium, Firefox and Safari/WebKit:
 The app has individual accounts and owner-isolated brief storage; it is not a paid or team SaaS. Shared teams, Stripe, recurring billing and subscription enforcement are deliberately deferred until repeat use and paid pilots meet the gates in `docs/60-DAY-VALIDATION-PLAN.md`. Password recovery is implemented and deployed in the app. Production SMTP and redirect configuration remain unverified until controlled signup-confirmation and password-recovery inbox tests pass. Privacy policy, terms, support, refunds, incident response and data export/deletion policy need review before a paid launch.
 
 Keep media bytes local unless customers explicitly demand a cloud workflow and its separate security, retention and data-processing design is approved.
+
+
+## Public pricing and legal pages
+
+The application now publishes `/pricing.html`, `/terms.html`, `/privacy.html` and `/refunds.html`. The $29 USD one-campaign pilot remains a price test, not an online purchase flow. There is no checkout, recurring billing or automatic renewal. The page wording reflects the deployed local-media / optional Supabase brief-vault architecture. These policy pages remain drafts pending the required operator identity/contact details and qualified legal review. See `docs/LEGAL-LAUNCH-REVIEW.md`; do not accept money until every blocking item is resolved.

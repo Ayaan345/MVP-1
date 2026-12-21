@@ -162,7 +162,14 @@ export function useCloudWorkspace(): CloudWorkspaceController {
       const { data, error: authError } = await supabase.auth.signUp({
         email,
         password,
-        options: { emailRedirectTo: redirectTo },
+        options: {
+          emailRedirectTo: redirectTo,
+          data: {
+            legal_terms_version: "1.0",
+            legal_privacy_version: "1.0",
+            legal_accepted_at: new Date().toISOString(),
+          },
+        },
       });
       if (authError) throw authError;
       setNotice(

@@ -262,6 +262,12 @@ export default function App() {
         <footer className="privacy-footer">
           <div><span className="privacy-dot" /> FILES STAY ON THIS DEVICE</div>
           <p>ReelManifest inspects selected files locally. It does not upload media or certify creative quality, claims, rights or legal compliance.</p>
+          <nav className="legal-links" aria-label="Pricing and legal">
+            <a href="/pricing.html">Pricing</a>
+            <a href="/terms.html">Terms</a>
+            <a href="/privacy.html">Privacy</a>
+            <a href="/refunds.html">Refunds</a>
+          </nav>
         </footer>
       </main>
     </div>

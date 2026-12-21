@@ -27,3 +27,15 @@ These settings are **not changed or verified** by this work: the connected Supab
 ## Explicitly deferred
 
 Shared agency/team workspaces, Stripe/billing, subscription enforcement, creator management, approval workflows, rights tracking, cloud-drive integrations and additional media-QC features are out of scope until repeat usage and paid pilots justify them.
+
+
+## Legal and pricing launch blockers
+
+See [LEGAL-LAUNCH-REVIEW.md](LEGAL-LAUNCH-REVIEW.md). Before accepting any payment or opening broad paid onboarding:
+- [ ] Publish the real seller/operator legal name, address, country and monitored legal/privacy contact on all policy pages.
+- [ ] Obtain qualified legal review for Pakistan/Sindh, the seller's actual establishment and every actively targeted customer jurisdiction.
+- [ ] Confirm provider DPAs, subprocessors, international transfer mechanism and actual hosting/log-retention details for Vercel and Supabase.
+- [ ] Implement and test a verified account-deletion request path and a documented retention schedule.
+- [ ] Ensure every paid pilot has a written order with seller identity, final total including applicable taxes/fees, scope, delivery, payment method and refund contact.
+- [ ] Verify that the refund policy can actually be honoured through the chosen payment route.
+- [ ] Do not switch on subscription billing until cancellation, refunds/proration and server-side entitlement enforcement are implemented and tested.
