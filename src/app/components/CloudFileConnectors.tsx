@@ -375,7 +375,7 @@ export function CloudFileConnectors(props: CloudFileConnectorsProps) {
     setNotice(null);
     setError(null);
     try {
-      const files = source === "drive" ? await selectGoogleDriveFiles() : selectDropboxFiles();
+      const files = source === "drive" ? await selectGoogleDriveFiles() : await selectDropboxFiles();
       if (files.length === 0) {
         setNotice("No files selected.");
         return;
