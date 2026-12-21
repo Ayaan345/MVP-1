@@ -217,6 +217,8 @@ export default function App() {
               suggestions={project.matchSuggestions}
               onAssign={(assetId, slotId) => { project.assignAsset(assetId, slotId); setShowAudit(false); }}
               onRemove={(assetId) => { project.removeAsset(assetId); setShowAudit(false); }}
+              onDeepScan={(assetId) => { void project.runDeepQuality(assetId); setShowAudit(false); }}
+              deepScanningAssetId={project.deepScanningAssetId}
             />
             <div className="inventory-footer">
               <span>Suggestions use filename terms and media type only. Nothing is assigned until you accept it.</span>
