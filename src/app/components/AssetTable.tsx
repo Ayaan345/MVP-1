@@ -45,16 +45,20 @@ function formatTimecode(seconds: number): string {
 }
 
 function deepQualitySummary(result: DeepQualityResult): string[] {
-  if (result.status !== "complete") return [result.message ?? "Deep quality scan was not completed."];
   if (result.kind === "audio") {
-    return [
-      result.integratedLufs === null ? "Integrated loudness unverified" : result.integratedLufs.toFixed(1) + " LUFS (integrated estimate)",
+    const measurements = [
       result.samplePeakDbfs === null ? "Sample peak unverified" : result.samplePeakDbfs.toFixed(2) + " dBFS sample peak",
       result.clippedSampleCount + " clipped/near-full-scale samples",
       result.silentDurationSeconds.toFixed(1) + " s below -60 dBFS",
+    ];
+    if (result.status !== "complete") return [...measurements, result.message ?? "Integrated loudness not checked."];
+    return [
+      result.integratedLufs === null ? "Integrated loudness unverified" : result.integratedLufs.toFixed(1) + " LUFS (integrated estimate)",
+      ...measurements,
       result.message ?? "",
     ].filter(Boolean);
   }
+  if (result.status !== "complete") return [result.message ?? "Deep quality scan was not completed."];
   const black = result.blackRanges.length === 0
     ? "No sampled black interval detected"
     : result.blackRanges.map((range) => formatTimecode(range.startSeconds) + "–" + formatTimecode(range.endSeconds) + " possible black").join("; ");
