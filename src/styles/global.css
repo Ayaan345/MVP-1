@@ -502,3 +502,26 @@ button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-v
   text-underline-offset:3px;
 }
 .cloud-legal-consent a:hover { color:var(--accent); }
+
+
+.cloud-file-connectors {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(260px,360px);
+  gap:14px 22px;
+  align-items:center;
+  margin:-17px 0 36px;
+  padding:16px 18px;
+  border:1px solid var(--rule);
+  background:var(--surface);
+}
+.cloud-file-copy h3 { margin:5px 0 4px; font-size:15px; font-weight:680; letter-spacing:-.035em; }
+.cloud-file-copy p { max-width:680px; margin:0; color:var(--muted); font-size:11px; line-height:1.55; }
+.cloud-file-actions { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:7px; }
+.cloud-connector-hint,.cloud-connector-feedback { grid-column:1 / -1; margin:0; color:var(--muted); font-size:10px; line-height:1.5; }
+.cloud-connector-feedback { color:var(--green); }
+.cloud-connector-feedback.is-error { color:var(--red); }
+@media(max-width:760px) {
+  .cloud-file-connectors { grid-template-columns:1fr; padding:14px; }
+  .cloud-file-actions { justify-content:flex-start; }
+  .cloud-connector-hint,.cloud-connector-feedback { grid-column:auto; }
+}
