@@ -131,7 +131,7 @@ function audioNotChecked(
   return {
     kind: "audio",
     status: "not-checked",
-    method: "EBU R128 / ITU-R BS.1770 K-weighted gated estimate",
+    method: "BS.1770-style K-weighted gated estimate (browser implementation)",
     integratedLufs: null,
     samplePeakDbfs: raw?.samplePeakDbfs ?? null,
     clippedSampleCount: raw?.clippedSampleCount ?? 0,
@@ -148,7 +148,7 @@ function abortIfNeeded(signal?: AbortSignal): void {
   if (signal?.aborted) throw new DOMException("Deep inspection cancelled.", "AbortError");
 }
 
-function calculateIntegratedLufs(buffer: AudioBuffer): number | null {
+async function calculateIntegratedLufs(buffer: AudioBuffer): Promise<number | null> {
   const channelCount = buffer.numberOfChannels;
   if (channelCount < 1 || channelCount > 2) return null;
 
@@ -207,12 +207,7 @@ function calculateIntegratedLufs(buffer: AudioBuffer): number | null {
     if (gated.length === 0) return null;
     const integratedEnergy = gated.reduce((sum, block) => sum + block.energy, 0) / gated.length;
     return integratedEnergy > 0 ? -0.691 + 10 * Math.log10(integratedEnergy) : null;
-  }) as unknown as number | null;
-}
-
-// Async wrapper to make the promise return type explicit for strict consumers.
-async function readIntegratedLufs(buffer: AudioBuffer): Promise<number | null> {
-  return await calculateIntegratedLufs(buffer);
+  });
 }
 
 export async function scanAudioDeep(
@@ -255,12 +250,12 @@ export async function scanAudioDeep(
       );
     }
 
-    const integratedLufs = await readIntegratedLufs(decoded);
+    const integratedLufs = await calculateIntegratedLufs(decoded);
     abortIfNeeded(signal);
     return {
       kind: "audio",
       status: "complete",
-      method: "EBU R128 / ITU-R BS.1770 K-weighted gated estimate",
+      method: "BS.1770-style K-weighted gated estimate (browser implementation)",
       integratedLufs,
       samplePeakDbfs: raw.samplePeakDbfs,
       clippedSampleCount: raw.clippedSampleCount,
