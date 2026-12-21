@@ -76,3 +76,8 @@ This is a narrow, local-first campaign handoff utility. The interview script, tr
 - [Privacy Policy](public/privacy.html)
 - [Refund Policy](public/refunds.html)
 - [Legal launch review](docs/LEGAL-LAUNCH-REVIEW.md) — required provider identity/contact, data-retention and counsel-review blockers before accepting payment.
+
+
+## Optional Drive and Dropbox file sources
+
+Google Drive Picker and Dropbox Chooser are supported as optional browser-side source connectors. They require app credentials configured as `VITE_GOOGLE_PICKER_API_KEY`, `VITE_GOOGLE_OAUTH_CLIENT_ID`, `VITE_GOOGLE_APP_ID`, and `VITE_DROPBOX_APP_KEY`. These are public browser identifiers/keys, not secrets; restrict them to the production origin and the intended APIs in each provider console. Google access uses the narrow `drive.file` scope. Selected bytes are fetched directly into the browser and processed with the same local inspection code. No media is proxied through ReelManifest. See the provider setup notes in `docs/HUMAN_TASKS.md`.
