@@ -11,7 +11,7 @@ const handoffMigration = readFileSync(
   "utf8",
 );
 const privilegesMigration = readFileSync(
-  resolve(process.cwd(), "supabase/migrations/20261221141900_revoke_direct_creator_event_writes.sql"),
+  resolve(process.cwd(), "supabase/migrations/20261221142443_revoke_direct_creator_event_writes.sql"),
   "utf8",
 );
 
