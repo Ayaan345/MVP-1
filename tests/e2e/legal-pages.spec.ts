@@ -34,7 +34,7 @@ test.describe("public pricing and legal pages", () => {
 
   test("app footer links to every public policy page", async ({ page }) => {
     await page.goto("/");
-    const footer = page.getByRole("contentinfo").last();
+    const footer = page.locator(".privacy-footer");
     await expect(footer.getByRole("link", { name: "Pricing" })).toHaveAttribute("href", "/pricing.html");
     await expect(footer.getByRole("link", { name: "Terms" })).toHaveAttribute("href", "/terms.html");
     await expect(footer.getByRole("link", { name: "Privacy" })).toHaveAttribute("href", "/privacy.html");
