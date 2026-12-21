@@ -17,6 +17,40 @@ export interface MediaMetadata {
   readonly sampleRateHz: number | null;
 }
 
+export interface DeepQualityRange {
+  readonly startSeconds: number;
+  readonly endSeconds: number;
+}
+
+export interface AudioDeepQualityResult {
+  readonly kind: "audio";
+  readonly status: "complete" | "not-checked" | "error";
+  readonly method: "EBU R128 / ITU-R BS.1770 K-weighted gated estimate";
+  readonly integratedLufs: number | null;
+  readonly samplePeakDbfs: number | null;
+  readonly clippedSampleCount: number;
+  readonly clippedSampleFraction: number;
+  readonly silentDurationSeconds: number;
+  readonly analysedDurationSeconds: number;
+  readonly sampleRateHz: number | null;
+  readonly channels: number | null;
+  readonly message: string | null;
+}
+
+export interface VideoDeepQualityResult {
+  readonly kind: "video";
+  readonly status: "complete" | "not-checked" | "error";
+  readonly method: "Browser-decoded sampled-frame analysis";
+  readonly sampledFrames: number;
+  readonly sampleIntervalSeconds: number | null;
+  readonly blackRanges: readonly DeepQualityRange[];
+  readonly repeatedRanges: readonly DeepQualityRange[];
+  readonly analysedDurationSeconds: number | null;
+  readonly message: string | null;
+}
+
+export type DeepQualityResult = AudioDeepQualityResult | VideoDeepQualityResult;
+
 export interface AssetRecord {
   readonly id: string;
   readonly file: File;
@@ -27,6 +61,7 @@ export interface AssetRecord {
   readonly metadata: MediaMetadata;
   readonly inspectionState: InspectionState;
   readonly inspectionMessage: string | null;
+  readonly deepQuality?: DeepQualityResult | null;
 }
 
 export interface DeliverableSlot {
