@@ -297,18 +297,11 @@ export async function scanAudioDeep(
     const duration = decoded.duration;
     const rawChannels = Array.from({ length: decoded.numberOfChannels }, (_, index) => decoded.getChannelData(index));
     const raw = calculateRawAudioMetrics(rawChannels, decoded.sampleRate);
-    if (duration > MAX_AUDIO_DURATION_SECONDS || decoded.sampleRate > MAX_AUDIO_SAMPLE_RATE_HZ || decoded.numberOfChannels > 2) {
+    if (duration > MAX_AUDIO_DURATION_SECONDS ||
+        decoded.sampleRate > MAX_AUDIO_SAMPLE_RATE_HZ ||
+        decoded.numberOfChannels > 2) {
       return audioNotChecked(
-        "Deep loudness analysis is limited to 180 seconds to protect browser memory. Basic metadata inspection remains available.",
-        duration,
-        decoded.sampleRate,
-        decoded.numberOfChannels,
-        raw,
-      );
-    }
-    if (decoded.numberOfChannels > 2) {
-      return audioNotChecked(
-        "Sample peak, clipping and silence were measured, but integrated loudness is not reported for multichannel audio until its channel layout is verified.",
+        "Decoded audio exceeded the 120-second, 48 kHz, mono/stereo scan limits. Basic metadata inspection remains available.",
         duration,
         decoded.sampleRate,
         decoded.numberOfChannels,
