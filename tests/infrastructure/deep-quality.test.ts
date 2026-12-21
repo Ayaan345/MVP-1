@@ -7,17 +7,17 @@ import {
 
 describe("deep media quality primitives", () => {
   it("measures sample peak, clipped samples and silent windows", () => {
-    const left = new Float32Array(4800);
-    const right = new Float32Array(4800);
-    left.fill(0.5, 0, 2400);
+    const left = new Float32Array(9600);
+    const right = new Float32Array(9600);
+    left.fill(0.5, 0, 4800);
     left[100] = 1;
-    right.fill(0.5, 0, 2400);
+    right.fill(0.5, 0, 4800);
     const result = calculateRawAudioMetrics([left, right], 48_000);
 
     expect(result.samplePeakDbfs).toBe(0);
     expect(result.clippedSampleCount).toBe(1);
-    expect(result.clippedSampleFraction).toBeCloseTo(1 / 9600);
-    expect(result.silentDurationSeconds).toBeGreaterThanOrEqual(0.04);
+    expect(result.clippedSampleFraction).toBeCloseTo(1 / 19200);
+    expect(result.silentDurationSeconds).toBeGreaterThanOrEqual(0.09);
   });
 
   it("rejects malformed channel buffers", () => {
