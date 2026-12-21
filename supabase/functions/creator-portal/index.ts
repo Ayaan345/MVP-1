@@ -49,7 +49,7 @@ function response(
     headers.set("Access-Control-Allow-Headers", "Content-Type");
     headers.set("Access-Control-Max-Age", "600");
   }
-  return new Response(JSON.stringify(body), { status, headers });
+  return new Response(status === 204 ? null : JSON.stringify(body), { status, headers });
 }
 
 function isValidToken(value: unknown): value is string {
@@ -220,7 +220,27 @@ Deno.serve(async (request: Request): Promise<Response> => {
   }
 
   try {
-    const body = await request.json() as SubmissionInput;
+    const reader = request.body?.getReader();
+    if (!reader) return response(400, { error: "Request body is required." }, origin);
+    const chunks: Uint8Array[] = [];
+    let totalBytes = 0;
+    while (true) {
+      const part = await reader.read();
+      if (part.done) break;
+      totalBytes += part.value.byteLength;
+      if (totalBytes > 16_384) {
+        await reader.cancel();
+        return response(413, { error: "Request is too large." }, origin);
+      }
+      chunks.push(part.value);
+    }
+    const bytes = new Uint8Array(totalBytes);
+    let offset = 0;
+    for (const chunk of chunks) {
+      bytes.set(chunk, offset);
+      offset += chunk.byteLength;
+    }
+    const body = JSON.parse(new TextDecoder().decode(bytes)) as SubmissionInput;
     if (!body || !isValidToken(body.token) || !["preview", "submit"].includes(body.action)) {
       return response(400, { error: "The invitation or request is invalid." }, origin);
     }
