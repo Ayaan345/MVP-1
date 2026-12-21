@@ -3,6 +3,7 @@ import { AssetTable } from "./components/AssetTable";
 import { CloudWorkspace } from "./components/CloudWorkspace";
 import { AuditReport } from "./components/AuditReport";
 import { DropZone } from "./components/DropZone";
+import { CloudFileConnectors } from "./components/CloudFileConnectors";
 import { ManifestEditor } from "./components/ManifestEditor";
 import { useProject } from "./hooks/useProject";
 import { createAspectRatioTemplate, createEmptyManifest, serializeManifest, type AdAspectRatio } from "../domain/manifest";
@@ -198,6 +199,7 @@ export default function App() {
           onClear={handleClearFiles}
           onCancel={project.cancelInspection}
         />
+        <CloudFileConnectors disabled={project.progress.active} onFiles={handleFiles} />
 
         <section className="work-section" aria-labelledby="inventory-title">
           <div className="section-heading inventory-heading">
