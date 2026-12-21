@@ -33,3 +33,8 @@
 A Pakistan-based operator may have obligations under applicable Pakistani and provincial laws, and cross-border customer targeting can trigger additional rules. The European Commission states that GDPR may apply to a non-EU business offering goods or services to people in the EU or monitoring their behaviour there. Obtain advice on the actual operator, customer geographies and data flows; do not assume that EU-region hosting alone decides GDPR applicability.
 
 Do not mark this task complete until the provider identity/contact are filled, legal review is signed off, and the payment/refund process matches what the pages promise.
+
+
+## Signup acknowledgement
+
+Account creation requires an unchecked-by-default acknowledgement of the Terms of Service and Privacy Policy. The signup request sends document versions and an acceptance timestamp as Supabase Auth user metadata. This is useful context but **not an immutable audit trail**; do not claim it is tamper-proof legal evidence. A stronger consent-evidence workflow would require a server-controlled append-only record and legal review.
