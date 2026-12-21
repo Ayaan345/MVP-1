@@ -193,6 +193,11 @@ function RightsEditor(props: {
 export function CreatorPortalManager(props: CreatorPortalManagerProps) {
   const [campaignIdOverride, setCampaignIdOverride] = useState<string | null>(null);
   const campaignId = props.campaignId ?? campaignIdOverride;
+
+  useEffect(() => {
+    // A selected/new brief must not inherit the previous brief's portal records.
+    setCampaignIdOverride(props.campaignId);
+  }, [props.campaignId, props.manifest.id]);
   const [invites, setInvites] = useState<readonly InviteRow[]>([]);
   const [submissions, setSubmissions] = useState<readonly SubmissionRow[]>([]);
   const [events, setEvents] = useState<readonly ApprovalEvent[]>([]);
