@@ -8,10 +8,14 @@ test("creator portal does not expose a submission form for an absent token", asy
 });
 
 test("creator portal strips an invitation token from the URL before making a request", async ({ page }) => {
-  await page.route("**/functions/v1/creator-portal", (route) => route.abort());
+  await page.route("**/functions/v1/creator-portal", (route) => route.fulfill({
+    status: 404,
+    contentType: "application/json",
+    body: JSON.stringify({ error: "This invitation is invalid, expired or revoked." }),
+  }));
   await page.goto("/creator.html#" + "a".repeat(64));
   await expect(page).toHaveURL(/\/creator\.html$/);
-  await expect(page.getByRole("alert")).toContainText("could not be checked");
+  await expect(page.getByRole("alert")).toContainText("invalid, expired or revoked");
 });
 
 
