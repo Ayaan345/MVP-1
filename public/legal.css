@@ -1,0 +1,24 @@
+*{box-sizing:border-box}
+:root{color-scheme:light;--ink:#182126;--muted:#677378;--accent:#b45b43;--rule:#dedfd8;--paper:#f2f1ec;--surface:#fffefa}
+html{min-width:320px;scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.7 Inter,ui-sans-serif,system-ui,sans-serif}
+a{color:inherit;text-underline-offset:4px}a:hover{color:var(--accent)}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:16px max(20px,calc((100vw - 1040px)/2));border-bottom:1px solid var(--rule);background:rgba(255,254,250,.92)}
+.brand{display:inline-flex;align-items:center;gap:10px;text-decoration:none;font-size:17px;font-weight:760;letter-spacing:-.05em;white-space:nowrap}
+.mark{display:grid;width:31px;height:31px;place-items:center;border:1px solid var(--ink);font:700 10px ui-monospace,monospace}
+.site-nav{display:flex;gap:15px;flex-wrap:wrap;justify-content:center}.site-nav a,.back{font-size:11px;font-weight:700;text-decoration:none}.back{color:var(--accent);white-space:nowrap}
+main{width:min(960px,100%);margin:0 auto;padding:58px 24px 64px}
+.eyebrow{color:var(--muted);font:650 10px/1.5 ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase}
+h1{margin:12px 0 8px;font-size:clamp(38px,6vw,58px);line-height:1.02;letter-spacing:-.065em}h1 em{color:var(--accent);font-style:normal}
+.lead{max-width:720px;color:#4e5b60;font-size:17px}.page-meta{margin:16px 0 30px;color:var(--muted);font:600 10px ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase}
+.notice{margin:24px 0;padding:16px 18px;border-left:3px solid var(--accent);background:var(--surface);color:#4e5b60;font-size:13px}.notice strong{color:var(--ink)}
+.policy-layout{display:grid;grid-template-columns:minmax(0,1fr) 220px;gap:46px;align-items:start}.policy-content{min-width:0}
+.policy-content section{padding:22px 0;border-top:1px solid var(--rule);scroll-margin-top:18px}.policy-content h2{margin:0 0 10px;font-size:20px;line-height:1.25;letter-spacing:-.035em}.policy-content h3{margin:19px 0 6px;font-size:15px}
+.policy-content p,.policy-content li{color:#4e5b60;font-size:13px}.policy-content ul{padding-left:20px}.policy-content li{margin:5px 0}.policy-content a{color:var(--accent)}
+.policy-toc{position:sticky;top:18px;padding:16px;border:1px solid var(--rule);background:var(--surface)}.policy-toc strong{display:block;margin-bottom:9px;font:650 10px ui-monospace,monospace;letter-spacing:.12em}.policy-toc a{display:block;margin:8px 0;color:var(--muted);font-size:11px;text-decoration:none}
+.price-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:30px 0}.price-card{padding:24px;border:1px solid var(--rule);background:var(--surface)}.price-card.primary{border-top:3px solid var(--accent)}
+.price-label{font:650 10px ui-monospace,monospace;letter-spacing:.12em;color:var(--muted)}.price-value{margin:10px 0;font-size:44px;font-weight:760;letter-spacing:-.07em;line-height:1}.price-value small{font-size:13px;font-weight:500;letter-spacing:0;color:var(--muted)}
+.price-card p,.price-card li{color:#4e5b60;font-size:13px}.price-card ul{padding-left:19px}.price-card .availability{margin-top:18px;padding-top:14px;border-top:1px solid var(--rule);font-size:11px;font-weight:700}
+.action-links{display:flex;flex-wrap:wrap;gap:10px;margin:22px 0}.action-links a{display:inline-block;padding:11px 14px;background:var(--accent);color:white;font-size:11px;font-weight:700;text-decoration:none}.action-links a.secondary{border:1px solid var(--rule);background:var(--surface);color:var(--ink)}
+.site-footer{margin-top:48px;padding-top:20px;border-top:1px solid var(--rule);color:var(--muted);font-size:11px}.site-footer .legal-links{display:flex;flex-wrap:wrap;gap:14px;margin-top:10px}.site-footer .legal-links a{font-weight:650}
+@media(max-width:760px){.topbar{align-items:flex-start;flex-wrap:wrap;padding:14px 16px}.site-nav{order:3;width:100%;justify-content:flex-start;padding-top:4px}.back{margin-left:auto}main{padding:42px 16px 46px}.policy-layout{grid-template-columns:1fr;gap:18px}.policy-toc{position:static}.policy-toc a{display:inline-block;margin-right:12px}.price-grid{grid-template-columns:1fr}}
