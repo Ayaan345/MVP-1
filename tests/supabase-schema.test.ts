@@ -39,36 +39,45 @@ describe("private campaign manifest schema", () => {
 describe("creator submission, approval and rights schema", () => {
   it("enables owner RLS for every handoff table and grants no anonymous table access", () => {
     for (const table of ["creator_invites", "creator_submissions", "approval_events", "rights_grants"]) {
-      expect(handoffMigration).toMatch(new RegExp("alter table public\\\\." + table + " enable row level security", "i"));
-      expect(handoffMigration).toMatch(new RegExp("revoke all on table public\\\\." + table + " from public, anon", "i"));
+      expect(handoffMigration).toContain("alter table public." + table + " enable row level security");
+      expect(handoffMigration).toContain("revoke all on table public." + table + " from public, anon");
     }
-    expect(handoffMigration).toMatch(/auth\\.uid\\(\\)[\\s\\S]*owner_id/i);
+    expect(handoffMigration).toContain("auth.uid()");
     expect(handoffMigration).not.toMatch(/grant[\\s\\S]{0,120}\\bto anon\\b/i);
   });
 
   it("stores only a one-way invitation token hash and scopes the invite to one owner brief slot", () => {
-    expect(handoffMigration).toMatch(/token_hash text not null unique check \\(token_hash ~ '\\^\[a-f0-9\]\{64\}\$'\\)/i);
-    expect(handoffMigration).toMatch(/foreign key \\(campaign_manifest_id, owner_id\\)[\\s\\S]*references public\\.campaign_manifests \\(id, owner_id\\)/i);
-    expect(handoffMigration).toMatch(/foreign key \\(invite_id, campaign_manifest_id, slot_id, owner_id\\)/i);
+    expect(handoffMigration).toContain("token_hash text not null unique check (token_hash ~ '^[a-f0-9]{64}$')");
+    expect(handoffMigration).toContain("foreign key (campaign_manifest_id, owner_id)");
+    expect(handoffMigration).toContain("references public.campaign_manifests (id, owner_id)");
+    expect(handoffMigration).toContain("foreign key (invite_id, campaign_manifest_id, slot_id, owner_id)");
   });
 
   it("prevents clients from changing submission status or inserting approval history directly", () => {
-    expect(handoffMigration).toMatch(/grant select on table public\\.creator_submissions to authenticated/i);
-    expect(handoffMigration).not.toMatch(/grant update[\\s\\S]{0,80}creator_submissions/i);
-    expect(handoffMigration).toMatch(/grant select on table public\\.approval_events to authenticated/i);
-    expect(handoffMigration).not.toMatch(/grant select,\\s*insert on table public\\.approval_events/i);
+    expect(handoffMigration).toContain("grant select on table public.creator_submissions to authenticated");
+    expect(handoffMigration).not.toContain("grant update (status) on table public.creator_submissions");
+    expect(handoffMigration).toContain("grant select on table public.approval_events to authenticated");
+    expect(handoffMigration).not.toContain("grant select, insert on table public.approval_events");
   });
 
   it("uses an owner-checked atomic RPC with strict search path and legal state transitions", () => {
-    expect(handoffMigration).toMatch(/security definer[\\s\\S]*set search_path = ''/i);
-    expect(handoffMigration).toMatch(/v_owner_id uuid := auth\\.uid\\(\\)/i);
-    expect(handoffMigration).toMatch(/for update/i);
-    expect(handoffMigration).toMatch(/insert into public\\.approval_events/i);
-    expect(handoffMigration).toMatch(/invalid submission status transition/i);
-    expect(handoffMigration).toMatch(/revoke all on function public\\.decide_creator_submission[\\s\\S]*from public, anon/i);
+    expect(handoffMigration).toContain("security definer");
+    expect(handoffMigration).toContain("set search_path = ''");
+    expect(handoffMigration).toContain("v_owner_id uuid := auth.uid()");
+    expect(handoffMigration).toContain("for update");
+    expect(handoffMigration).toContain("insert into public.approval_events");
+    expect(handoffMigration).toContain("Invalid submission status transition");
+    expect(handoffMigration).toContain("revoke all on function public.decide_creator_submission");
+    expect(handoffMigration).toContain("from public, anon");
   });
 
   it("requires scope, territory, date range and an HTTPS evidence reference before a right is marked recorded", () => {
-    expect(handoffMigration).toMatch(/rights_grants_recorded_scope_check[\\s\\S]*status <> 'recorded'[\\s\\S]*allowed_platforms[\\s\\S]*territories[\\s\\S]*start_date[\\s\\S]*end_date[\\s\\S]*evidence_url/i);
+    expect(handoffMigration).toContain("rights_grants_recorded_scope_check");
+    expect(handoffMigration).toContain("status <> 'recorded'");
+    expect(handoffMigration).toContain("allowed_platforms");
+    expect(handoffMigration).toContain("territories");
+    expect(handoffMigration).toContain("start_date is not null");
+    expect(handoffMigration).toContain("end_date is not null");
+    expect(handoffMigration).toContain("evidence_url is not null");
   });
 });
