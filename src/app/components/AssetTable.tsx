@@ -53,7 +53,9 @@ function deepQualitySummary(result: DeepQualityResult): string[] {
     ];
     if (result.status !== "complete") return [...measurements, result.message ?? "Integrated loudness not checked."];
     return [
-      result.integratedLufs === null ? "Integrated loudness unverified" : result.integratedLufs.toFixed(1) + " LUFS (integrated estimate)",
+      result.integratedLufs === null ? "Integrated loudness unverified" : result.integratedLufs.toFixed(1) + " LUFS (integrated)",
+      result.maxMomentaryLufs === null ? "Momentary loudness unavailable" : result.maxMomentaryLufs.toFixed(1) + " LUFS (max 400 ms)",
+      result.maxShortTermLufs === null ? "Short-term loudness unavailable" : result.maxShortTermLufs.toFixed(1) + " LUFS (max 3 s)",
       ...measurements,
       result.message ?? "",
     ].filter(Boolean);
