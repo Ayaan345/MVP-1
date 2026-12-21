@@ -478,3 +478,27 @@ button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-v
   text-underline-offset:3px;
 }
 .legal-links a:hover { color:var(--accent); }
+
+
+.cloud-legal-consent {
+  display:flex;
+  align-items:flex-start;
+  gap:9px;
+  margin:2px 0 12px;
+  color:var(--muted);
+  font-size:11px;
+  line-height:1.55;
+}
+.cloud-legal-consent input {
+  flex:0 0 auto;
+  width:15px;
+  height:15px;
+  margin:1px 0 0;
+  accent-color:var(--accent);
+}
+.cloud-legal-consent a {
+  color:var(--ink);
+  font-weight:700;
+  text-underline-offset:3px;
+}
+.cloud-legal-consent a:hover { color:var(--accent); }
