@@ -67,3 +67,12 @@ Official setup: https://developers.google.com/workspace/drive/picker/guides/web-
 Official setup: https://docs.dropboxapi.com/dropbox-api/docs/pre-built-components/chooser
 
 Keep Vercel VITE_ values to provider-approved browser keys / client IDs only. Never place OAuth client secrets, Dropbox API secrets or Supabase service-role keys in browser environment variables. Provider access is optional; local file selection remains the fallback.
+
+
+## Creator portal deployment notes
+
+- The public Edge Function `creator-portal` is deployed with JWT verification disabled because creators use high-entropy invitation tokens, not ReelManifest accounts. The function hashes and verifies each token itself, checks expiry/revocation, enforces a 16 KiB request cap, scopes reads to one manifest slot, and applies a per-invite submission cooldown.
+- The allowlisted browser origin is currently `https://mvp-1-ashen-seven.vercel.app` plus local Vite development. Update the `ALLOWED_ORIGINS` set inside `supabase/functions/creator-portal/index.ts` and redeploy if the production domain changes.
+- Invite raw tokens are 256-bit random values, displayed only once in the signed-in owner UI, and only SHA-256 hashes are persisted. The public link stores the token in the URL fragment; the page removes it from browser history before making a POST request.
+- Creators submit a cloud file URL. The application does not fetch that URL server-side or upload creator media. Owner review and rights records are stored in the private database. The public acknowledgement is not a contract or legal rights verification.
+- The approval RPC is an intentionally exposed SECURITY DEFINER routine for authenticated owners only. It checks `auth.uid()`, locks an owner's submission, validates status transitions, and atomically writes the event. Direct client writes to submission statuses and approval events are denied. Supabase's security advisor may continue to report the generic SECURITY DEFINER warning; this reviewed owner-scoped RPC is required to keep the event ledger append-only.
