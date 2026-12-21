@@ -215,7 +215,7 @@ export function useProject(): ProjectController {
 
     try {
       const result = asset.kind === "audio"
-        ? await scanAudioDeep(asset.file, controller.signal)
+        ? await scanAudioDeep(asset.file, controller.signal, asset.metadata.durationSeconds, asset.metadata.sampleRateHz, asset.metadata.audioChannels)
         : await scanVideoDeep(asset.file, controller.signal);
       setAssets((current) => current.map((candidate) =>
         candidate.id === assetId ? { ...candidate, deepQuality: result } : candidate,
@@ -229,6 +229,8 @@ export function useProject(): ProjectController {
               status: "error" as const,
               method: "BS.1770-style K-weighted gated estimate (browser implementation)" as const,
               integratedLufs: null,
+              maxMomentaryLufs: null,
+              maxShortTermLufs: null,
               samplePeakDbfs: null,
               clippedSampleCount: 0,
               clippedSampleFraction: 0,
