@@ -471,3 +471,12 @@ test("measures blank-brief to first report export and downloads a local timing r
   ]);
   expect(measurementDownload.suggestedFilename()).toBe("reelmanifest-trial-measurement.csv");
 });
+
+
+test("shows cloud-source connectors but keeps provider actions disabled until browser keys are configured", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByRole("heading", { name: "Bring files from a cloud drive" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Choose from Google Drive" })).toBeDisabled();
+  await expect(page.getByRole("button", { name: "Choose from Dropbox" })).toBeDisabled();
+  await expect(page.getByText(/Local file selection remains available/)).toBeVisible();
+});
