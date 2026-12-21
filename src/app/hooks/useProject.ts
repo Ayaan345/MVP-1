@@ -77,6 +77,7 @@ export function useProject(): ProjectController {
     inspectorRef.current = inspector;
     return () => {
       generationRef.current += 1;
+      deepScanAbortRef.current?.abort();
       inspector.dispose("Project view unmounted.");
       inspectorRef.current = null;
     };
@@ -178,6 +179,7 @@ export function useProject(): ProjectController {
           metadata,
           inspectionState,
           inspectionMessage,
+          deepQuality: null,
         };
         setAssets((current) => [...current, asset]);
         setProgress({
@@ -300,7 +302,7 @@ export function useProject(): ProjectController {
       delete next[assetId];
       return next;
     });
-  }, []);
+  }, [deepScanningAssetId]);
 
   const assignAsset = useCallback((assetId: string, slotId: string) => {
     setAssignments((current) => {
