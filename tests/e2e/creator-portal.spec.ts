@@ -59,7 +59,7 @@ test("creator can view a scoped deliverable and submit a cloud link", async ({ p
   });
 
   await page.goto("/creator.html#" + token);
-  await expect(page).toHaveURL(/\\/creator\\.html$/);
+  await expect(page).toHaveURL(/\/creator\.html$/);
   await expect(page.getByRole("heading", { name: "Founder voiceover" })).toBeVisible();
   await expect(page.getByText("Spring launch")).toBeVisible();
   await expect(page.getByText("-14 LUFS")).toBeVisible();
