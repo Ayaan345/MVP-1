@@ -39,3 +39,31 @@ See [LEGAL-LAUNCH-REVIEW.md](LEGAL-LAUNCH-REVIEW.md). Before accepting any payme
 - [ ] Ensure every paid pilot has a written order with seller identity, final total including applicable taxes/fees, scope, delivery, payment method and refund contact.
 - [ ] Verify that the refund policy can actually be honoured through the chosen payment route.
 - [ ] Do not switch on subscription billing until cancellation, refunds/proration and server-side entitlement enforcement are implemented and tested.
+
+
+## Google Drive and Dropbox source connectors
+
+The source-picker UI is implemented but remains disabled until you add provider credentials to the Vercel Production and Preview environments.
+
+### Google Drive
+
+- [ ] Create a Google Cloud project and note its numeric project number (used as Picker App ID).
+- [ ] Enable Google Picker API and Google Drive API.
+- [ ] Create a browser API key; restrict it to the production site origin and the Google Picker/Drive APIs.
+- [ ] Create an OAuth 2.0 Web client ID; add the production origin under Authorized JavaScript origins.
+- [ ] Configure the OAuth consent screen, app name, support email and allowed test users / publish status.
+- [ ] Add VITE_GOOGLE_PICKER_API_KEY, VITE_GOOGLE_OAUTH_CLIENT_ID, and VITE_GOOGLE_APP_ID to Vercel Production and Preview.
+- [ ] Test selecting MP4, MOV, image and audio files through Picker; verify only drive.file scope is requested and bytes are fetched into the browser.
+
+Official setup: https://developers.google.com/workspace/drive/picker/guides/web-picker
+
+### Dropbox
+
+- [ ] Create a Dropbox Chooser app in the Dropbox Developer Console.
+- [ ] Add the production hostname to the Chooser app's allowed domains.
+- [ ] Add its app key as VITE_DROPBOX_APP_KEY to Vercel Production and Preview.
+- [ ] Test selecting MP4, MOV, audio, image and caption files. Direct download links expire after four hours, so ReelManifest downloads selected files immediately.
+
+Official setup: https://docs.dropboxapi.com/dropbox-api/docs/pre-built-components/chooser
+
+Keep Vercel VITE_ values to provider-approved browser keys / client IDs only. Never place OAuth client secrets, Dropbox API secrets or Supabase service-role keys in browser environment variables. Provider access is optional; local file selection remains the fallback.
