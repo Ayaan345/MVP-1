@@ -4,8 +4,9 @@ import type {
   VideoDeepQualityResult,
 } from "../../domain/types";
 
-const MAX_AUDIO_FILE_BYTES = 128 * 1024 * 1024;
-const MAX_AUDIO_DURATION_SECONDS = 180;
+const MAX_AUDIO_FILE_BYTES = 64 * 1024 * 1024;
+const MAX_AUDIO_DURATION_SECONDS = 120;
+const MAX_AUDIO_SAMPLE_RATE_HZ = 48_000;
 const MAX_VIDEO_FILE_BYTES = 512 * 1024 * 1024;
 const MAX_VIDEO_DURATION_SECONDS = 600;
 const MAX_VIDEO_SAMPLES = 600;
@@ -121,6 +122,12 @@ export function framesAreNearIdentical(
   return differenceTotal / pixelCount <= 0.4 && similarPixels / pixelCount >= 0.995;
 }
 
+interface LoudnessMetrics {
+  readonly integratedLufs: number | null;
+  readonly maxMomentaryLufs: number | null;
+  readonly maxShortTermLufs: number | null;
+}
+
 function audioNotChecked(
   message: string,
   analysedDurationSeconds = 0,
@@ -133,6 +140,8 @@ function audioNotChecked(
     status: "not-checked",
     method: "BS.1770-style K-weighted gated estimate (browser implementation)",
     integratedLufs: null,
+    maxMomentaryLufs: null,
+    maxShortTermLufs: null,
     samplePeakDbfs: raw?.samplePeakDbfs ?? null,
     clippedSampleCount: raw?.clippedSampleCount ?? 0,
     clippedSampleFraction: raw?.clippedSampleFraction ?? 0,
@@ -148,9 +157,15 @@ function abortIfNeeded(signal?: AbortSignal): void {
   if (signal?.aborted) throw new DOMException("Deep inspection cancelled.", "AbortError");
 }
 
-async function calculateIntegratedLufs(buffer: AudioBuffer): Promise<number | null> {
+function energyToLufs(energy: number): number | null {
+  return energy > 0 ? -0.691 + 10 * Math.log10(energy) : null;
+}
+
+async function calculateLoudnessMetrics(buffer: AudioBuffer): Promise<LoudnessMetrics> {
   const channelCount = buffer.numberOfChannels;
-  if (channelCount < 1 || channelCount > 2) return null;
+  if (channelCount < 1 || channelCount > 2) {
+    return { integratedLufs: null, maxMomentaryLufs: null, maxShortTermLufs: null };
+  }
 
   const offline = new OfflineAudioContext(channelCount, buffer.length, buffer.sampleRate);
   const source = offline.createBufferSource();
@@ -171,50 +186,101 @@ async function calculateIntegratedLufs(buffer: AudioBuffer): Promise<number | nu
   highPass.connect(offline.destination);
   source.start(0);
 
-  // OfflineAudioContext performs the K-weighting filters without transferring
-  // media to a server. Scan length is capped before this allocation is made.
-  return offline.startRendering().then((filtered) => {
-    const blockFrames = Math.floor(filtered.sampleRate * 0.4);
-    const hopFrames = Math.max(1, Math.floor(filtered.sampleRate * 0.1));
-    if (filtered.length < blockFrames) return null;
+  // Browser-local K-weighting. Momentary is the maximum 400 ms window;
+  // short-term is the maximum 3 s window. Integrated applies absolute and
+  // relative gating. This implementation is an estimate, not a certified meter.
+  const filtered = await offline.startRendering();
+  const filteredChannels = Array.from({ length: filtered.numberOfChannels }, (_, index) =>
+    filtered.getChannelData(index),
+  );
 
-    const filteredChannels = Array.from({ length: filtered.numberOfChannels }, (_, index) =>
-      filtered.getChannelData(index),
-    );
-    const blocks: Array<{ energy: number; lufs: number }> = [];
+  const momentaryFrames = Math.floor(filtered.sampleRate * 0.4);
+  const momentaryHop = Math.max(1, Math.floor(filtered.sampleRate * 0.1));
+  if (filtered.length < momentaryFrames) {
+    return { integratedLufs: null, maxMomentaryLufs: null, maxShortTermLufs: null };
+  }
 
-    for (let start = 0; start + blockFrames <= filtered.length; start += hopFrames) {
-      let summedEnergy = 0;
-      for (const channel of filteredChannels) {
-        let channelEnergy = 0;
-        for (let frame = start; frame < start + blockFrames; frame += 1) {
-          const sample = channel[frame] ?? 0;
-          channelEnergy += sample * sample;
-        }
-        summedEnergy += channelEnergy / blockFrames;
+  const momentaryBlocks: Array<{ energy: number; lufs: number }> = [];
+  for (let start = 0; start + momentaryFrames <= filtered.length; start += momentaryHop) {
+    let summedEnergy = 0;
+    for (const channel of filteredChannels) {
+      let channelEnergy = 0;
+      for (let frame = start; frame < start + momentaryFrames; frame += 1) {
+        const sample = channel[frame] ?? 0;
+        channelEnergy += sample * sample;
       }
-      const lufs = summedEnergy > 0 ? -0.691 + 10 * Math.log10(summedEnergy) : Number.NEGATIVE_INFINITY;
-      blocks.push({ energy: summedEnergy, lufs });
+      summedEnergy += channelEnergy / momentaryFrames;
     }
+    const lufs = energyToLufs(summedEnergy);
+    if (lufs !== null) momentaryBlocks.push({ energy: summedEnergy, lufs });
+  }
 
-    const absoluteGated = blocks.filter((block) => block.lufs >= -70);
-    if (absoluteGated.length === 0) return null;
-    const preliminaryEnergy = absoluteGated.reduce((sum, block) => sum + block.energy, 0) / absoluteGated.length;
-    if (preliminaryEnergy <= 0) return null;
-    const preliminaryLufs = -0.691 + 10 * Math.log10(preliminaryEnergy);
-    const relativeGate = preliminaryLufs - 10;
-    const gated = absoluteGated.filter((block) => block.lufs >= relativeGate);
-    if (gated.length === 0) return null;
-    const integratedEnergy = gated.reduce((sum, block) => sum + block.energy, 0) / gated.length;
-    return integratedEnergy > 0 ? -0.691 + 10 * Math.log10(integratedEnergy) : null;
-  });
+  const maxMomentaryLufs = momentaryBlocks.length > 0
+    ? Math.max(...momentaryBlocks.map((block) => block.lufs))
+    : null;
+
+  const shortTermFrames = Math.floor(filtered.sampleRate * 3);
+  const shortTermHop = Math.max(1, filtered.sampleRate);
+  let maxShortTermLufs: number | null = null;
+  for (let start = 0; start + shortTermFrames <= filtered.length; start += shortTermHop) {
+    let summedEnergy = 0;
+    for (const channel of filteredChannels) {
+      let channelEnergy = 0;
+      for (let frame = start; frame < start + shortTermFrames; frame += 1) {
+        const sample = channel[frame] ?? 0;
+        channelEnergy += sample * sample;
+      }
+      summedEnergy += channelEnergy / shortTermFrames;
+    }
+    const lufs = energyToLufs(summedEnergy);
+    if (lufs !== null && (maxShortTermLufs === null || lufs > maxShortTermLufs)) {
+      maxShortTermLufs = lufs;
+    }
+  }
+
+  const absoluteGated = momentaryBlocks.filter((block) => block.lufs >= -70);
+  if (absoluteGated.length === 0) {
+    return { integratedLufs: null, maxMomentaryLufs, maxShortTermLufs };
+  }
+  const preliminaryEnergy =
+    absoluteGated.reduce((sum, block) => sum + block.energy, 0) / absoluteGated.length;
+  const preliminaryLufs = energyToLufs(preliminaryEnergy);
+  if (preliminaryLufs === null) {
+    return { integratedLufs: null, maxMomentaryLufs, maxShortTermLufs };
+  }
+  const relativeGate = preliminaryLufs - 10;
+  const gated = absoluteGated.filter((block) => block.lufs >= relativeGate);
+  if (gated.length === 0) {
+    return { integratedLufs: null, maxMomentaryLufs, maxShortTermLufs };
+  }
+  const integratedEnergy = gated.reduce((sum, block) => sum + block.energy, 0) / gated.length;
+  return {
+    integratedLufs: energyToLufs(integratedEnergy),
+    maxMomentaryLufs,
+    maxShortTermLufs,
+  };
 }
 
 export async function scanAudioDeep(
   file: File,
   signal?: AbortSignal,
+  declaredDurationSeconds: number | null = null,
+  declaredSampleRateHz: number | null = null,
+  declaredChannels: number | null = null,
 ): Promise<AudioDeepQualityResult> {
-  if (file.size > MAX_AUDIO_FILE_BYTES) return audioNotChecked("Deep audio scan is limited to files of 128 MiB or less.");
+  if (file.size > MAX_AUDIO_FILE_BYTES) return audioNotChecked("Deep audio scan is limited to files of 64 MiB or less.");
+  if (declaredDurationSeconds === null || !Number.isFinite(declaredDurationSeconds) || declaredDurationSeconds <= 0) {
+    return audioNotChecked("Deep audio scan requires a reliable duration from the metadata inspection.");
+  }
+  if (declaredDurationSeconds > MAX_AUDIO_DURATION_SECONDS) {
+    return audioNotChecked("Deep loudness analysis is limited to 120 seconds to protect browser memory.");
+  }
+  if (declaredSampleRateHz === null || declaredSampleRateHz <= 0 || declaredSampleRateHz > MAX_AUDIO_SAMPLE_RATE_HZ) {
+    return audioNotChecked("Deep audio scan requires a known sample rate of 48 kHz or less.");
+  }
+  if (declaredChannels === null || declaredChannels < 1 || declaredChannels > 2) {
+    return audioNotChecked("Deep loudness analysis currently supports known mono or stereo layouts only.");
+  }
   if (typeof AudioContext === "undefined" || typeof OfflineAudioContext === "undefined") {
     return audioNotChecked("This browser does not expose the Web Audio APIs needed for deep audio analysis.");
   }
@@ -231,7 +297,7 @@ export async function scanAudioDeep(
     const duration = decoded.duration;
     const rawChannels = Array.from({ length: decoded.numberOfChannels }, (_, index) => decoded.getChannelData(index));
     const raw = calculateRawAudioMetrics(rawChannels, decoded.sampleRate);
-    if (duration > MAX_AUDIO_DURATION_SECONDS) {
+    if (duration > MAX_AUDIO_DURATION_SECONDS || decoded.sampleRate > MAX_AUDIO_SAMPLE_RATE_HZ || decoded.numberOfChannels > 2) {
       return audioNotChecked(
         "Deep loudness analysis is limited to 180 seconds to protect browser memory. Basic metadata inspection remains available.",
         duration,
@@ -250,13 +316,15 @@ export async function scanAudioDeep(
       );
     }
 
-    const integratedLufs = await calculateIntegratedLufs(decoded);
+    const loudness = await calculateLoudnessMetrics(decoded);
     abortIfNeeded(signal);
     return {
       kind: "audio",
       status: "complete",
       method: "BS.1770-style K-weighted gated estimate (browser implementation)",
-      integratedLufs,
+      integratedLufs: loudness.integratedLufs,
+      maxMomentaryLufs: loudness.maxMomentaryLufs,
+      maxShortTermLufs: loudness.maxShortTermLufs,
       samplePeakDbfs: raw.samplePeakDbfs,
       clippedSampleCount: raw.clippedSampleCount,
       clippedSampleFraction: raw.clippedSampleFraction,
@@ -264,9 +332,9 @@ export async function scanAudioDeep(
       analysedDurationSeconds: duration,
       sampleRateHz: decoded.sampleRate,
       channels: decoded.numberOfChannels,
-      message: integratedLufs === null
+      message: loudness.integratedLufs === null
         ? "Integrated loudness could not be calculated for this sample. Review the source manually."
-        : "Browser-decoded estimate. This is not a certified broadcast true-peak measurement.",
+        : "Browser-decoded estimate. Sample peak is not true peak; this is not a certified broadcast meter.",
     };
   } catch (error) {
     if (error instanceof DOMException && error.name === "AbortError") throw error;
