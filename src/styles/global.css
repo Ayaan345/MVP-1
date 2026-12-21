@@ -466,3 +466,15 @@ button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-v
  .template-options { flex-direction:column; width:min(260px,100%); }
  .template-options .button { width:100%; }
 }
+
+
+/* Public pricing and policy links */
+.legal-links { display:flex; flex-wrap:wrap; gap:10px 18px; margin-top:14px; }
+.legal-links a {
+  color:var(--muted);
+  font:650 10px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;
+  letter-spacing:.06em;
+  text-decoration:underline;
+  text-underline-offset:3px;
+}
+.legal-links a:hover { color:var(--accent); }
